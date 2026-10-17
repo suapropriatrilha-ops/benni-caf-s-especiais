@@ -41,12 +41,13 @@ h1,h2,h3{font-family:var(--f-tit);font-weight:400;line-height:1.08;margin:0;lett
 /* barra do protótipo */
 .proto{position:sticky;top:0;z-index:60;background:var(--cafe2);color:var(--creme);font-size:.82rem;padding-top:env(safe-area-inset-top)}
 .proto .wrap{display:flex;align-items:center;gap:10px;min-height:42px;flex-wrap:wrap;padding-block:5px}
-.proto .tag{letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:var(--ouro);font-size:.7rem}
+.proto .tag{text-decoration:none;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:var(--ouro);font-size:.7rem}
 .proto .tag span{color:#bfae97;letter-spacing:.02em;text-transform:none;font-weight:500;margin-left:6px}
 .proto nav{display:flex;gap:3px;margin-left:auto;background:rgba(255,255,255,.07);padding:3px;border-radius:999px}
 .proto nav a{text-decoration:none;font-weight:600;padding:4px 13px;border-radius:999px;color:#d9c9b1}
 .proto nav a[aria-current="true"]{background:var(--ouro);color:var(--cafe2)}
-@media (max-width:520px){.proto .tag span{display:none}.proto nav a{padding:4px 9px;font-size:.78rem}.proto .wrap{flex-wrap:nowrap;gap:6px}}
+@media (max-width:900px){.proto .tag span{display:none}}
+@media (max-width:520px){.proto nav a{padding:4px 9px;font-size:.78rem}.proto .wrap{flex-wrap:nowrap;gap:6px}}
 
 /* botões e campos */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:999px;padding:12px 22px;font-weight:700;text-decoration:none;font-size:.95rem;transition:transform .15s,background .15s,box-shadow .15s;white-space:nowrap}
@@ -375,7 +376,7 @@ label.campo{display:flex;flex-direction:column;gap:5px;font-size:.85rem;font-wei
 </head>
 <body>
 <div class="proto"><div class="wrap">
-  <div class="tag">Protótipo<span>dados de exemplo</span></div>
+  <a class="tag" href="/b/" title="Ver o modelo B">Modelo A ⇄<span>dados de exemplo · clique para ver o modelo B</span></a>
   <nav aria-label="Partes do protótipo">
     <a href="#/" data-area="site">Site</a>
     <a href="#/conta" data-area="conta">Minha conta</a>
