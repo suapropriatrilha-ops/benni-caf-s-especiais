@@ -168,6 +168,31 @@ label.campo{display:flex;flex-direction:column;gap:6px;font-family:var(--f-mono)
 .hist-anos{display:flex;align-items:center;gap:16px;margin-top:38px;font-family:var(--f-mono);font-size:.8rem;letter-spacing:.2em;color:var(--ouro)}
 .hist-anos i{flex:1;height:1px;background:linear-gradient(90deg,var(--ouro),rgba(168,132,60,.25))}
 .hist{max-width:1100px}
+.crencas .cr-topo{max-width:780px}
+.crencas h2{font-size:clamp(2.2rem,5vw,3.6rem);margin:10px 0 16px}
+.crencas .lead{font-size:1.15rem;line-height:1.65;color:var(--suave);margin:0}
+.cr-pilares{display:flex;flex-wrap:wrap;gap:10px 14px;margin-top:26px;font-family:var(--f-mono,monospace);font-size:.78rem;letter-spacing:.22em;text-transform:uppercase}
+.cr-pilares i{font-style:normal;color:var(--suave)}
+.cr-mv{display:grid;grid-template-columns:1fr 1fr;gap:0;margin-top:48px;border:1px solid var(--tinta)}
+.cr-mv article{padding:32px 34px}
+.cr-mv article+article{border-left:1px solid var(--tinta)}
+.cr-mv p{font-family:var(--f-tit);font-size:1.42rem;line-height:1.45;margin:12px 0 0}
+.cr-valores{margin-top:48px}
+.cr-valores ol{list-style:none;counter-reset:v;padding:0;margin:14px 0 0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:1px solid var(--tinta)}
+.cr-valores li{counter-increment:v;padding:22px 18px 0 0}
+.cr-valores li::before{content:counter(v,decimal-leading-zero);display:block;font-family:var(--f-mono,monospace);font-size:.75rem;color:var(--suave);margin-bottom:10px}
+.cr-valores b{font-family:var(--f-tit);font-weight:400;font-size:1.3rem}
+.cr-valores li p{margin:8px 0 0;color:var(--suave);line-height:1.55;font-size:.95rem}
+.cr-inic{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:32px;align-items:center;margin-top:56px;padding-top:36px;border-top:1px solid var(--tinta)}
+.cr-inic p{color:var(--suave);line-height:1.6;margin:10px 0 0}
+.cr-inic ul{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--tinta)}
+.cr-inic li+li{border-left:1px solid var(--tinta)}
+.cr-inic a{display:flex;flex-direction:column;gap:4px;padding:18px 14px;text-decoration:none;color:inherit;height:100%}
+.cr-inic a:hover{background:#FBF7EE}
+.cr-inic small{font-size:.75rem;color:var(--suave)}
+.cr-assina{margin:56px 0 0;text-align:center;font-family:var(--f-mono,monospace);font-size:.8rem;letter-spacing:.24em;text-transform:uppercase}
+@media (max-width:900px){.cr-mv,.cr-inic{grid-template-columns:1fr}.cr-mv article+article{border-left:0;border-top:1px solid var(--tinta)}.cr-valores ol{grid-template-columns:1fr 1fr}.cr-inic ul{grid-template-columns:1fr 1fr}.cr-inic li:nth-child(3){border-left:0}.cr-inic li:nth-child(n+3){border-top:1px solid var(--tinta)}}
+@media (max-width:520px){.cr-valores ol{grid-template-columns:1fr}}
 .cap{display:grid;grid-template-columns:210px minmax(0,1fr);gap:20px 48px;border-top:1px solid var(--tinta);padding:44px 0}
 .cap:last-child{border-bottom:1px solid var(--tinta)}
 .cap-foto{grid-template-columns:210px minmax(0,1fr) minmax(0,.9fr);align-items:start}
@@ -1314,7 +1339,35 @@ function pgHistoria(){
   <section class="secao escura hist-fecho"><div class="wrap">
     <p>E agora, cada vez que alguém prepara um café nosso, <em>um pouco dessa história chega a outra mesa.</em></p>
     <span class="rot" style="color:var(--ouro)">Famílias Servilieri e Barizon</span>
-  </div></section>`);
+  </div></section>
+  ${blocoCrencas()}`);
+}
+/* missão, visão e valores (14/11): escritos a partir do material "Do amor à natureza e ao café" do cliente */
+const PILARES=['Origem','Transformação','Apreciação','Regeneração'];
+const VALORES=[
+  ['Regeneração','Apoiamos quem cuida do solo, da água e da biodiversidade, e damos preferência a sistemas agroflorestais e à agricultura regenerativa.'],
+  ['Trabalho justo','Sem exploração. Remuneração justa e relações de longo prazo com os produtores.'],
+  ['Qualidade','Cafés especiais, do clássico ao complexo, um para cada momento.'],
+  ['Escolhas conscientes','Não acreditamos em soluções perfeitas, e sim em decisões feitas com conhecimento e responsabilidade.'],
+  ['Evolução contínua','Quando erramos, aprendemos e seguimos melhorando, sem sair do caminho.']];
+const INICIATIVAS=[['Regenagri','https://regenagri.org/pt/','regenagri.org'],['Rainforest Alliance','https://www.rainforest-alliance.org/pt/','rainforest-alliance.org'],['Flowins','https://flowins.org','flowins.org'],['noca','https://noca.earth','noca.earth']];
+function blocoCrencas(){
+  return `<section class="secao crencas" id="acreditamos"><div class="wrap">
+    <div class="cr-topo"><span class="rot">No que acreditamos</span>
+      <h2>Do amor à natureza e ao café</h2>
+      <p class="lead">Não existe crescimento verdadeiro quando a prosperidade de alguns depende do esgotamento da terra ou da exploração de outros.</p>
+      <div class="cr-pilares">${PILARES.map(x=>`<span>${x}</span>`).join('<i>·</i>')}</div></div>
+    <div class="cr-mv">
+      <article><span class="rot">Missão</span><p>Levar à mesa de cada pessoa cafés especiais de produtores que cultivam de forma regenerativa, com trabalho justo e relações de longo prazo, para que cada xícara faça bem a quem toma e ao planeta.</p></article>
+      <article><span class="rot">Visão</span><p>Fazer do café regenerativo o caminho natural, e não a exceção, do campo à xícara: só existe crescimento verdadeiro quando é bom para quem planta, para quem toma e para a terra.</p></article>
+    </div>
+    <div class="cr-valores"><span class="rot">Valores</span>
+      <ol>${VALORES.map(([t,d])=>`<li><b>${t}</b><p>${d}</p></li>`).join('')}</ol></div>
+    <div class="cr-inic"><div><span class="rot">Iniciativas que apoiamos</span>
+      <p>Valorizamos produtores que participam de programas e iniciativas que promovem a agricultura regenerativa e a produção responsável, como:</p></div>
+      <ul>${INICIATIVAS.map(([n,u,d])=>`<li><a href="${u}" target="_blank" rel="noopener"><b>${n}</b><small>${d}</small></a></li>`).join('')}</ul></div>
+    <p class="cr-assina">Só é bom para você quando é bom para o planeta.</p>
+  </div></section>`;
 }
 /* frase de destaque do cliente (14/11) */
 const FRASE_DESTAQUE='Do Clássico ao Complexo, um café para cada momento';
