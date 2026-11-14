@@ -552,7 +552,7 @@ function dadosPadrao(){
       heroSub:'Nossos cafés são organizados em linhas sensoriais, identificadas por números.',
       heroNota:'Cada numeração trabalha variações de intensidade e/ou de notas dentro do mesmo perfil de café.',
       heroFoto:'/img/benni-kraft.jpg',
-      aviso:{on:true,texto:'Frete grátis acima de R$ 150 · Torra fresca toda segunda-feira'},
+      aviso:{on:true,texto:'Frete grátis acima de R$ 300 · Torra fresca toda segunda-feira'},
       whatsapp:'(11) 12345-6789', email:'contato@benni.com.br', instagram:'@benni.cafe', cidade:'São Paulo · SP',
       depoimentos:[
         {texto:'Nunca imaginei que café pudesse ter gosto de frutas vermelhas. O Nº 2 virou o meu preferido.',nome:'Camila R., São Paulo'},
@@ -636,7 +636,7 @@ function montarPedido(DD,p){
   const cafe=id=>DD.cafes.find(c=>c.id===id);
   p.itens=p.itens.map(i=>({...i,preco:p.origem==='clube'?0:cafe(i.cafeId).preco}));
   if(p.origem==='clube'){const q=p.itens.reduce((s,i)=>s+i.qtd,0);const ass=DD.assinaturas.find(a=>a.clienteId===p.clienteId);const pl=ass?ass.plano:'surpresa';p.subtotal=DD.planos[pl].precos[q]||DD.planos[pl].precos[1];p.desconto=0;p.frete=0}
-  else{p.subtotal=p.itens.reduce((s,i)=>s+i.preco*i.qtd,0);const cp=p.cupom&&DD.cupons.find(c=>c.codigo===p.cupom);p.desconto=cp?(cp.tipo==='%'?p.subtotal*cp.valor/100:Math.min(cp.valor,p.subtotal)):0;const cli=DD.clientes.find(c=>c.id===p.clienteId);const f=freteCep(cli&&cli.cep);p.frete=(p.subtotal-p.desconto)>=150?0:(f.valor||19.9)}
+  else{p.subtotal=p.itens.reduce((s,i)=>s+i.preco*i.qtd,0);const cp=p.cupom&&DD.cupons.find(c=>c.codigo===p.cupom);p.desconto=cp?(cp.tipo==='%'?p.subtotal*cp.valor/100:Math.min(cp.valor,p.subtotal)):0;const cli=DD.clientes.find(c=>c.id===p.clienteId);const f=freteCep(cli&&cli.cep);p.frete=(p.subtotal-p.desconto)>=FRETE_GRATIS?0:(f.valor||19.9)}
   p.total=Math.round((p.subtotal-p.desconto+p.frete)*100)/100;
   return p;
 }
@@ -655,6 +655,7 @@ const LINHAS=[
   {id:'florais',nome:'Florais',nums:[10,11,12],cor:'#4F8FC9',resumo:'Delicados e aromáticos',itens:['Cafés delicados e aromáticos.','Com notas florais e frutadas.','Acidez equilibrada e alta complexidade.','Revela nuances florais e frutadas, para uma experiência única.']}
 ];
 const varsLinha=l=>`--c:${l.cor};--ck:${l.ck||l.cor};${l.fundo?`--f:${l.fundo};`:''}`;
+const FRETE_GRATIS=300; /* 14/11: era 150 */
 let D;
 try{D=JSON.parse(localStorage.getItem(LS))}catch(e){D=null}
 if(!D||D.v!==1)D=dadosPadrao();
@@ -663,6 +664,7 @@ novosPadrao(D);
 if(D.site&&D.site.heroFoto==='/img/benni-lata.jpg')D.site.heroFoto='/img/benni-kraft.jpg';
 /* 14/11: topo passa a explicar as linhas de sabor */
 if(D.site&&D.site.heroTitulo==='Café é vida, <em>é futuro.</em>'){D.site.heroTitulo='Como entender os sabores dos cafés <em>Benni</em>';D.site.heroSub='Nossos cafés são organizados em linhas sensoriais, identificadas por números.'}
+if(D.site&&D.site.aviso&&D.site.aviso.texto==='Frete grátis acima de R$ 150 · Torra fresca toda segunda-feira')D.site.aviso.texto='Frete grátis acima de R$ 300 · Torra fresca toda segunda-feira';
 if(D.site&&D.site.heroNota===undefined)D.site.heroNota='Cada numeração trabalha variações de intensidade e/ou de notas dentro do mesmo perfil de café.';
 function salvar(){try{localStorage.setItem(LS,JSON.stringify(D));return true}catch(e){toast('Não deu para guardar: a foto é grande demais para o modo de apresentação.');return false}}
 function restaurar(){try{localStorage.removeItem(LS)}catch(e){}D=novosPadrao(dadosPadrao());salvar();toast('Os dados de exemplo voltaram ao original.');render()}
@@ -811,7 +813,7 @@ function pgInicio(){
   <div class="pilares"><div class="wrap">
     <div class="pilar">${ICO.folha}<div>Agroflorestal<small>Café cultivado junto com a mata</small></div></div>
     <div class="pilar">${ICO.fogo}<div>Torra toda semana<small>Seu café sai fresco, nunca de estoque velho</small></div></div>
-    <div class="pilar">${ICO.caixa}<div>Entrega em todo o Brasil<small>Frete grátis acima de R$ 150</small></div></div>
+    <div class="pilar">${ICO.caixa}<div>Entrega em todo o Brasil<small>Frete grátis acima de R$ ${FRETE_GRATIS}</small></div></div>
   </div></div>
   ${fraseLinhas()}
   <section class="secao"><div class="wrap">
@@ -1023,13 +1025,13 @@ function cupomValido(cod,sub){
 function contas(){
   const sub=D.carrinho.reduce((s,i)=>s+cafeP(i.cafeId).preco*i.qtd,0);
   const cv=cupomValido(CHK.cupom,sub), desc=cv.cupom?cv.desconto:0, base=sub-desc;
-  const frete=CHK.frete==null?null:(base>=150?0:CHK.frete.valor);
+  const frete=CHK.frete==null?null:(base>=FRETE_GRATIS?0:CHK.frete.valor);
   return{sub,desc,base,frete,total:base+(frete||0),cupom:cv.cupom||null};
 }
 function blocoResumo(botao){
-  const k=contas(), falta=Math.max(0,150-k.base);
+  const k=contas(), falta=Math.max(0,FRETE_GRATIS-k.base);
   return `<aside class="resumo"><span class="rot">Resumo do pedido</span>
-    <div class="meta-frete">${falta>0?`Faltam <b>${fmt(falta)}</b> para o frete grátis`:'Você ganhou frete grátis! 🎉'}<div class="trilho"><i style="width:${Math.min(100,k.base/150*100)}%"></i></div></div>
+    <div class="meta-frete">${falta>0?`Faltam <b>${fmt(falta)}</b> para o frete grátis`:'Você ganhou frete grátis! 🎉'}<div class="trilho"><i style="width:${Math.min(100,k.base/FRETE_GRATIS*100)}%"></i></div></div>
     <form class="linha-form" onsubmit="event.preventDefault();calcFrete(this.cep.value)"><label class="campo">CEP de entrega<input name="cep" inputmode="numeric" placeholder="00000-000" value="${esc(CHK.cep)}"></label><button class="btn btn-linha btn-pq" style="color:var(--cafe);margin-bottom:3px">Calcular</button></form>
     ${CHK.erroCep?`<div class="erro">${esc(CHK.erroCep)}</div>`:''}
     <form class="linha-form" onsubmit="event.preventDefault();aplicaCupom(this.cupom.value)"><label class="campo">Cupom<input name="cupom" placeholder="Ex.: BEMVINDO10" value="${esc(CHK.cupom)}" style="text-transform:uppercase"></label><button class="btn btn-linha btn-pq" style="color:var(--cafe);margin-bottom:3px">Aplicar</button></form>
