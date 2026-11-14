@@ -354,7 +354,10 @@ label.campo{display:flex;flex-direction:column;gap:6px;font-family:var(--f-mono)
 .rodape-site a{display:block;text-decoration:none;margin:6px 0}
 .rodape-site a:hover{color:var(--papel)}
 .rodape-site .marca{color:var(--papel)}
-.rodape-site .fim{border-top:1px solid rgba(242,235,221,.15);margin-top:34px;padding-top:18px;font-family:var(--f-mono);font-size:.68rem;letter-spacing:.06em;color:#8C7C69}
+.rodape-site .fim{border-top:1px solid rgba(242,235,221,.15);margin-top:34px;padding-top:18px;font-family:var(--f-mono);font-size:.68rem;letter-spacing:.06em;color:#8C7C69;display:flex;justify-content:space-between;gap:10px 24px;flex-wrap:wrap}
+.rodape-site .fim a.credito{display:inline;margin:0;color:#8C7C69}
+.rodape-site .fim a.credito b{font-weight:500;color:#C9BCA6}
+.rodape-site .fim a.credito:hover,.rodape-site .fim a.credito:hover b{color:var(--papel)}
 @media (max-width:760px){.rodape-site .grade{grid-template-columns:1fr 1fr}.rodape-site .grade>div:first-child{grid-column:1/-1}}
 .whats{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));z-index:45;width:56px;height:56px;border-radius:50%;background:var(--tinta);color:var(--papel);border:0;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 3px var(--papel),0 0 0 4px var(--tinta),0 10px 24px -8px rgba(0,0,0,.45)}
 .whats svg{width:26px;height:26px}
@@ -608,7 +611,7 @@ function dadosPadrao(){
       heroNota:'Cada numeração trabalha variações de intensidade e/ou de notas dentro do mesmo perfil de café.',
       heroFoto:'/img/benni-kraft.jpg',
       aviso:{on:true,texto:'Frete grátis acima de R$ 200 · Torra fresca toda segunda-feira'},
-      whatsapp:'(11) 12345-6789', email:'contato@benni.com.br', instagram:'@benni.cafe', cidade:'São Paulo · SP',
+      whatsapp:'(11) 96164-2708', email:'contato@bennicafe.com.br', instagram:'@bennicafe', cnpj:'70.124.797/0001-14', cidade:'São Paulo · SP',
       depoimentos:[
         {texto:'Nunca imaginei que café pudesse ter gosto de fruta. O Nº 4 virou o meu preferido.',nome:'Camila R., São Paulo'},
         {texto:'Comprei o kit degustação para provar as quatro linhas e descobri que o meu é o dos Frutados.',nome:'Eduardo M., Belo Horizonte'},
@@ -719,6 +722,9 @@ const LINHAS=[
   {id:'florais',nome:'Florais',nums:[10,11,12],cor:'#4F8FC9',resumo:'Delicados e aromáticos',itens:['Cafés delicados e aromáticos.','Com notas florais e frutadas.','Acidez equilibrada e alta complexidade.','Revela nuances florais e frutadas, para uma experiência única.']}
 ];
 const varsLinha=l=>`--c:${l.cor};--ck:${l.ck||l.cor};${l.fundo?`--f:${l.fundo};`:''}`;
+const soDig=t=>String(t||'').replace(/\D/g,'');
+const linkWhats=t=>{const d=soDig(t);return d?'https://wa.me/'+(d.length<=11?'55'+d:d):''};
+const linkInsta=t=>{const u=String(t||'').replace(/^@/,'').trim();return u?'https://instagram.com/'+encodeURIComponent(u):''};
 const CLUBE_ON=false; /* 14/11: Clube/assinaturas escondido do site por enquanto; true religa tudo */
 const FRETE_GRATIS=200; /* 14/11: era 150 */
 let D;
@@ -730,6 +736,8 @@ if(D.site&&D.site.heroFoto==='/img/benni-lata.jpg')D.site.heroFoto='/img/benni-k
 /* 14/11: topo passa a explicar as linhas de sabor */
 if(D.site&&D.site.heroTitulo==='Café é vida, <em>é futuro.</em>'){D.site.heroTitulo='Como entender os sabores dos cafés <em>Benni</em>';D.site.heroSub='Nossos cafés são organizados em linhas sensoriais, identificadas por números.'}
 if(D.site&&D.site.aviso&&['Frete grátis acima de R$ 150 · Torra fresca toda segunda-feira','Frete grátis acima de R$ 300 · Torra fresca toda segunda-feira'].includes(D.site.aviso.texto))D.site.aviso.texto='Frete grátis acima de R$ 200 · Torra fresca toda segunda-feira';
+if(D.site&&D.site.whatsapp==='(11) 12345-6789')Object.assign(D.site,{whatsapp:'(11) 96164-2708',email:'contato@bennicafe.com.br',instagram:'@bennicafe'});
+if(D.site&&D.site.cnpj===undefined)D.site.cnpj='70.124.797/0001-14';
 if(D.site&&D.site.heroNota===undefined)D.site.heroNota='Cada numeração trabalha variações de intensidade e/ou de notas dentro do mesmo perfil de café.';
 function salvar(){try{localStorage.setItem(LS,JSON.stringify(D));return true}catch(e){toast('Não deu para guardar: a foto é grande demais para o modo de apresentação.');return false}}
 function restaurar(){try{localStorage.removeItem(LS)}catch(e){}D=novosPadrao(dadosPadrao());salvar();toast('Os dados de exemplo voltaram ao original.');render()}
@@ -840,11 +848,11 @@ function layoutSite(atual,inner){
       <div>${marca('var(--creme)','var(--cafe2)')}<p style="max-width:22em;margin-top:14px">Cafés especiais agroflorestais da Fazenda Servilieri, Serra do Itapeti · SP. Café é vida, é futuro.</p></div>
       <div><h4>Loja</h4><a href="#/cafes">Nossos cafés</a><a href="#/sabores">Guia de sabores</a>${CLUBE_ON?'<a href="#/clube">Clube Benni</a>':''}<a href="#/quiz">Quiz do café</a><a href="#/conta">Minha conta</a></div>
       <div><h4>Ajuda</h4><a href="#/legal/trocas">Trocas e devoluções</a><a href="#/legal/privacidade">Privacidade</a><a href="#/legal/contato">Contato</a></div>
-      <div><h4>Fale com a gente</h4><a href="#/legal/contato">WhatsApp ${esc(s.whatsapp)}</a><a href="#/legal/contato">${esc(s.email)}</a><a href="#/legal/contato">Instagram ${esc(s.instagram)}</a><span style="display:block;margin-top:6px">${esc(s.cidade)}</span></div>
+      <div><h4>Fale com a gente</h4>${s.whatsapp?`<a href="${linkWhats(s.whatsapp)}" target="_blank" rel="noopener">Contato ${esc(s.whatsapp)}</a>`:''}${s.email?`<a href="mailto:${esc(s.email)}">${esc(s.email)}</a>`:''}${s.instagram?`<a href="${linkInsta(s.instagram)}" target="_blank" rel="noopener">Instagram ${esc(s.instagram)}</a>`:''}${s.cidade?`<span style="display:block;margin-top:6px">${esc(s.cidade)}</span>`:''}</div>
     </div>
-    <div class="fim">© ${new Date().getFullYear()} Benni Cafés · CNPJ 00.000.000/0001-00 (exemplo) · Pagamento seguro pelo Mercado Pago</div>
+    <div class="fim"><span>© ${new Date().getFullYear()} Benni Cafés${s.cnpj?` · CNPJ ${esc(s.cnpj)}`:''} · Pagamento seguro pelo Mercado Pago</span><a class="credito" href="https://digivora.com.br" target="_blank" rel="noopener">Criação por <b>Digivora</b></a></div>
   </div></footer>
-  <button class="whats" aria-label="Falar no WhatsApp" onclick="toast('No site publicado, este botão abre o WhatsApp ${esc(s.whatsapp)}.')">${ICO.whats}</button>`;
+  ${s.whatsapp?`<a class="whats" aria-label="Falar no WhatsApp" href="${linkWhats(s.whatsapp)}" target="_blank" rel="noopener">${ICO.whats}</a>`:''}`;
 }
 
 /* ficha do café: o "rótulo aberto" no padrão Benni (14/11) */
@@ -1282,7 +1290,7 @@ function pgSabores(){
 function pgLegal(t){
   const T={trocas:['Trocas e devoluções',`<p>Se o seu pacote chegar danificado ou com algum problema, fale com a gente em até 7 dias e enviamos outro, sem custo.</p><p>Pelo Código de Defesa do Consumidor, você pode desistir da compra em até 7 dias após receber, com o pacote fechado. Devolvemos o valor pela mesma forma de pagamento.</p><p class="sub"><i>Texto de exemplo, a ser revisado com o cliente.</i></p>`],
     privacidade:['Privacidade',`<p>Usamos seus dados só para entregar seus pedidos, cobrar suas compras e, se você quiser, mandar novidades. Não vendemos nem compartilhamos com ninguém além de quem faz a entrega e o pagamento.</p><p>Você pode pedir para ver, corrigir ou apagar seus dados a qualquer momento, como garante a LGPD.</p><p class="sub"><i>Texto de exemplo, a ser revisado com o cliente.</i></p>`],
-    contato:['Contato',`<p><b>WhatsApp:</b> ${esc(D.site.whatsapp)}<br><b>E-mail:</b> ${esc(D.site.email)}<br><b>Instagram:</b> ${esc(D.site.instagram)}<br><b>Endereço:</b> ${esc(D.site.cidade)}</p><p>Respondemos de segunda a sexta, das 9h às 18h.</p><p class="sub"><i>Contatos de exemplo, trocados pelo painel do dono.</i></p>`]}[t]||['Página não encontrada','<p>Volte ao início.</p>'];
+    contato:['Contato',`<p><b>Contato (WhatsApp):</b> <a href="${linkWhats(D.site.whatsapp)}" target="_blank" rel="noopener">${esc(D.site.whatsapp)}</a><br><b>E-mail:</b> <a href="mailto:${esc(D.site.email)}">${esc(D.site.email)}</a><br><b>Instagram:</b> <a href="${linkInsta(D.site.instagram)}" target="_blank" rel="noopener">${esc(D.site.instagram)}</a>${D.site.cnpj?`<br><b>CNPJ:</b> ${esc(D.site.cnpj)}`:''}</p>`]}[t]||['Página não encontrada','<p>Volte ao início.</p>'];
   return layoutSite('',`<div class="wrap texto"><span class="rot">Benni</span><h1>${T[0]}</h1>${T[1]}</div>`);
 }
 
@@ -1516,7 +1524,7 @@ function admSite(){
       <label class="campo">Texto da faixa<input name="avisoTexto" value="${esc(s.aviso.texto)}"></label>
     </section>
     <section class="painel"><h2>Contato</h2><div class="grade-campos">
-      <label class="campo">WhatsApp<input name="whatsapp" value="${esc(s.whatsapp)}"></label><label class="campo">E-mail<input name="email" value="${esc(s.email)}"></label><label class="campo">Instagram<input name="instagram" value="${esc(s.instagram)}"></label><label class="campo">Cidade<input name="cidade" value="${esc(s.cidade)}"></label></div></section>
+      <label class="campo">Contato (WhatsApp)<input name="whatsapp" value="${esc(s.whatsapp)}"></label><label class="campo">E-mail<input name="email" value="${esc(s.email)}"></label><label class="campo">Instagram<input name="instagram" value="${esc(s.instagram)}"></label><label class="campo">Cidade<input name="cidade" value="${esc(s.cidade)}"></label><label class="campo">CNPJ<input name="cnpj" value="${esc(s.cnpj||'')}"></label></div></section>
     <section class="painel"><h2>Preços do clube (por mês, frete incluso)</h2><div class="grade-campos">
       <label class="campo">Surpresa · 1 pacote<input name="s1" type="number" step="0.01" value="${D.planos.surpresa.precos[1]}"></label><label class="campo">Surpresa · 2 pacotes<input name="s2" type="number" step="0.01" value="${D.planos.surpresa.precos[2]}"></label>
       <label class="campo">De sempre · 1 pacote<input name="m1" type="number" step="0.01" value="${D.planos.sempre.precos[1]}"></label><label class="campo">De sempre · 2 pacotes<input name="m2" type="number" step="0.01" value="${D.planos.sempre.precos[2]}"></label></div></section>
@@ -1530,7 +1538,7 @@ function admSite(){
 function salvaSite(f,quieto){
   const s=D.site,v=n=>f[n]?f[n].value:'';
   s.heroTitulo=v('heroTitulo').replace(/<(?!\/?em>)[^>]*>/gi,'');s.heroSub=v('heroSub');s.heroNota=v('heroNota');s.aviso={on:f.avisoOn.checked,texto:v('avisoTexto')};
-  ['whatsapp','email','instagram','cidade'].forEach(k=>s[k]=v(k));
+  ['whatsapp','email','instagram','cidade','cnpj'].forEach(k=>s[k]=v(k));
   D.planos.surpresa.precos={1:+v('s1')||0,2:+v('s2')||0};D.planos.sempre.precos={1:+v('m1')||0,2:+v('m2')||0};
   s.depoimentos=s.depoimentos.map((d,i)=>({texto:v('dt'+i),nome:v('dn'+i)}));
   D.produtores.forEach((p,i)=>{if(f['pn'+i]){p.nome=v('pn'+i);p.fazenda=v('pf'+i);p.cidade=v('pc'+i);p.historia=v('ph'+i)}});
