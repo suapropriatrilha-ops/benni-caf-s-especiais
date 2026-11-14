@@ -457,7 +457,7 @@ function dadosPadrao(){
     site:{
       heroTitulo:'Café é vida, <em>é futuro.</em>',
       heroSub:'Cafés especiais agroflorestais da Fazenda Servilieri, na Serra do Itapeti (SP). Cultivados à sombra da mata, torrados toda semana e entregues em todo o Brasil.',
-      heroFoto:'/img/benni-lata.jpg',
+      heroFoto:'/img/benni-kraft.jpg',
       aviso:{on:true,texto:'Frete grátis acima de R$ 150 · Torra fresca toda segunda-feira'},
       whatsapp:'(11) 12345-6789', email:'contato@benni.com.br', instagram:'@benni.cafe', cidade:'São Paulo · SP',
       depoimentos:[
@@ -550,6 +550,8 @@ function montarPedido(DD,p){
 let D;
 try{D=JSON.parse(localStorage.getItem(LS))}catch(e){D=null}
 if(!D||D.v!==1)D=dadosPadrao();
+/* 14/11: foto do topo trocada; quem tinha a antiga guardada passa para a nova */
+if(D.site&&D.site.heroFoto==='/img/benni-lata.jpg')D.site.heroFoto='/img/benni-kraft.jpg';
 function salvar(){try{localStorage.setItem(LS,JSON.stringify(D));return true}catch(e){toast('Não deu para guardar: a foto é grande demais para o modo de apresentação.');return false}}
 function restaurar(){try{localStorage.removeItem(LS)}catch(e){}D=dadosPadrao();salvar();toast('Os dados de exemplo voltaram ao original.');render()}
 
