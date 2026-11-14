@@ -874,6 +874,7 @@ try{D=JSON.parse(localStorage.getItem(LS))}catch(e){D=null}
 if(!D||D.v!==1)D=dadosPadrao();
 novosPadrao(D);
 /* 14/11: foto do topo trocada; quem tinha a antiga guardada passa para a nova */
+(D.instagram&&D.instagram.posts||[]).forEach(x=>{if(x.img==='/img/benni-linha.jpg')x.img='/img/benni-drips.jpg';if(x.img==='/img/benni-tres.jpg'){x.img='/img/historia-n7.jpg';x.cafeId='n7'}if(x.img==='/img/benni-lata.jpg'){x.img='/img/produtos/benni-kit-drip.jpg';x.cafeId='kit-drip'}});
 if(D.site&&D.site.heroFoto==='/img/benni-lata.jpg')D.site.heroFoto='/img/benni-kraft.jpg';
 /* 14/11: topo passa a explicar as linhas de sabor */
 if(D.site&&D.site.heroTitulo==='Café é vida, <em>é futuro.</em>'){D.site.heroTitulo='Como entender os sabores dos cafés <em>Benni</em>';D.site.heroSub='Nossos cafés são organizados em linhas sensoriais, identificadas por números.'}
@@ -1097,7 +1098,7 @@ function blocoFazenda(){
   const c0=cafes[0]||{};
   const dados=[[c0.altitude||'750 m','de altitude'],[c0.processo||'Natural','secagem ao sol'],['Agrofloresta','café à sombra da mata'],[String(cafes.length),cafes.length===1?'café na linha':'cafés na linha']];
   return `<div class="fazenda">
-    <figure class="fz-foto"><img src="/img/benni-linha.jpg" alt="A linha de cafés Benni" loading="lazy"><figcaption>${esc(p.cidade)}</figcaption></figure>
+    <figure class="fz-foto"><img src="/img/benni-drips.jpg" alt="A linha de cafés Benni" loading="lazy"><figcaption>${esc(p.cidade)}</figcaption></figure>
     <div class="fz-texto">
       <div class="quem">${avatar(p)}<div><h3>${esc(p.nome)}</h3><div class="onde">${esc(p.fazenda)} · ${esc(p.cidade)}</div></div></div>
       <p class="fz-hist">${esc(p.historia)}</p>
@@ -1953,9 +1954,9 @@ function novosPadrao(DD){
       catalogo:Object.fromEntries(DD.cafes.map(c=>[c.id,c.ativo&&c.estoque>0])),
       posts:[
         {id:'ig1',img:'/img/benni-kraft.jpg',legenda:'A linha completa, pronta para sair. Qual é o seu número?',curtidas:248,comentarios:31,data:dia(-2),noSite:true,cafeId:''},
-        {id:'ig2',img:'/img/benni-linha.jpg',legenda:'Doze cafés, quatro linhas. Torra fresca toda segunda.',curtidas:191,comentarios:18,data:dia(-6),noSite:true,cafeId:''},
-        {id:'ig3',img:'/img/benni-tres.jpg',legenda:'Nº 4 · Frutados. O mais pedido do mês.',curtidas:166,comentarios:22,data:dia(-11),noSite:true,cafeId:'n4'},
-        {id:'ig4',img:'/img/benni-lata.jpg',legenda:'Nº 1 · Clássicos. Para o espresso de todo dia.',curtidas:139,comentarios:12,data:dia(-17),noSite:true,cafeId:'n1'}
+        {id:'ig2',img:'/img/benni-drips.jpg',legenda:'Os pacotes e os drip coffee, lado a lado.',curtidas:191,comentarios:18,data:dia(-6),noSite:true,cafeId:''},
+        {id:'ig3',img:'/img/historia-n7.jpg',legenda:'Nº 7 · Fermentados. Intenso e licoroso.',curtidas:166,comentarios:22,data:dia(-11),noSite:true,cafeId:'n7'},
+        {id:'ig4',img:'/img/produtos/benni-kit-drip.jpg',legenda:'Kit degustação: os 12 cafés em drip coffee.',curtidas:139,comentarios:12,data:dia(-17),noSite:true,cafeId:'kit-drip'}
       ]};
   }
   return DD;
