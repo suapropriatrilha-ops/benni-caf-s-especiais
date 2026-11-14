@@ -1,0 +1,8 @@
+{
+  "redirects": [
+    { "source": "/b", "destination": "/", "permanent": false },
+    { "source": "/b/(.*)", "destination": "/", "permanent": false },
+    { "source": "/c", "destination": "/", "permanent": false },
+    { "source": "/c/(.*)", "destination": "/", "permanent": false }
+  ]
+}
