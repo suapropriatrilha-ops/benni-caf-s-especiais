@@ -627,7 +627,7 @@ let toastT;
 function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),3400)}
 
 /* ============ dados de exemplo (tudo fictício, trocável pelo painel) ============ */
-const MOAGENS=['Em grão','Moído para coado','Moído para prensa francesa','Moído para espresso','Moído para moka'];
+const MOAGENS=['Em grão','Moído'];
 const PERFIS={classicos:'Clássicos',frutados:'Frutados',fermentados:'Fermentados',florais:'Florais'}; /* = as linhas (14/11) */
 const TORRAS=['Clara','Média-clara','Média','Média-alta','Média-escura'];
 
@@ -850,7 +850,7 @@ const ICO={
 };
 
 /* ============ estado de tela ============ */
-let FILTRO='todos', ESC={qtd:1,moagem:'Em grão'}, QUIZ=[], CLUBE={plano:'surpresa',qtd:1,cafeId:'n2',moagem:'Moído para coado'};
+let FILTRO='todos', ESC={qtd:1,moagem:'Em grão'}, QUIZ=[], CLUBE={plano:'surpresa',qtd:1,cafeId:'n2',moagem:'Moído'};
 let CHK={cep:'',frete:null,erroCep:'',cupom:'',erroCupom:'',pagamento:'pix',etapa:'dados',erro:'',dados:{}};
 let QTDS={surpresa:1,sempre:1}, ADM_LOGADO=false, CONF=null, FILTRO_PED='abertos', ED_CAFE=null, ULT='';
 
