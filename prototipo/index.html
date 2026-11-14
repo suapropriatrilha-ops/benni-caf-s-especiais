@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Benni · Cafés especiais agroflorestais</title>
-<meta name="description" content="Cafés especiais agroflorestais da Fazenda Servilieri, Serra do Itapeti (SP), torrados toda semana e entregues em todo o Brasil.">
+<title>Benni · Café especial</title>
+<meta name="description" content="Benni Café Especial: do clássico ao complexo, um café para cada momento. Quatro linhas de sabor, entregues em todo o Brasil.">
 <meta name="theme-color" content="#1C1814">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231C1814'/%3E%3Cpath d='M7 8.5h18L16 25Z' fill='none' stroke='%23F2EBDD' stroke-width='2' stroke-linejoin='miter'/%3E%3Cpath d='M6.5 17.5h19' stroke='%23F2EBDD' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -154,6 +154,12 @@ label.campo{display:flex;flex-direction:column;gap:6px;font-family:var(--f-mono)
 .cartao:hover .vitrine img.foto-cafe{transform:scale(1.03)}
 .cartao .vitrine{overflow:hidden}
 .grupo-linha{margin-top:38px}
+.teaser-hist{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1fr);gap:48px;align-items:center;border-top:1px solid var(--tinta);padding-top:44px}
+.teaser-hist figure{margin:0;border:1px solid var(--tinta);padding:10px;background:#FBF7EE}
+.teaser-hist img{width:100%;aspect-ratio:5/4;object-fit:cover}
+.teaser-hist h2{font-size:clamp(2rem,4vw,3rem);margin:10px 0 14px}
+.teaser-hist p{font-size:1.08rem;line-height:1.7;color:var(--suave);margin:0 0 22px;max-width:30em}
+@media (max-width:860px){.teaser-hist{grid-template-columns:1fr;gap:24px}}
 /* nossa história (14/11) */
 .hist-topo{padding-block:76px 64px}
 .hist-topo .wrap{max-width:900px}
@@ -188,7 +194,7 @@ label.campo{display:flex;flex-direction:column;gap:6px;font-family:var(--f-mono)
 .ficha-cafe .fc-sub{font-size:2.2cqw;letter-spacing:.16em;text-transform:uppercase;margin-top:1cqw}
 .ficha-cafe .fc-rot{font-size:1.8cqw;letter-spacing:.2em;text-transform:uppercase;color:#6b5f52;margin-bottom:.6cqw}
 .ficha-cafe .fc-notas{font-family:var(--f-tit);font-size:3.6cqw;line-height:1.12}
-.ficha-cafe .fc-origens{display:grid;grid-template-columns:1fr 1fr;border-block:.25cqw solid #1C1814;padding:1.6cqw 0}
+.ficha-cafe .fc-origens{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));border-block:.25cqw solid #1C1814;padding:1.6cqw 0}
 .ficha-cafe .fc-origens>div{display:flex;flex-direction:column;gap:.3cqw;padding-right:3cqw}
 .ficha-cafe .fc-origens>div+div{border-left:.25cqw solid #1C1814;padding:0 0 0 3cqw}
 .ficha-cafe .fc-origens b{font-family:var(--f-tit);font-weight:500;font-size:3cqw}
@@ -607,7 +613,7 @@ label.campo{display:flex;flex-direction:column;gap:6px;font-family:var(--f-mono)
 
 <script>
 /* ============ utilidades ============ */
-const LS='benni_demo_b4'; /* b4 em 14/11: ficha do Nº 1 */ /* b3 em 14/11: kit drip */ /* b2 em 14/11: os 12 cafés novos */
+const LS='benni_demo_b5'; /* b5 em 14/11: ficha do Nº 7, sem fazenda */ /* b4 em 14/11: ficha do Nº 1 */ /* b3 em 14/11: kit drip */ /* b2 em 14/11: os 12 cafés novos */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=v=>Number(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
@@ -634,7 +640,7 @@ function dadosPadrao(){
       heroNota:'Cada numeração trabalha variações de intensidade e/ou de notas dentro do mesmo perfil de café.',
       heroFoto:'/img/benni-kraft.jpg',
       aviso:{on:true,texto:'Frete grátis acima de R$ 200 · Torra fresca toda segunda-feira'},
-      whatsapp:'(11) 96164-2708', email:'contato@bennicafe.com.br', instagram:'@bennicafe', cnpj:'70.124.797/0001-14', cidade:'São Paulo · SP',
+      whatsapp:'(11) 96164-2708', email:'contato@bennicafe.com.br', instagram:'@bennicafe', cnpj:'70.124.797/0001-14', cidade:'',
       depoimentos:[
         {texto:'Nunca imaginei que café pudesse ter gosto de fruta. O Nº 4 virou o meu preferido.',nome:'Camila R., São Paulo'},
         {texto:'Comprei o kit degustação para provar as quatro linhas e descobri que o meu é o dos Frutados.',nome:'Eduardo M., Belo Horizonte'},
@@ -651,18 +657,19 @@ function dadosPadrao(){
     cafes:[
       {id:'n1',nome:'Nº 1 · Clássicos',produtor:'',regiao:'MG e ES',altitude:'',variedade:'Catuaí Vermelho e Robusta',processo:'Natural',torra:'Média-alta',sca:null,perfil:'classicos',notas:['Cacau','Amêndoas','Especiarias','Amadeirado'],descricao:'Blend de cafés especiais, encorpado e robusto: 75% arábica e 25% canephora, com notas de cacau, amêndoas, especiarias e um fundo amadeirado.',preco:39,estoque:40,ativo:true,destaque:true,cor:'#FFFFFF',foto:'/img/produtos/benni-01.jpg',
         ficha:{tipo:'Blend de cafés especiais',subtitulo:'Encorpado · Robusto',origens:[{pct:'75% Arábica',variedade:'Catuaí Vermelho',processo:'Natural',regiao:'São Sebastião do Paraíso · MG'},{pct:'25% Canephora',variedade:'Robusta',processo:'Natural',regiao:'São Domingos do Norte · ES'}],perfil:{corpo:58,acidez:10,docura:62,intensidade:70}}},
-      {id:'n2',nome:'Nº 2 · Clássicos',produtor:'p1',regiao:'',altitude:'',variedade:'',processo:'',torra:'Média',sca:null,perfil:'classicos',notas:['Chocolate', 'Caramelo', 'Amêndoas', 'Castanhas'],descricao:'Da linha Clássicos: café tradicional e equilibrado, de acidez baixa ou ausente, com notas de chocolate, caramelo, amêndoas e castanhas.',preco:53,estoque:32,ativo:true,destaque:false,cor:'#FFFFFF',foto:'/img/produtos/benni-02.jpg'},
-      {id:'n3',nome:'Nº 3 · Clássicos',produtor:'p1',regiao:'',altitude:'',variedade:'',processo:'',torra:'Média',sca:null,perfil:'classicos',notas:['Chocolate', 'Caramelo', 'Amêndoas', 'Castanhas'],descricao:'Da linha Clássicos: café tradicional e equilibrado, de acidez baixa ou ausente, com notas de chocolate, caramelo, amêndoas e castanhas.',preco:53,estoque:18,ativo:true,destaque:false,cor:'#FFFFFF',foto:'/img/produtos/benni-03.jpg'},
-      {id:'n4',nome:'Nº 4 · Frutados',produtor:'p1',regiao:'',altitude:'',variedade:'',processo:'',torra:'Média',sca:null,perfil:'frutados',notas:['Frutas cítricas', 'Frutas vermelhas', 'Frutas tropicais'],descricao:'Da linha Frutados: café vibrante, com acidez presente e equilibrada, doçura e notas de frutas variadas.',preco:53,estoque:36,ativo:true,destaque:true,cor:'#E07B2C',foto:'/img/produtos/benni-04.jpg'},
-      {id:'n5',nome:'Nº 5 · Frutados',produtor:'p1',regiao:'',altitude:'',variedade:'',processo:'',torra:'Média',sca:null,perfil:'frutados',notas:['Frutas cítricas', 'Frutas vermelhas', 'Frutas tropicais'],descricao:'Da linha Frutados: café vibrante, com acidez presente e equilibrada, doçura e notas de frutas variadas.',preco:53,estoque:24,ativo:true,destaque:false,cor:'#E07B2C',foto:'/img/produtos/benni-05.jpg'},
-      {id:'n6',nome:'Nº 6 · Frutados',produtor:'p1',regiao:'',altitude:'',variedade:'',processo:'',torra:'Média',sca:null,perfil:'frutados',notas:['Frutas cítricas', 'Frutas vermelhas', 'Frutas tropicais'],descricao:'Da linha Frutados: café vibrante, com acidez presente e equilibrada, doçura e notas de frutas variadas.',preco:53,estoque:15,ativo:true,destaque:false,cor:'#E07B2C',foto:'/img/produtos/benni-06.jpg'},
-      {id:'n7',nome:'Nº 7 · Fermentados',produtor:'p1',regiao:'',altitude:'',variedade:'',processo:'',torra:'Média',sca:null,perfil:'fermentados',notas:['Frutas', 'Vinho', 'Corpo licoroso'],descricao:'Da linha Fermentados: café intenso e complexo, de acidez marcante, muito aromático e de corpo licoroso.',preco:53,estoque:20,ativo:true,destaque:true,cor:'#6E9E2F',foto:'/img/produtos/benni-07.jpg'},
-      {id:'n8',nome:'Nº 8 · Fermentados',produtor:'p1',regiao:'',altitude:'',variedade:'',processo:'',torra:'Média',sca:null,perfil:'fermentados',notas:['Frutas', 'Vinho', 'Corpo licoroso'],descricao:'Da linha Fermentados: café intenso e complexo, de acidez marcante, muito aromático e de corpo licoroso.',preco:53,estoque:12,ativo:true,destaque:false,cor:'#6E9E2F',foto:'/img/produtos/benni-08.jpg'},
-      {id:'n9',nome:'Nº 9 · Fermentados',produtor:'p1',regiao:'',altitude:'',variedade:'',processo:'',torra:'Média',sca:null,perfil:'fermentados',notas:['Frutas', 'Vinho', 'Corpo licoroso'],descricao:'Da linha Fermentados: café intenso e complexo, de acidez marcante, muito aromático e de corpo licoroso.',preco:53,estoque:4,ativo:true,destaque:false,cor:'#6E9E2F',foto:'/img/produtos/benni-09.jpg'},
-      {id:'n10',nome:'Nº 10 · Florais',produtor:'p1',regiao:'',altitude:'',variedade:'',processo:'',torra:'Média',sca:null,perfil:'florais',notas:['Notas florais', 'Notas frutadas'],descricao:'Da linha Florais: café delicado e aromático, com notas florais e frutadas, acidez equilibrada e alta complexidade.',preco:53,estoque:16,ativo:true,destaque:true,cor:'#4F8FC9',foto:'/img/produtos/benni-10.jpg'},
-      {id:'n11',nome:'Nº 11 · Florais',produtor:'p1',regiao:'',altitude:'',variedade:'',processo:'',torra:'Média',sca:null,perfil:'florais',notas:['Notas florais', 'Notas frutadas'],descricao:'Da linha Florais: café delicado e aromático, com notas florais e frutadas, acidez equilibrada e alta complexidade.',preco:53,estoque:10,ativo:true,destaque:false,cor:'#4F8FC9',foto:'/img/produtos/benni-11.jpg'},
-      {id:'n12',nome:'Nº 12 · Florais',produtor:'p1',regiao:'',altitude:'',variedade:'',processo:'',torra:'Média',sca:null,perfil:'florais',notas:['Notas florais', 'Notas frutadas'],descricao:'Da linha Florais: café delicado e aromático, com notas florais e frutadas, acidez equilibrada e alta complexidade.',preco:53,estoque:0,ativo:true,destaque:false,cor:'#4F8FC9',foto:'/img/produtos/benni-12.jpg'},
-      {id:'kit-drip',nome:'Kit degustação · Drip Coffee',produtor:'p1',regiao:'',altitude:'',variedade:'',processo:'',torra:'',sca:null,perfil:'kit',unidade:'12 sachês de drip coffee',notas:['12 sachês','Nº 1 ao Nº 12','4 linhas'],descricao:'Os 12 cafés Benni em sachês de drip coffee, um de cada número, do Nº 1 ao Nº 12. Para provar as quatro linhas e descobrir o seu preferido. É só abrir o sachê, apoiar na xícara e despejar a água.',preco:69.9,estoque:25,ativo:true,destaque:true,cor:'#C9A46A',foto:'/img/produtos/benni-kit-drip.jpg'}
+      {id:'n2',nome:'Nº 2 · Clássicos',produtor:'',regiao:'',altitude:'',variedade:'',processo:'',torra:'Média',sca:null,perfil:'classicos',notas:['Chocolate', 'Caramelo', 'Amêndoas', 'Castanhas'],descricao:'Da linha Clássicos: café tradicional e equilibrado, de acidez baixa ou ausente, com notas de chocolate, caramelo, amêndoas e castanhas.',preco:53,estoque:32,ativo:true,destaque:false,cor:'#FFFFFF',foto:'/img/produtos/benni-02.jpg'},
+      {id:'n3',nome:'Nº 3 · Clássicos',produtor:'',regiao:'',altitude:'',variedade:'',processo:'',torra:'Média',sca:null,perfil:'classicos',notas:['Chocolate', 'Caramelo', 'Amêndoas', 'Castanhas'],descricao:'Da linha Clássicos: café tradicional e equilibrado, de acidez baixa ou ausente, com notas de chocolate, caramelo, amêndoas e castanhas.',preco:53,estoque:18,ativo:true,destaque:false,cor:'#FFFFFF',foto:'/img/produtos/benni-03.jpg'},
+      {id:'n4',nome:'Nº 4 · Frutados',produtor:'',regiao:'',altitude:'',variedade:'',processo:'',torra:'Média',sca:null,perfil:'frutados',notas:['Frutas cítricas', 'Frutas vermelhas', 'Frutas tropicais'],descricao:'Da linha Frutados: café vibrante, com acidez presente e equilibrada, doçura e notas de frutas variadas.',preco:53,estoque:36,ativo:true,destaque:true,cor:'#E07B2C',foto:'/img/produtos/benni-04.jpg'},
+      {id:'n5',nome:'Nº 5 · Frutados',produtor:'',regiao:'',altitude:'',variedade:'',processo:'',torra:'Média',sca:null,perfil:'frutados',notas:['Frutas cítricas', 'Frutas vermelhas', 'Frutas tropicais'],descricao:'Da linha Frutados: café vibrante, com acidez presente e equilibrada, doçura e notas de frutas variadas.',preco:53,estoque:24,ativo:true,destaque:false,cor:'#E07B2C',foto:'/img/produtos/benni-05.jpg'},
+      {id:'n6',nome:'Nº 6 · Frutados',produtor:'',regiao:'',altitude:'',variedade:'',processo:'',torra:'Média',sca:null,perfil:'frutados',notas:['Frutas cítricas', 'Frutas vermelhas', 'Frutas tropicais'],descricao:'Da linha Frutados: café vibrante, com acidez presente e equilibrada, doçura e notas de frutas variadas.',preco:53,estoque:15,ativo:true,destaque:false,cor:'#E07B2C',foto:'/img/produtos/benni-06.jpg'},
+      {id:'n7',nome:'Nº 7 · Fermentados',produtor:'',regiao:'Santana da Vargem · MG',altitude:'950 m',variedade:'Rubi e Catuaí Vermelho',processo:'Natural com fermentação anaeróbica',torra:'Média',sca:88,perfil:'fermentados',notas:['Cacau','Frutas brancas'],descricao:'Intenso e licoroso: 100% arábica das variedades Rubi e Catuaí Vermelho, natural com fermentação anaeróbica, com notas de cacau e frutas brancas. 88 pontos.',preco:53,estoque:20,ativo:true,destaque:true,cor:'#6E9E2F',foto:'/img/produtos/benni-07.jpg',
+        ficha:{tipo:'Café especial · 88 pontos',subtitulo:'Intenso · Licoroso',origens:[{pct:'100% Arábica',variedade:'Rubi e Catuaí Vermelho',processo:'Natural com fermentação anaeróbica',regiao:'Santana da Vargem · MG · 950 m'}],perfil:{corpo:68,acidez:39,docura:66,intensidade:80}}},
+      {id:'n8',nome:'Nº 8 · Fermentados',produtor:'',regiao:'',altitude:'',variedade:'',processo:'',torra:'Média',sca:null,perfil:'fermentados',notas:['Frutas', 'Vinho', 'Corpo licoroso'],descricao:'Da linha Fermentados: café intenso e complexo, de acidez marcante, muito aromático e de corpo licoroso.',preco:53,estoque:12,ativo:true,destaque:false,cor:'#6E9E2F',foto:'/img/produtos/benni-08.jpg'},
+      {id:'n9',nome:'Nº 9 · Fermentados',produtor:'',regiao:'',altitude:'',variedade:'',processo:'',torra:'Média',sca:null,perfil:'fermentados',notas:['Frutas', 'Vinho', 'Corpo licoroso'],descricao:'Da linha Fermentados: café intenso e complexo, de acidez marcante, muito aromático e de corpo licoroso.',preco:53,estoque:4,ativo:true,destaque:false,cor:'#6E9E2F',foto:'/img/produtos/benni-09.jpg'},
+      {id:'n10',nome:'Nº 10 · Florais',produtor:'',regiao:'',altitude:'',variedade:'',processo:'',torra:'Média',sca:null,perfil:'florais',notas:['Notas florais', 'Notas frutadas'],descricao:'Da linha Florais: café delicado e aromático, com notas florais e frutadas, acidez equilibrada e alta complexidade.',preco:53,estoque:16,ativo:true,destaque:true,cor:'#4F8FC9',foto:'/img/produtos/benni-10.jpg'},
+      {id:'n11',nome:'Nº 11 · Florais',produtor:'',regiao:'',altitude:'',variedade:'',processo:'',torra:'Média',sca:null,perfil:'florais',notas:['Notas florais', 'Notas frutadas'],descricao:'Da linha Florais: café delicado e aromático, com notas florais e frutadas, acidez equilibrada e alta complexidade.',preco:53,estoque:10,ativo:true,destaque:false,cor:'#4F8FC9',foto:'/img/produtos/benni-11.jpg'},
+      {id:'n12',nome:'Nº 12 · Florais',produtor:'',regiao:'',altitude:'',variedade:'',processo:'',torra:'Média',sca:null,perfil:'florais',notas:['Notas florais', 'Notas frutadas'],descricao:'Da linha Florais: café delicado e aromático, com notas florais e frutadas, acidez equilibrada e alta complexidade.',preco:53,estoque:0,ativo:true,destaque:false,cor:'#4F8FC9',foto:'/img/produtos/benni-12.jpg'},
+      {id:'kit-drip',nome:'Kit degustação · Drip Coffee',produtor:'',regiao:'',altitude:'',variedade:'',processo:'',torra:'',sca:null,perfil:'kit',unidade:'12 sachês de drip coffee',notas:['12 sachês','Nº 1 ao Nº 12','4 linhas'],descricao:'Os 12 cafés Benni em sachês de drip coffee, um de cada número, do Nº 1 ao Nº 12. Para provar as quatro linhas e descobrir o seu preferido. É só abrir o sachê, apoiar na xícara e despejar a água.',preco:69.9,estoque:25,ativo:true,destaque:true,cor:'#C9A46A',foto:'/img/produtos/benni-kit-drip.jpg'}
     ],
     cafeDoMes:'n4',
     clientes:[
@@ -760,6 +767,7 @@ if(D.site&&D.site.heroFoto==='/img/benni-lata.jpg')D.site.heroFoto='/img/benni-k
 if(D.site&&D.site.heroTitulo==='Café é vida, <em>é futuro.</em>'){D.site.heroTitulo='Como entender os sabores dos cafés <em>Benni</em>';D.site.heroSub='Nossos cafés são organizados em linhas sensoriais, identificadas por números.'}
 if(D.site&&D.site.aviso&&['Frete grátis acima de R$ 150 · Torra fresca toda segunda-feira','Frete grátis acima de R$ 300 · Torra fresca toda segunda-feira'].includes(D.site.aviso.texto))D.site.aviso.texto='Frete grátis acima de R$ 200 · Torra fresca toda segunda-feira';
 if(D.site&&D.site.whatsapp==='(11) 12345-6789')Object.assign(D.site,{whatsapp:'(11) 96164-2708',email:'contato@bennicafe.com.br',instagram:'@bennicafe'});
+if(D.site&&D.site.cidade==='São Paulo · SP')D.site.cidade='';
 if(D.site&&D.site.cnpj===undefined)D.site.cnpj='70.124.797/0001-14';
 if(D.sessao&&!(D.clientes||[]).some(c=>c.id===D.sessao&&c.doAparelho))D.sessao=null; /* 14/11: Minha conta só com conta criada neste aparelho */
 if(D.site&&D.site.heroNota===undefined)D.site.heroNota='Cada numeração trabalha variações de intensidade e/ou de notas dentro do mesmo perfil de café.';
@@ -869,7 +877,7 @@ function layoutSite(atual,inner){
   <main>${inner}</main>
   <footer class="rodape-site"><div class="wrap">
     <div class="grade">
-      <div>${marca('var(--creme)','var(--cafe2)')}<p style="max-width:22em;margin-top:14px">Cafés especiais agroflorestais da Fazenda Servilieri, Serra do Itapeti · SP. Café é vida, é futuro.</p></div>
+      <div>${marca('var(--creme)','var(--cafe2)')}<p style="max-width:22em;margin-top:14px">Do clássico ao complexo, um café para cada momento. Uma história de família que voltou ao café.</p></div>
       <div><h4>Loja</h4><a href="#/cafes">Nossos cafés</a><a href="#/sabores">Guia de sabores</a>${CLUBE_ON?'<a href="#/clube">Clube Benni</a>':''}<a href="#/quiz">Quiz do café</a><a href="#/conta">Minha conta</a></div>
       <div><h4>Ajuda</h4><a href="#/legal/trocas">Trocas e devoluções</a><a href="#/legal/privacidade">Privacidade</a><a href="#/legal/contato">Contato</a></div>
       <div><h4>Fale com a gente</h4>${s.whatsapp?`<a href="${linkWhats(s.whatsapp)}" target="_blank" rel="noopener">Contato ${esc(s.whatsapp)}</a>`:''}${s.email?`<a href="mailto:${esc(s.email)}">${esc(s.email)}</a>`:''}${s.instagram?`<a href="${linkInsta(s.instagram)}" target="_blank" rel="noopener">Instagram ${esc(s.instagram)}</a>`:''}${s.cidade?`<span style="display:block;margin-top:6px">${esc(s.cidade)}</span>`:''}</div>
@@ -930,7 +938,7 @@ function pgInicio(){
     <div class="arte">${SELO}${s.heroFoto?`<img class="foto-hero" src="${s.heroFoto}" alt="">`:`<div class="sacos">${ordem.map(saco).join('')}</div>`}</div>
   </div></section>
   <div class="pilares"><div class="wrap">
-    <div class="pilar">${ICO.folha}<div>Agroflorestal<small>Café cultivado junto com a mata</small></div></div>
+    <a class="pilar" href="#/sabores" style="text-decoration:none;color:inherit">${ICO.folha}<div>Quatro linhas de sabor<small>Do clássico ao complexo</small></div></a>
     <div class="pilar">${ICO.fogo}<div>Torra toda semana<small>Seu café sai fresco, nunca de estoque velho</small></div></div>
     <div class="pilar">${ICO.caixa}<div>Entrega em todo o Brasil<small>Frete grátis acima de R$ ${FRETE_GRATIS}</small></div></div>
   </div></div>
@@ -951,8 +959,12 @@ function pgInicio(){
     <div class="quiz-faixa"><div><h2>Qual café é a sua cara?</h2><p>Cinco perguntas rápidas sobre sabor, acidez e corpo. A gente mostra a sua linha e os cafés com a sua cara.</p></div><a class="btn btn-ouro" href="#/quiz">Fazer o quiz</a></div>
   </div></section>
   <section class="secao"><div class="wrap">
-    <div class="cab"><div><span class="rot">De onde vem</span><h2>Fazenda Servilieri</h2></div><a class="btn btn-linha" style="color:var(--cafe)" href="#/historia">Nossa história</a></div>
-    ${blocoFazenda()}
+    <div class="teaser-hist">
+      <figure><img src="/img/benni-kraft.jpg" alt="Pacotes de café Benni numerados" loading="lazy"></figure>
+      <div><span class="rot">Nossa história</span><h2>Quando o café voltou à nossa família</h2>
+        <p>Em 1975, a geada negra levou o cafezal das famílias Servilieri e Barizon, no Paraná. Mais de cinquenta anos depois, o Gerson trouxe o café de volta para a família. Assim nasceu a Benni.</p>
+        <a class="btn btn-linha" style="color:var(--cafe)" href="#/historia">Ler a história</a></div>
+    </div>
   </div></section>
   ${faixaInstagram()}
   <section class="secao creme"><div class="wrap">
