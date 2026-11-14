@@ -911,7 +911,7 @@ function dadosPadrao(){
       {id:'n10',nome:'Nº 10 · Florais',produtor:'',regiao:'',altitude:'',variedade:'',processo:'',torra:'Média',sca:null,perfil:'florais',notas:['Notas florais', 'Notas frutadas'],descricao:'Da linha Florais: café delicado e aromático, com notas florais e frutadas, acidez equilibrada e alta complexidade.',preco:53,estoque:0,ativo:true,destaque:true,cor:'#4F8FC9',foto:'/img/produtos/benni-10.jpg'},
       {id:'n11',nome:'Nº 11 · Florais',produtor:'',regiao:'',altitude:'',variedade:'',processo:'',torra:'Média',sca:null,perfil:'florais',notas:['Notas florais', 'Notas frutadas'],descricao:'Da linha Florais: café delicado e aromático, com notas florais e frutadas, acidez equilibrada e alta complexidade.',preco:53,estoque:0,ativo:true,destaque:false,cor:'#4F8FC9',foto:'/img/produtos/benni-11.jpg'},
       {id:'n12',nome:'Nº 12 · Florais',produtor:'',regiao:'',altitude:'',variedade:'',processo:'',torra:'Média',sca:null,perfil:'florais',notas:['Notas florais', 'Notas frutadas'],descricao:'Da linha Florais: café delicado e aromático, com notas florais e frutadas, acidez equilibrada e alta complexidade.',preco:53,estoque:0,ativo:true,destaque:false,cor:'#4F8FC9',foto:'/img/produtos/benni-12.jpg'},
-      {id:'kit-drip',nome:'Kit degustação · Drip Coffee',produtor:'',regiao:'',altitude:'',variedade:'',processo:'',torra:'',sca:null,perfil:'kit',unidade:'12 sachês de drip coffee',notas:['12 sachês','Nº 1 ao Nº 12','4 linhas'],descricao:'Os 12 cafés Benni em sachês de drip coffee, um de cada número, do Nº 1 ao Nº 12. Para provar as quatro linhas e descobrir o seu preferido. É só abrir o sachê, apoiar na xícara e despejar a água.',preco:69.9,estoque:25,ativo:true,destaque:true,cor:'#C9A46A',foto:'/img/produtos/benni-kit-drip.jpg'}
+      {id:'kit-drip',nome:'Kit degustação · Drip Coffee',produtor:'',regiao:'',altitude:'',variedade:'',processo:'',torra:'',sca:null,perfil:'kit',unidade:'12 sachês de drip coffee',notas:['12 sachês','Nº 1 · 5 · 8 · 11','4 linhas'],descricao:'Um café de cada linha, com 3 sachês de cada: Nº 1 (Clássicos), Nº 5 (Frutados), Nº 8 (Fermentados) e Nº 11 (Florais), 12 sachês no total. Para provar as quatro linhas e descobrir a sua preferida. É só abrir o sachê, apoiar na xícara e despejar a água.',preco:69.9,estoque:25,ativo:true,destaque:true,cor:'#C9A46A',foto:'/img/produtos/benni-kit-drip-fv.jpg'}
     ],
     cafeDoMes:'n4',
     clientes:[
@@ -1005,8 +1005,8 @@ try{D=JSON.parse(localStorage.getItem(LS))}catch(e){D=null}
 if(!D||D.v!==1)D=dadosPadrao();
 novosPadrao(D);
 /* 14/11: foto do topo trocada; quem tinha a antiga guardada passa para a nova */
-(D.instagram&&D.instagram.posts||[]).forEach(x=>{if(x.img==='/img/benni-linha.jpg')x.img='/img/benni-drips.jpg';if(x.img==='/img/benni-tres.jpg'){x.img='/img/historia-n7.jpg';x.cafeId='n7'}if(x.img==='/img/benni-lata.jpg'){x.img='/img/produtos/benni-kit-drip.jpg';x.cafeId='kit-drip'}});
-{const d0=dadosPadrao();['n1','n2','n4','n5','n7'].forEach(id=>{const v=D.cafes.find(c=>c.id===id),n=d0.cafes.find(c=>c.id===id);if(v&&n&&String(v.foto).indexOf('-real')<0&&String(v.foto).indexOf('-fv')<0){['foto','ficha','notas','descricao','regiao','variedade','processo','torra','altitude','sca'].forEach(k=>v[k]=n[k])}else if(v&&n&&v.foto!==n.foto&&/benni-0[1-9](-real)?\.jpg$/.test(v.foto)){v.foto=n.foto;v.ficha=n.ficha}})}
+(D.instagram&&D.instagram.posts||[]).forEach(x=>{if(x.img==='/img/benni-linha.jpg')x.img='/img/benni-drips.jpg';if(x.img==='/img/benni-tres.jpg'){x.img='/img/historia-n7.jpg';x.cafeId='n7'}if(x.img==='/img/benni-lata.jpg'){x.img='/img/produtos/benni-kit-drip.jpg';x.cafeId='kit-drip'}if(x.img==='/img/produtos/benni-kit-drip.jpg'){x.img='/img/produtos/benni-kit-drip-fv.jpg';x.legenda='Kit degustação: um café de cada linha, 3 sachês de cada.'}});
+{const d0=dadosPadrao();['n1','n2','n4','n5','n7','kit-drip'].forEach(id=>{const v=D.cafes.find(c=>c.id===id),n=d0.cafes.find(c=>c.id===id);if(v&&n&&String(v.foto).indexOf('-real')<0&&String(v.foto).indexOf('-fv')<0){['foto','ficha','notas','descricao','regiao','variedade','processo','torra','altitude','sca','unidade'].forEach(k=>v[k]=n[k])}else if(v&&n&&v.foto!==n.foto&&/benni-0[1-9](-real)?\.jpg$/.test(v.foto)){v.foto=n.foto;v.ficha=n.ficha}})}
 if(D.cupons&&!D.cupons.some(c=>c.embalagem))D.cupons.splice(1,0,{codigo:'AMIGO5',tipo:'%',valor:5,validade:new Date(Date.now()+90*864e5).toISOString(),limite:300,usos:4,ativo:true,embalagem:true});
 if(D.site&&D.site.heroFoto==='/img/benni-lata.jpg')D.site.heroFoto='/img/benni-kraft.jpg';
 /* 14/11: topo passa a explicar as linhas de sabor */
@@ -1834,7 +1834,7 @@ function pgSugestoes(c){
   const ok=x=>x.ativo&&x.estoque>0&&x.id!==c.id;
   const mesma=D.cafes.filter(x=>ok(x)&&!ehKit(x)&&x.perfil===c.perfil).map(x=>[x,'Da mesma linha']);
   const outras=D.cafes.filter(x=>ok(x)&&!ehKit(x)&&x.perfil!==c.perfil).map(x=>[x,'Para variar']);
-  const kit=D.cafes.filter(x=>ok(x)&&ehKit(x)).map(x=>[x,'Prove os 12']);
+  const kit=D.cafes.filter(x=>ok(x)&&ehKit(x)).map(x=>[x,'Prove as 4 linhas']);
   return [...mesma.slice(0,2),...kit,...outras].slice(0,4);
 }
 function pgContas(c){
@@ -2320,7 +2320,7 @@ function novosPadrao(DD){
         {id:'ig1',img:'/img/benni-kraft.jpg',legenda:'A linha completa, pronta para sair. Qual é o seu número?',curtidas:248,comentarios:31,data:dia(-2),noSite:true,cafeId:''},
         {id:'ig2',img:'/img/benni-drips.jpg',legenda:'Os pacotes e os drip coffee, lado a lado.',curtidas:191,comentarios:18,data:dia(-6),noSite:true,cafeId:''},
         {id:'ig3',img:'/img/historia-n7.jpg',legenda:'Nº 7 · Fermentados. Intenso e licoroso.',curtidas:166,comentarios:22,data:dia(-11),noSite:true,cafeId:'n7'},
-        {id:'ig4',img:'/img/produtos/benni-kit-drip.jpg',legenda:'Kit degustação: os 12 cafés em drip coffee.',curtidas:139,comentarios:12,data:dia(-17),noSite:true,cafeId:'kit-drip'}
+        {id:'ig4',img:'/img/produtos/benni-kit-drip-fv.jpg',legenda:'Kit degustação: um café de cada linha, 3 sachês de cada.',curtidas:139,comentarios:12,data:dia(-17),noSite:true,cafeId:'kit-drip'}
       ]};
   }
   return DD;
