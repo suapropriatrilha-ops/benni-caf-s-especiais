@@ -1,8 +1,30 @@
 {
   "redirects": [
-    { "source": "/b", "destination": "/", "permanent": false },
-    { "source": "/b/(.*)", "destination": "/", "permanent": false },
-    { "source": "/c", "destination": "/", "permanent": false },
-    { "source": "/c/(.*)", "destination": "/", "permanent": false }
+    {
+      "source": "/b",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/b/(.*)",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/c",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/c/(.*)",
+      "destination": "/",
+      "permanent": false
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/p/:n",
+      "destination": "/index.html"
+    }
   ]
 }
