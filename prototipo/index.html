@@ -296,7 +296,13 @@ label.campo{display:flex;flex-direction:column;gap:6px;font-family:var(--f-mono)
 .pg-pag{padding-top:34px}
 .pg-topo{margin-bottom:22px}.pg-topo h1{font-size:clamp(2.2rem,5vw,3.2rem);margin:6px 0 6px}
 .pg-ja{font-size:.9rem;color:var(--cafe);text-decoration:underline;text-underline-offset:3px}
-.pg-col{max-width:640px;margin:0 auto}.pg-pag .pg-topo{max-width:640px;margin:0 auto 22px}
+.pg-col{max-width:640px;margin:0 auto}
+.pg-obg{max-width:640px;margin:0 auto 30px;background:var(--tinta);color:var(--papel);padding:26px 28px;display:grid;grid-template-columns:84px minmax(0,1fr);gap:24px;align-items:center}
+.pg-obg-logo{color:var(--papel)}.pg-obg-logo svg{width:100%;height:auto;display:block}
+.pg-obg h2{font-size:clamp(1.5rem,4vw,2rem);line-height:1.15;margin:0 0 10px;color:var(--papel)}.pg-obg h2 em{font-style:italic;color:#E2C98F}
+.pg-obg p{margin:0;opacity:.88;line-height:1.6}
+.pg-obg-ass{display:block;margin-top:12px;font-family:var(--f-mono);font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:#E2C98F}
+@media (max-width:600px){.pg-obg{grid-template-columns:1fr;gap:14px;padding:22px 18px;text-align:center}.pg-obg-logo{width:64px;margin:0 auto}}.pg-pag .pg-topo{max-width:640px;margin:0 auto 22px}
 .pg-bloco{border:1px solid var(--tinta);background:#FBF7EE;padding:20px 22px;margin-bottom:18px}
 .pg-item{display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:16px;align-items:center;margin-top:12px}
 .pg-img{aspect-ratio:1;background:#efe6d4;overflow:hidden;border:1px solid var(--linha)}.pg-img img{width:100%;height:100%;object-fit:cover;display:block}
@@ -1878,7 +1884,8 @@ function pgPagarQr(sl){
   let corpo;
   if(PG.etapa==='pagar'){
     const sug=pgSugestoes(c);
-    corpo=`<div class="pg-topo"><span class="rot">Pagamento · Pix</span><h1>Pague seu café</h1><a class="pg-ja" href="#/c/${sl}">Já pagou? Veja como preparar este café →</a></div>
+    corpo=`<div class="pg-obg"><span class="pg-obg-logo" aria-hidden="true">${LOGO_SVG}</span><div><h2>Obrigado por escolher<br><em>Benni Café Especial</em></h2><p>Este café vem de uma história de família que voltou ao café, e ficamos felizes que agora ele esteja com você. Que cada xícara acompanhe bons momentos do seu dia.</p><span class="pg-obg-ass">Com carinho, Benni</span></div></div>
+    <div class="pg-topo"><span class="rot">Pagamento · Pix</span><h1>Pague seu café</h1><a class="pg-ja" href="#/c/${sl}">Já pagou? Veja como preparar este café →</a></div>
     <div class="pg-col">
       <section class="pg-bloco"><span class="rot">Está com você</span>
         <div class="pg-item"><div class="pg-img">${mini(c)}</div><div class="pg-nome"><b>${esc(c.nome)}</b>${l?`<small><i style="background:${l.cor}"></i>${esc(l.nome)}</small>`:''}<span class="num">${fmt(c.preco)}</span></div>
