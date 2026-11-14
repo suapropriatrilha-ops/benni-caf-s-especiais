@@ -1550,8 +1550,8 @@ function blocoCrencas(){
 }
 /* Como preparar · básico (14/11, pedido do Wexley: "o mínimo necessário"); o completo virou o modo avançado.
    Tudo tirado do manual do cliente; nada novo. */
-/* "Avançado 2" é versão em teste (14/11) para o Wexley comparar com o Avançado; some quando escolherem */
-const modoPreparo=m=>`<div class="pr-modo" role="tablist" aria-label="Nível"><a role="tab" href="#/preparo" aria-selected="${m==='basico'}">Básico</a><a role="tab" href="#/preparo/avancado" aria-selected="${m==='avancado'}">Avançado</a><a role="tab" href="#/preparo/avancado2" aria-selected="${m==='avancado2'}">Avançado 2 <small>teste</small></a></div>`;
+/* 14/11: o Wexley escolheu o "Avançado 2" (Entenda · Prepare · Ajuste · Prove); o avançado de 10 capítulos foi apagado */
+const modoPreparo=m=>`<div class="pr-modo" role="tablist" aria-label="Nível"><a role="tab" href="#/preparo" aria-selected="${m==='basico'}">Básico</a><a role="tab" href="#/preparo/avancado" aria-selected="${m==='avancado'}">Avançado</a></div>`;
 /* vídeos do YouTube conferidos em 14/11 (existem e aceitam exibição no site). Não são da Benni: crédito sempre. */
 const YT={
   extracao:['ViU00yafEwc','Como acertar a extração do café','Café Gerações'],
@@ -1571,14 +1571,14 @@ function yt(k,grande){
   return `<figure class="yt${grande?' yt-g':''}"><button type="button" class="yt-play" aria-label="Assistir: ${esc(t)}" onclick="this.outerHTML='<iframe src=&quot;https://www.youtube-nocookie.com/embed/${id}?autoplay=1&amp;rel=0&quot; title=&quot;${esc(t)}&quot; allow=&quot;autoplay; encrypted-media; picture-in-picture&quot; allowfullscreen></iframe>'"><img src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" alt="" loading="lazy"><span class="yt-bt">▶</span></button><figcaption><b>${esc(t)}</b><small>${esc(a)} · YouTube</small></figcaption></figure>`;
 }
 let MET2='v60', DIAG2=null;
-function pgPreparoAvancado2(){
+function pgPreparoAvancado(){
   const MET={v60:['V60','Percolação','A água atravessa o café e o filtro. Pode favorecer clareza e definição de sabor.'],origami:['Origami Wave','Percolação · fundo plano','Fundo plano, despejos em etapas.'],switch:['V60 Switch','Híbrido','Começa em imersão (válvula fechada) e termina filtrando. Permite experimentar perfis.'],prensa:['Prensa francesa','Imersão','O pó fica mergulhado na água. Pode favorecer corpo e um preparo consistente.']};
   const r=RECEITAS.find(x=>x.k===MET2), m=MET[MET2];
   const DIAG={acido:['Ácido demais e pouco doce','Pode indicar subextração: a água tirou pouco do café.',['Moagem um pouco mais fina','Água mais quente']],amargo:['Amargo, seco ou adstringente','Pode indicar extração excessiva, ou ser característica da torra.',['Moagem mais grossa','Menos agitação']],fraco:['Fraco ou aguado','A bebida está pouco concentrada.',['Mais café na mesma água: de 1:16 para 1:14']],confuso:['Sem clareza de sabor','Vários fatores juntos.',['Revise moagem, agitação, água e frescor','Prove em temperaturas diferentes']]};
   const d=DIAG2&&DIAG[DIAG2];
   const det=(t,sub,corpo)=>`<details class="a2-det"><summary><b>${t}</b><span>${sub}</span></summary><div class="a2-det-in">${corpo}</div></details>`;
   return layoutSite('preparo',`<section class="secao escura hist-topo"><div class="wrap">
-    ${modoPreparo('avancado2')}
+    ${modoPreparo('avancado')}
     <span class="rot" style="color:var(--ouro)">Como preparar · Avançado</span>
     <h1>Entenda, prepare, ajuste</h1>
     <p class="lead">Como a extração funciona, a receita de cada método com vídeo, e um diagnóstico para quando o café não ficar como você quer.</p>
@@ -1655,9 +1655,9 @@ function pgPreparoBasico(ancora){
     ${passo('1','proporcao','Pese café e água','<p>Comece com <b>1 g de café para 15 g de água</b>. Exemplo: 20 g de café e 300 g de água.</p>'+propCalc())}
     ${passo('2','moagem','Acerte a moagem para o seu método','<div class="pb-moag">'+[['Coado (V60, Melitta)','Média-fina a média'],['Prensa francesa','Média-grossa a grossa'],['Moka','Média-fina'],['Espresso','Fina']].map(([m,g])=>`<div><span>${m}</span><b>${g}</b></div>`).join('')+'</div><p class="sub">Se puder, compre <b>em grão</b> e moa na hora: o café guarda mais aroma.</p>')}
     ${passo('3','agua','Água boa e quente, sem exagero','<p>Use água <b>filtrada</b>, sem cheiro de cloro, entre <b>92 °C e 96 °C</b>.</p>')}
-    ${passo('4','receita','Uma receita para começar: coado no V60',`<div class="pr-rec pb-rec"><dl><div><dt>Café</dt><dd>20 g</dd></div><div><dt>Água</dt><dd>300 g · ${v.temp}</dd></div><div><dt>Moagem</dt><dd>${v.moagem}</dd></div><div><dt>Tempo</dt><dd>${v.tempo}</dd></div></dl><ol>${v.passos.map(x=>`<li>${x}</li>`).join('')}</ol>${vidLink('v60')}</div>`)}
+    ${passo('4','receita','Uma receita para começar: coado no V60',`<div class="pr-rec pb-rec"><dl><div><dt>Café</dt><dd>20 g</dd></div><div><dt>Água</dt><dd>300 g · ${v.temp}</dd></div><div><dt>Moagem</dt><dd>${v.moagem}</dd></div><div><dt>Tempo</dt><dd>${v.tempo}</dd></div></dl><ol>${v.passos.map(x=>`<li>${x}</li>`).join('')}</ol>${yt('v60')}</div>`)}
     ${passo('5','ajuste','Não ficou bom? Ajuste uma coisa só','<div class="pb-ajuste">'+[['Ácido demais','moagem um pouco mais fina'],['Amargo ou seco','moagem um pouco mais grossa'],['Fraco, aguado','mais café: de 1:16 para 1:14']].map(([t,f])=>`<div><b>${t}</b><span>→ ${f}</span></div>`).join('')+'</div>'+dica('Mude uma coisa por vez e compare. Seu paladar é o melhor guia.'))}
-    <a class="pb-avancar" href="#/preparo/avancado"><div><span class="rot">Quer ir além?</span><b>Modo avançado</b><p>Outros métodos (Origami, V60 Switch, prensa francesa), técnicas de despejo, minerais da água, como degustar e os 10 princípios.</p></div><span class="btn btn-cafe">Abrir o modo avançado →</span></a>
+    <a class="pb-avancar" href="#/preparo/avancado"><div><span class="rot">Quer ir além?</span><b>Modo avançado</b><p>Como a extração funciona, os quatro métodos com vídeo, um diagnóstico para quando o café não ficar bom e como treinar o paladar.</p></div><span class="btn btn-cafe">Abrir o modo avançado →</span></a>
   </div></section>`);
   if(ancora)setTimeout(()=>{const el=document.getElementById('pb-'+ancora);if(el)el.scrollIntoView({block:'center'})},30);
   return h;
@@ -1690,59 +1690,6 @@ function propCalc(){
       <div class="pc-r">${[14,15,16].map(r=>`<button type="button" ${PROP.r===r?'aria-pressed="true"':''} onclick="PROP.r=${r};document.getElementById('pr-calc').outerHTML=propCalc()">1:${r}<small>${r===14?'mais concentrado':r===15?'intermediário':'menos concentrado'}</small></button>`).join('')}</div></div>
     <div class="pc-res"><span class="rot" style="color:var(--ouro)">Use</span><b class="num">${agua} g</b><span>de água (≈ ${agua} ml)</span><small>${PROP.g} g de café × ${PROP.r}</small></div>
   </div>`;
-}
-function pgPreparoAvancado(ancora){
-  const caps=[['extracao','A extração'],['proporcao','A proporção'],['metodos','Os métodos'],['moagem','A moagem'],['agua','A água'],['tecnicas','Técnicas'],['receitas','Receitas'],['corrigir','Como corrigir'],['degustar','Como degustar'],['principios','10 princípios']];
-  const cap=(id,n,titulo,abre,corpo)=>`<article class="cap pr-cap" id="pr-${id}"><div class="cap-ano"><b>${String(n).padStart(2,'0')}</b><span>${titulo}</span></div><div class="cap-txt"><p class="cap-abre">${abre}</p>${corpo}</div></article>`;
-  const itens=l=>`<dl class="pr-itens">${l.map(([t,d])=>`<div><dt>${t}</dt><dd>${d}</dd></div>`).join('')}</dl>`;
-  const h=layoutSite('preparo',`<section class="secao escura hist-topo"><div class="wrap">
-    ${modoPreparo('avancado')}
-    <span class="rot" style="color:var(--ouro)">Como preparar · Modo avançado</span>
-    <h1>Da moagem à xícara</h1>
-    <p class="lead">Um guia curto para tirar o melhor de cada café Benni. Aprender, preparar, experimentar.</p>
-    <a class="btn btn-ouro" href="${PDF_MANUAL}" target="_blank" rel="noopener" style="margin-top:26px">Baixar o manual em PDF</a>
-  </div></section>
-  <nav class="pr-indice" aria-label="Capítulos"><div class="wrap">${caps.map(([id,t],i)=>`<a href="javascript:void 0" onclick="document.getElementById('pr-${id}').scrollIntoView({behavior:'smooth'})"><small class="num">${String(i+1).padStart(2,'0')}</small>${t}</a>`).join('')}</div></nav>
-  <section class="secao"><div class="wrap hist">
-    ${cap('extracao',1,'A extração','A água dissolve e leva para a xícara os aromas, sabores e sensações do café. O segredo é buscar equilíbrio.',
-      itens([['Granulometria','Moagem fina dá mais superfície de contato e tende a acelerar a extração. Moagem grossa extrai mais devagar. Nos filtros, fina demais pode travar o fluxo.'],['Temperatura','Água mais quente geralmente acelera a extração. Para filtrados, 90–96 °C é uma boa faixa para começar.'],['Tempo de contato','Pouco contato pode deixar a bebida subextraída; contato demais destaca amargor e adstringência. O tempo ideal varia conforme o método.']])
-      +`<p>Acidez, aromas, doçura, corpo e amargor não aparecem em etapas separadas: vários compostos são extraídos ao mesmo tempo. O equilíbrio depende do grão e da receita.</p>`+dica('Altere uma variável por vez e compare. A observação é tão importante quanto a receita.')+vidLink('extracao'))}
-    ${cap('proporcao',2,'A proporção','A proporção é quanto de água você usa para cada grama de café. Ela muda principalmente a concentração da bebida.',
-      `<p><b>1:15</b> quer dizer: para cada 1 g de café, 15 g de água. Faça a conta aqui:</p>${propCalc()}<p><b>Concentração não é extração.</b> A proporção também mexe na extração, mas uma bebida mais forte não é necessariamente mais bem extraída.</p>`+dica('Prepare o mesmo café em 1:14, 1:15 e 1:16. Observe intensidade, doçura, acidez e corpo.'))}
-    ${cap('metodos',3,'Os métodos','A diferença entre os métodos está em como a água encontra o pó e em como a bebida é separada dele.',
-      `<div class="pr-metodos">${[['Percolação','A água atravessa o café e o filtro.','V60, Origami e Melitta','Pode favorecer clareza e definição de sabor.'],['Imersão','O pó fica mergulhado na água por um tempo.','Prensa francesa e cupping','Pode favorecer corpo e um preparo consistente.'],['Híbrido','Combina imersão e percolação.','V60 Switch','Permite experimentar perfis diferentes.']].map(([t,a,e,r])=>`<div><b>${t}</b><p>${a}</p><small>${e}</small><p class="sub">${r}</p></div>`).join('')}</div>
-      <p>Prepare o mesmo grão por percolação e por imersão, e perceba como mudam a textura, a acidez e os aromas.</p>`+dica('O método não muda o grão, mas pode mudar bastante a forma como percebemos suas características.'))}
-    ${cap('moagem',4,'A moagem','Quer mais aroma, sabor e clareza? Moer o café na hora do preparo é fundamental para preservar o frescor.',
-      `<p>Ao moer, o café expõe muito mais superfície ao ar: os aromas se soltam e se perdem mais rápido. Por isso vale comprar <b>em grão</b> se você tem moedor.</p>
-      <div class="pr-moagem" role="table" aria-label="Moagem por método">${MOAGEM_METODO.map(([m,g,v])=>`<div role="row"><span role="cell">${m}</span><span role="cell" class="pm-barra" aria-hidden="true"><i style="left:${(v-1)/4*100}%"></i></span><b role="cell">${g}</b></div>`).join('')}<div class="pm-esc" aria-hidden="true"><span>fina</span><span>grossa</span></div></div>
-      <p><b>Uniformidade e fines.</b> Moedores produzem partículas de tamanhos variados. Os <i>fines</i>, partículas muito pequenas, podem travar o fluxo e mexer na extração nos filtros.</p>`+dica('Café ácido e pouco doce? Teste moagem mais fina. Seco ou amargo demais? Teste mais grossa. Os cliques variam de um moedor para outro.')+vidLink('moagem'))}
-    ${cap('agua',5,'A água','A água é quase toda a xícara de um café filtrado. Qualidade e temperatura fazem diferença.',
-      `<div class="pr-temp">${[['88–92 °C','extração mais lenta'],['92–96 °C','boa faixa para começar'],['96–100 °C','pode acelerar a extração']].map(([t,d],i)=>`<div ${i===1?'class="on"':''}><b class="num">${t}</b><small>${d}</small></div>`).join('')}</div>`
-      +itens([['Torra e temperatura','Torras claras costumam pedir temperaturas mais altas. Torras escuras, mais solúveis, funcionam bem com temperaturas menores.'],['Qualidade','Prefira água potável e filtrada, sem cheiro ou gosto. Cloro perceptível atrapalha a experiência.'],['Minerais','Cálcio, magnésio e outros minerais influenciam a extração e o sabor. Mais minerais não quer dizer resultado melhor.']])+dica('Faça o mesmo preparo a 90 °C e a 96 °C. Compare acidez, doçura, corpo e amargor.'))}
-    ${cap('tecnicas',6,'Técnicas','O jeito de despejar e mexer a água muda a extração, mesmo com o mesmo café e a mesma moagem.',
-      itens([['Pré-infusão','Umedeça o pó antes de continuar: ajuda a hidratar e a soltar o gás. Para 20 g de café, use 40–60 g de água por 30–45 segundos.'],['Agitação','Mexer de leve ajuda a hidratar todo o pó. Agitação demais desloca os fines e atrasa o fluxo.'],['Despejos','Contínuos ou em etapas. Despejos controlados distribuem a água e dão consistência.'],['Leito de café','Um leito uniforme sugere boa distribuição, mas a aparência sozinha não garante uma boa extração.']])+dica('Faça duas receitas iguais e mexa de leve só uma delas. Prove e anote as diferenças.'))}
-    ${cap('receitas',7,'Receitas','Ponto de partida: 20 g de café e 300 g de água (1:15). Ajuste a moagem e a temperatura ao seu equipamento.',
-      `<div class="pr-receitas">${RECEITAS.map(r=>`<div class="pr-rec"><div class="pr-rec-cab"><b>${r.nome}</b><span class="rot">${r.tipo}</span></div>
-        <dl><div><dt>Moagem</dt><dd>${r.moagem}</dd></div><div><dt>Água</dt><dd>${r.temp}</dd></div><div><dt>Tempo</dt><dd>${r.tempo}</dd></div></dl>
-        <ol>${r.passos.map(x=>`<li>${x}</li>`).join('')}</ol>${vidLink(r.k)}</div>`).join('')}</div>`
-      +dica('Compare o mesmo café em dois métodos. O objetivo é conhecer o grão, não escolher um vencedor.')+`<p class="sub" style="font-size:.85rem">Vídeos de terceiros, com crédito aos autores. As receitas Benni podem ser diferentes das demonstrações.</p>`)}
-    ${cap('corrigir',8,'Como corrigir','O sabor mostra o que ajustar. Use estas sugestões como pistas, não como regras.',
-      `<div class="pr-corrige">${[['Ácido demais e pouco doce','Pode ser subextração.','Moagem um pouco mais fina ou água mais quente.'],['Amargo, seco ou adstringente','Pode ser extração demais, ou a própria torra.','Moagem mais grossa ou menos agitação.'],['Fraco ou aguado','A bebida está pouco concentrada.','Mude a proporção, por exemplo de 1:16 para 1:14.'],['Pouca clareza de sabor','Vários fatores juntos.','Revise moagem, agitação, água e frescor. Prove em temperaturas diferentes.']].map(([t,c,f])=>`<div><span class="rot">Meu café ficou…</span><b>${t}</b><p>${c}</p><p class="pr-faz">→ ${f}</p></div>`).join('')}</div>
-      <p><b>Método de aprendizado:</b> mude só uma coisa por preparo, anote o ajuste e compare com a receita anterior.</p>`+dica('Intensidade não é sinônimo de qualidade. Busque equilíbrio, não só força ou amargor.'))}
-    ${cap('degustar',9,'Como degustar','Degustar é aprender a perceber diferenças. Cada grão reúne origem, processo, torra e preparo.',
-      itens([['Acidez','Vivacidade e frescor.'],['Doçura','Sensação de equilíbrio, com notas como mel ou caramelo.'],['Corpo','Textura e peso na boca.'],['Amargor','Pode lembrar cacau e chocolate amargo.'],['Aromas','Notas florais, frutadas e outras.'],['Finalização','O que fica na boca depois de engolir.']])
-      +`<p><b>O café muda ao esfriar.</b> Quente, solta muitos aromas; morno, facilita perceber nuances; mais frio, revela outras características e desequilíbrios.</p><p>Compare dois cafés lado a lado: primeiro veja qual é mais ácido, doce, encorpado ou amargo; depois tente reconhecer aromas. As barras de <b>corpo, acidez e doçura</b> na ficha de cada café Benni ajudam nesse começo.</p>
-      <a class="btn btn-linha" style="color:var(--cafe)" href="#/sabores">Ver o guia de sabores</a>`+dica('Não precisa identificar todas as notas de imediato. A memória de sabor se desenvolve com a prática.'))}
-  </div></section>
-  <section class="secao escura pr-fim" id="pr-principios"><div class="wrap">
-    <span class="rot" style="color:var(--ouro)">10 · Seu guia de bolso</span>
-    <h2>Os 10 princípios de um excelente café</h2>
-    <ol>${['Escolha grãos de qualidade','Moa na hora do preparo','Ajuste a granulometria','Pese café e água','Use água de boa qualidade','Controle a temperatura','Hidrate bem o pó','Observe o tempo de contato','Experimente e compare','Confie no seu paladar'].map(x=>`<li>${x}</li>`).join('')}</ol>
-    <p class="pr-msg">Cada grão carrega uma história, uma origem e características únicas. A extração é o momento de revelar tudo isso na xícara. <em>Mais do que preparar café, queremos despertar a curiosidade de quem o aprecia.</em></p>
-    <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center"><a class="btn btn-ouro" href="#/cafes">Escolher meu café</a><a class="btn btn-linha" style="color:var(--papel)" href="${PDF_MANUAL}" target="_blank" rel="noopener">Baixar o manual em PDF</a></div>
-  </div></section>`);
-  if(ancora)setTimeout(()=>{const el=document.getElementById('pr-'+ancora);if(el)el.scrollIntoView()},30);
-  return h;
 }
 /* ===== QR da embalagem (14/11) =====
    Um QR por café, impresso no pacote. Abre a página do café (serve para todo mundo) e, discreto,
@@ -2504,7 +2451,7 @@ function render(){
   else if(a==='historia')h=pgHistoria();
   else if(a==='sabores')h=pgSabores();
   else if(a==='c')h=pgQrCafe(partes[1]);
-  else if(a==='preparo')h=partes[1]==='avancado'?pgPreparoAvancado(partes[2]):partes[1]==='avancado2'?pgPreparoAvancado2():pgPreparoBasico(partes[1]);
+  else if(a==='preparo')h=(partes[1]==='avancado'||partes[1]==='avancado2')?pgPreparoAvancado():pgPreparoBasico(partes[1]);
   else if(a==='legal')h=pgLegal(partes[1]);
   else h=pgInicio();
   if(h==='')return;
