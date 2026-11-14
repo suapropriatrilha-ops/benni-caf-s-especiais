@@ -193,6 +193,24 @@ label.campo{display:flex;flex-direction:column;gap:6px;font-family:var(--f-mono)
 .cr-assina{margin:56px 0 0;text-align:center;font-family:var(--f-mono,monospace);font-size:.8rem;letter-spacing:.24em;text-transform:uppercase}
 @media (max-width:900px){.cr-mv,.cr-inic{grid-template-columns:1fr}.cr-mv article+article{border-left:0;border-top:1px solid var(--tinta)}.cr-valores ol{grid-template-columns:1fr 1fr}.cr-inic ul{grid-template-columns:1fr 1fr}.cr-inic li:nth-child(3){border-left:0}.cr-inic li:nth-child(n+3){border-top:1px solid var(--tinta)}}
 @media (max-width:520px){.cr-valores ol{grid-template-columns:1fr}}
+.pr-modo{display:flex;width:max-content;border:1px solid #f2ebdd66;margin-bottom:26px}
+.pr-modo a{padding:9px 20px;font-family:var(--f-mono);font-size:.74rem;letter-spacing:.14em;text-transform:uppercase;color:var(--papel);text-decoration:none}
+.pr-modo a[aria-selected=true]{background:var(--papel);color:var(--tinta)}
+.pb{max-width:860px}
+.pb-passo{display:grid;grid-template-columns:72px minmax(0,1fr);gap:24px;padding:36px 0;border-top:1px solid var(--tinta);scroll-margin-top:120px}
+.pb-n{font-size:2.6rem;line-height:1;color:var(--oliva)}
+.pb-passo h2{font-size:clamp(1.6rem,3vw,2.1rem);margin:0 0 12px}
+.pb-passo p{font-size:1.08rem;line-height:1.6;margin:0 0 10px}
+.pb-moag{border:1px solid var(--tinta);margin:0 0 12px}
+.pb-moag>div{display:flex;justify-content:space-between;gap:16px;padding:12px 16px}.pb-moag>div+div{border-top:1px solid var(--linha)}
+.pb-moag b{font-weight:500}
+.pb-rec{max-width:600px}.pr-rec.pb-rec dl{grid-template-columns:repeat(4,auto);justify-content:space-between}
+.pb-ajuste{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--tinta)}
+.pb-ajuste>div{padding:16px;display:flex;flex-direction:column;gap:6px}.pb-ajuste>div+div{border-left:1px solid var(--tinta)}
+.pb-ajuste b{font-family:var(--f-tit);font-weight:400;font-size:1.2rem}
+.pb-avancar{display:flex;justify-content:space-between;align-items:center;gap:24px;border:1px solid var(--tinta);background:#FBF7EE;padding:26px 28px;margin-top:20px;text-decoration:none;color:inherit}
+.pb-avancar b{display:block;font-family:var(--f-tit);font-weight:400;font-size:1.7rem;margin:6px 0}.pb-avancar p{margin:0;color:var(--suave);max-width:34em}
+@media (max-width:700px){.pb-passo{grid-template-columns:1fr;gap:6px}.pb-ajuste{grid-template-columns:1fr}.pb-ajuste>div+div{border-left:0;border-top:1px solid var(--tinta)}.pb-rec dl{grid-template-columns:1fr 1fr}.pb-avancar{flex-direction:column;align-items:flex-start}}
 .link-preparo{font-size:.85rem;color:var(--cafe);text-decoration:underline;text-underline-offset:3px;align-self:flex-start;margin-top:-4px}
 .pr-indice{position:sticky;top:0;z-index:5;background:var(--papel);border-bottom:1px solid var(--tinta)}
 .pr-indice .wrap{display:flex;gap:4px 22px;overflow-x:auto;padding-block:12px;scrollbar-width:none}
@@ -1440,6 +1458,29 @@ function blocoCrencas(){
     <p class="cr-assina">Só é bom para você quando é bom para o planeta.</p>
   </div></section>`;
 }
+/* Como preparar · básico (14/11, pedido do Wexley: "o mínimo necessário"); o completo virou o modo avançado.
+   Tudo tirado do manual do cliente; nada novo. */
+const modoPreparo=m=>`<div class="pr-modo" role="tablist" aria-label="Nível"><a role="tab" href="#/preparo" aria-selected="${m==='basico'}">Básico</a><a role="tab" href="#/preparo/avancado" aria-selected="${m==='avancado'}">Avançado</a></div>`;
+function pgPreparoBasico(ancora){
+  const passo=(n,id,t,corpo)=>`<article class="pb-passo" id="pb-${id}"><span class="pb-n num">${n}</span><div><h2>${t}</h2>${corpo}</div></article>`;
+  const v=RECEITAS[0];
+  const h=layoutSite('preparo',`<section class="secao escura hist-topo pb-topo"><div class="wrap">
+    ${modoPreparo('basico')}
+    <span class="rot" style="color:var(--ouro)">Como preparar · Básico</span>
+    <h1>O essencial para um bom café</h1>
+    <p class="lead">Quatro cuidados e uma receita. É o mínimo para sentir as notas que estão no rótulo.</p>
+  </div></section>
+  <section class="secao"><div class="wrap pb">
+    ${passo('1','proporcao','Pese café e água','<p>Comece com <b>1 g de café para 15 g de água</b>. Exemplo: 20 g de café e 300 g de água.</p>'+propCalc())}
+    ${passo('2','moagem','Acerte a moagem para o seu método','<div class="pb-moag">'+[['Coado (V60, Melitta)','Média-fina a média'],['Prensa francesa','Média-grossa a grossa'],['Moka','Média-fina'],['Espresso','Fina']].map(([m,g])=>`<div><span>${m}</span><b>${g}</b></div>`).join('')+'</div><p class="sub">Se puder, compre <b>em grão</b> e moa na hora: o café guarda mais aroma.</p>')}
+    ${passo('3','agua','Água boa e quente, sem exagero','<p>Use água <b>filtrada</b>, sem cheiro de cloro, entre <b>92 °C e 96 °C</b>.</p>')}
+    ${passo('4','receita','Uma receita para começar: coado no V60',`<div class="pr-rec pb-rec"><dl><div><dt>Café</dt><dd>20 g</dd></div><div><dt>Água</dt><dd>300 g · ${v.temp}</dd></div><div><dt>Moagem</dt><dd>${v.moagem}</dd></div><div><dt>Tempo</dt><dd>${v.tempo}</dd></div></dl><ol>${v.passos.map(x=>`<li>${x}</li>`).join('')}</ol>${vidLink('v60')}</div>`)}
+    ${passo('5','ajuste','Não ficou bom? Ajuste uma coisa só','<div class="pb-ajuste">'+[['Ácido demais','moagem um pouco mais fina'],['Amargo ou seco','moagem um pouco mais grossa'],['Fraco, aguado','mais café: de 1:16 para 1:14']].map(([t,f])=>`<div><b>${t}</b><span>→ ${f}</span></div>`).join('')+'</div>'+dica('Mude uma coisa por vez e compare. Seu paladar é o melhor guia.'))}
+    <a class="pb-avancar" href="#/preparo/avancado"><div><span class="rot">Quer ir além?</span><b>Modo avançado</b><p>Outros métodos (Origami, V60 Switch, prensa francesa), técnicas de despejo, minerais da água, como degustar e os 10 princípios.</p></div><span class="btn btn-cafe">Abrir o modo avançado →</span></a>
+  </div></section>`);
+  if(ancora)setTimeout(()=>{const el=document.getElementById('pb-'+ancora);if(el)el.scrollIntoView({block:'center'})},30);
+  return h;
+}
 /* Como preparar (14/11): conteúdo do "Manual simplificado de extração" do cliente, no visual do site.
    Vídeos são de terceiros: só link com crédito, como no manual. */
 const PDF_MANUAL='/docs/benni-manual-de-extracao.pdf';
@@ -1469,12 +1510,13 @@ function propCalc(){
     <div class="pc-res"><span class="rot" style="color:var(--ouro)">Use</span><b class="num">${agua} g</b><span>de água (≈ ${agua} ml)</span><small>${PROP.g} g de café × ${PROP.r}</small></div>
   </div>`;
 }
-function pgPreparo(ancora){
+function pgPreparoAvancado(ancora){
   const caps=[['extracao','A extração'],['proporcao','A proporção'],['metodos','Os métodos'],['moagem','A moagem'],['agua','A água'],['tecnicas','Técnicas'],['receitas','Receitas'],['corrigir','Como corrigir'],['degustar','Como degustar'],['principios','10 princípios']];
   const cap=(id,n,titulo,abre,corpo)=>`<article class="cap pr-cap" id="pr-${id}"><div class="cap-ano"><b>${String(n).padStart(2,'0')}</b><span>${titulo}</span></div><div class="cap-txt"><p class="cap-abre">${abre}</p>${corpo}</div></article>`;
   const itens=l=>`<dl class="pr-itens">${l.map(([t,d])=>`<div><dt>${t}</dt><dd>${d}</dd></div>`).join('')}</dl>`;
   const h=layoutSite('preparo',`<section class="secao escura hist-topo"><div class="wrap">
-    <span class="rot" style="color:var(--ouro)">Como preparar · Manual simplificado de extração</span>
+    ${modoPreparo('avancado')}
+    <span class="rot" style="color:var(--ouro)">Como preparar · Modo avançado</span>
     <h1>Da moagem à xícara</h1>
     <p class="lead">Um guia curto para tirar o melhor de cada café Benni. Aprender, preparar, experimentar.</p>
     <a class="btn btn-ouro" href="${PDF_MANUAL}" target="_blank" rel="noopener" style="margin-top:26px">Baixar o manual em PDF</a>
@@ -2189,7 +2231,7 @@ function render(){
   else if(a==='pago')h=pgPago(partes[1]);
   else if(a==='historia')h=pgHistoria();
   else if(a==='sabores')h=pgSabores();
-  else if(a==='preparo')h=pgPreparo(partes[1]);
+  else if(a==='preparo')h=partes[1]==='avancado'?pgPreparoAvancado(partes[2]):pgPreparoBasico(partes[1]);
   else if(a==='legal')h=pgLegal(partes[1]);
   else h=pgInicio();
   if(h==='')return;
