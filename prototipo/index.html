@@ -693,7 +693,7 @@ function dadosPadrao(){
       {codigo:'CAFE20',tipo:'R$',valor:20,validade:dia(-5),limite:50,usos:50,ativo:false}
     ],
     pedidos:[], aviseMe:[{cafeId:'n12',email:'leitor@exemplo.com'},{cafeId:'n12',email:'gabi@exemplo.com'}],
-    carrinho:[], sessao:'c1', proxPedido:1014
+    carrinho:[], sessao:null, proxPedido:1014
   };
   const P=(id,cli,d,itens,status,pag,origem,ras,cupom)=>{
     const ped=montarPedido(D,{id,clienteId:cli,data:dia(-d),itens,status,pagamento:pag,origem,rastreio:ras||'',cupom:cupom||null});
@@ -761,6 +761,7 @@ if(D.site&&D.site.heroTitulo==='Café é vida, <em>é futuro.</em>'){D.site.hero
 if(D.site&&D.site.aviso&&['Frete grátis acima de R$ 150 · Torra fresca toda segunda-feira','Frete grátis acima de R$ 300 · Torra fresca toda segunda-feira'].includes(D.site.aviso.texto))D.site.aviso.texto='Frete grátis acima de R$ 200 · Torra fresca toda segunda-feira';
 if(D.site&&D.site.whatsapp==='(11) 12345-6789')Object.assign(D.site,{whatsapp:'(11) 96164-2708',email:'contato@bennicafe.com.br',instagram:'@bennicafe'});
 if(D.site&&D.site.cnpj===undefined)D.site.cnpj='70.124.797/0001-14';
+if(D.sessao&&!(D.clientes||[]).some(c=>c.id===D.sessao&&c.doAparelho))D.sessao=null; /* 14/11: Minha conta só com conta criada neste aparelho */
 if(D.site&&D.site.heroNota===undefined)D.site.heroNota='Cada numeração trabalha variações de intensidade e/ou de notas dentro do mesmo perfil de café.';
 function salvar(){try{localStorage.setItem(LS,JSON.stringify(D));return true}catch(e){toast('Não deu para guardar: a foto é grande demais para o modo de apresentação.');return false}}
 function restaurar(){try{localStorage.removeItem(LS)}catch(e){}D=novosPadrao(dadosPadrao());salvar();toast('Os dados de exemplo voltaram ao original.');render()}
@@ -1242,7 +1243,8 @@ function pagar(f,botao){
 function finalizar(pag){
   const d=CHK.dados,k=contas();
   let cli=D.clientes.find(c=>c.email.toLowerCase()===String(d.email).trim().toLowerCase());
-  if(!cli){cli={id:'c'+Date.now(),nome:d.nome,email:d.email,cidade:d.cidade,uf:'',cep:CHK.cep};D.clientes.push(cli)}
+  if(!cli){cli={id:'c'+Date.now(),nome:d.nome,email:d.email,cidade:d.cidade,uf:'',cep:CHK.cep,origem:'site',desde:new Date().toISOString()};D.clientes.push(cli)}
+  cli.doAparelho=true;D.sessao=cli.id;
   const ped={id:D.proxPedido++,clienteId:cli.id,data:new Date().toISOString(),itens:D.carrinho.map(i=>({...i,preco:cafeP(i.cafeId).preco})),subtotal:k.sub,desconto:k.desc,frete:k.frete||0,total:Math.round(k.total*100)/100,status:'pago',pagamento:pag,origem:'avulso',rastreio:'',cupom:k.cupom?k.cupom.codigo:null};
   D.pedidos.unshift(ped);
   D.carrinho.forEach(i=>movEstoque(i.cafeId,-i.qtd,'Venda no site','#'+ped.id));
@@ -1343,15 +1345,51 @@ function pgLegal(t){
 const ST_PED={aguardando:['Aguardando pagamento','cinza'],pago:['Pago','ouro'],torrando:['Torrando','cafe'],enviado:['Enviado','oliva'],entregue:['Entregue','ok'],cancelado:['Cancelado','alerta']};
 const ST_ASS={ativa:['Ativa','ok'],pausada:['Pausada','ouro'],pendente:['Pagamento pendente','alerta'],cancelada:['Cancelada','cinza']};
 const st=(m,k)=>`<span class="st ${m[k][1]}">${m[k][0]}</span>`;
+let CONTA_ERRO='',CONTA_MODO='entrar';
+const minhaConta=()=>{const c=cliP(D.sessao);return c&&c.doAparelho?c:null};
+function entrarConta(f){
+  const em=f.email.value.trim().toLowerCase();
+  const c=D.clientes.find(x=>x.doAparelho&&String(x.email).toLowerCase()===em);
+  if(!c){CONTA_ERRO='Não encontramos uma conta com esse e-mail neste aparelho. Se é a primeira vez, crie sua conta ao lado.';atualizar();return}
+  CONTA_ERRO='';D.sessao=c.id;salvar();toast('Olá de novo, '+c.nome.split(' ')[0]+'!');atualizar();
+}
+function criarConta(f){
+  const nome=f.nome.value.trim(), em=f.email.value.trim();
+  if(nome.length<2){CONTA_ERRO='Escreva seu nome.';atualizar();return}
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){CONTA_ERRO='Esse e-mail parece incompleto. Confira e tente de novo.';atualizar();return}
+  let c=D.clientes.find(x=>String(x.email).toLowerCase()===em.toLowerCase());
+  if(!c){c={id:'c'+Date.now(),nome,email:em,cidade:'',uf:'',cep:'',origem:'site',desde:new Date().toISOString()};D.clientes.push(c)}
+  c.doAparelho=true;CONTA_ERRO='';D.sessao=c.id;salvar();toast('Conta criada. Bem-vindo à Benni!');atualizar();
+}
+function sairConta(){D.sessao=null;CONF=null;salvar();toast('Você saiu da sua conta.');atualizar()}
+function salvarDados(f){
+  const c=minhaConta();if(!c)return;
+  const nome=f.nome.value.trim();if(nome.length<2){toast('Escreva seu nome.');return}
+  Object.assign(c,{nome,telefone:f.telefone.value.trim(),cidade:f.cidade.value.trim(),cep:f.cep.value.trim()});salvar();toast('Dados salvos.');atualizar();
+}
+function pgEntrarConta(){
+  return layoutSite('',`<div class="wrap conta"><span class="rot">Minha conta</span><h1>Entre ou crie sua conta</h1>
+    <p class="sub" style="margin:4px 0 0;max-width:36em">Acompanhe seus pedidos e compre mais rápido da próxima vez. Quem compra no site já ganha a conta automaticamente, com o e-mail usado na compra.</p>
+    ${CONTA_ERRO?`<div class="erro" style="margin-top:18px">${esc(CONTA_ERRO)}</div>`:''}
+    <div class="blocos">
+      <form class="bloco" onsubmit="event.preventDefault();entrarConta(this)" style="display:flex;flex-direction:column;gap:14px"><h2>Já comprei aqui</h2>
+        <label class="campo">E-mail<input name="email" type="email" required autocomplete="email" placeholder="seu@email.com"></label>
+        <button class="btn btn-cafe">Entrar</button></form>
+      <form class="bloco" onsubmit="event.preventDefault();criarConta(this)" style="display:flex;flex-direction:column;gap:14px"><h2>Primeira vez</h2>
+        <label class="campo">Nome<input name="nome" required autocomplete="name"></label>
+        <label class="campo">E-mail<input name="email" type="email" required autocomplete="email" placeholder="seu@email.com"></label>
+        <button class="btn btn-linha" style="color:var(--cafe)">Criar conta</button></form>
+    </div></div>`);
+}
 function pgConta(){
-  const c=cliP(D.sessao)||D.clientes[0];
+  const c=minhaConta();
+  if(!c)return pgEntrarConta();
   const peds=D.pedidos.filter(p=>p.clienteId===c.id);
   const a=D.assinaturas.find(x=>x.clienteId===c.id&&x.situacao!=='cancelada');
   const ca=a&&(a.plano==='sempre'?cafeP(a.cafeId):cafeP(D.cafeDoMes));
-  const opcoes=D.clientes.filter(x=>D.pedidos.some(p=>p.clienteId===x.id)||D.assinaturas.some(s=>s.clienteId===x.id));
   return layoutSite('',`<div class="wrap conta">
     <div class="cab" style="margin-bottom:0"><div><span class="rot">Minha conta</span><h1>Olá, ${esc(c.nome.split(' ')[0])}</h1><p class="sub" style="margin:4px 0 0">${esc(c.email)}</p></div>
-      <label class="campo" style="min-width:240px">Ver como (só no protótipo)<select onchange="D.sessao=this.value;salvar();atualizar()">${opcoes.map(x=>`<option value="${x.id}" ${x.id===c.id?'selected':''}>${esc(x.nome)}</option>`).join('')}</select></label></div>
+      <button class="btn btn-linha btn-pq" style="color:var(--cafe)" onclick="sairConta()">Sair</button></div>
     <div class="blocos">
       ${CLUBE_ON?`      <section class="bloco"><h2>Minha assinatura</h2>${a?`
         <div class="cafe-mini" style="margin-bottom:12px">${saco(ca)}<div><b style="font-size:1.1rem;color:var(--cafe)">${esc(D.planos[a.plano].nome)}</b> ${st(ST_ASS,a.situacao)}<div class="sub" style="font-size:.9rem">${a.qtd} pacote${a.qtd>1?'s':''} · ${esc(ca.nome)}${a.plano==='surpresa'?' (café deste mês)':''} · ${esc(a.moagem)}</div></div></div>
@@ -1366,7 +1404,13 @@ function pgConta(){
           ${CONF==='canc'?`<button class="btn btn-pq" style="background:var(--alerta);color:#fff" onclick="contaAss('cancelar')">Confirmar cancelamento</button><button class="btn-txt" onclick="CONF=null;atualizar()">Desistir</button>`:`<button class="btn-txt" onclick="CONF='canc';atualizar()">Cancelar assinatura</button>`}
         </div>`:`<p class="sub">Você ainda não assina o clube.</p><a class="btn btn-oliva" href="#/clube">Conhecer o Clube Benni</a>`}
       </section>`:''}
-      <section class="bloco"><h2>Meus pedidos</h2>${peds.length?peds.map(p=>`<div class="ped"><div class="l1"><span>Pedido #${p.id}</span><span class="num">${fmt(p.total)}</span></div><div class="sub" style="font-size:.88rem">${fData(p.data)} · ${p.itens.map(i=>`${i.qtd}× ${esc(cafeP(i.cafeId).nome)}`).join(', ')}${p.origem==='clube'?' · Clube':''}</div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">${st(ST_PED,p.status)}${p.rastreio?`<span class="sub" style="font-size:.85rem">Rastreio: <b style="color:var(--cafe)">${esc(p.rastreio)}</b></span>`:''}</div></div>`).join(''):'<p class="sub">Nenhum pedido ainda.</p>'}</section>
+      <section class="bloco"><h2>Meus pedidos</h2>${peds.length?peds.map(p=>`<div class="ped"><div class="l1"><span>Pedido #${p.id}</span><span class="num">${fmt(p.total)}</span></div><div class="sub" style="font-size:.88rem">${fData(p.data)} · ${p.itens.map(i=>`${i.qtd}× ${esc(cafeP(i.cafeId).nome)}`).join(', ')}${p.origem==='clube'?' · Clube':''}</div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">${st(ST_PED,p.status)}${p.rastreio?`<span class="sub" style="font-size:.85rem">Rastreio: <b style="color:var(--cafe)">${esc(p.rastreio)}</b></span>`:''}</div></div>`).join(''):`<p class="sub">Você ainda não fez nenhum pedido.</p><a class="btn btn-cafe btn-pq" href="#/cafes">Conhecer os cafés</a>`}</section>
+      <form class="bloco" onsubmit="event.preventDefault();salvarDados(this)" style="display:flex;flex-direction:column;gap:14px"><h2>Meus dados</h2>
+        <label class="campo">Nome<input name="nome" required value="${esc(c.nome)}"></label>
+        <label class="campo">E-mail<input value="${esc(c.email)}" disabled></label>
+        <label class="campo">Celular<input name="telefone" type="tel" value="${esc(c.telefone||'')}" placeholder="(11) 90000-0000"></label>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><label class="campo">Cidade<input name="cidade" value="${esc(c.cidade||'')}"></label><label class="campo">CEP<input name="cep" value="${esc(c.cep||'')}"></label></div>
+        <button class="btn btn-linha btn-pq" style="color:var(--cafe);align-self:flex-start">Salvar dados</button></form>
     </div></div>`);
 }
 function contaAss(acao,v){
