@@ -154,6 +154,29 @@ label.campo{display:flex;flex-direction:column;gap:6px;font-family:var(--f-mono)
 .cartao:hover .vitrine img.foto-cafe{transform:scale(1.03)}
 .cartao .vitrine{overflow:hidden}
 .grupo-linha{margin-top:38px}
+/* nossa história (14/11) */
+.hist-topo{padding-block:76px 64px}
+.hist-topo .wrap{max-width:900px}
+.hist-topo h1{font-size:clamp(2.5rem,6vw,4.4rem);line-height:1.02;margin:14px 0 18px;font-weight:340}
+.hist-topo .lead{font-size:1.15rem;opacity:.85;max-width:34em;margin:0}
+.hist-anos{display:flex;align-items:center;gap:16px;margin-top:38px;font-family:var(--f-mono);font-size:.8rem;letter-spacing:.2em;color:var(--ouro)}
+.hist-anos i{flex:1;height:1px;background:linear-gradient(90deg,var(--ouro),rgba(168,132,60,.25))}
+.hist{max-width:1100px}
+.cap{display:grid;grid-template-columns:210px minmax(0,1fr);gap:20px 48px;border-top:1px solid var(--tinta);padding:44px 0}
+.cap:last-child{border-bottom:1px solid var(--tinta)}
+.cap-foto{grid-template-columns:210px minmax(0,1fr) minmax(0,.9fr);align-items:start}
+.cap-inv figure{order:0}
+.cap-ano b{display:block;font-family:var(--f-tit);font-weight:340;font-size:clamp(2.6rem,5vw,3.8rem);line-height:1;color:var(--oliva)}
+.cap-ano span{display:block;margin-top:10px;font-family:var(--f-mono);font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;color:var(--suave)}
+.cap-txt p{font-size:1.06rem;line-height:1.7;margin:0 0 14px;color:var(--suave)}
+.cap-txt .cap-abre{font-family:var(--f-tit);font-size:clamp(1.35rem,2.4vw,1.75rem);line-height:1.3;color:var(--tinta)}
+.cap figure{margin:0;border:1px solid var(--tinta);padding:10px;background:#FBF7EE}
+.cap figure img{width:100%;aspect-ratio:4/5;object-fit:cover}
+.cap-acoes{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.hist-fecho{padding-block:80px;text-align:center}
+.hist-fecho p{font-family:var(--f-tit);font-weight:340;font-size:clamp(1.7rem,3.6vw,2.7rem);line-height:1.25;max-width:22em;margin:0 auto 22px}
+.hist-fecho em{color:var(--ouro)}
+@media (max-width:860px){.cap,.cap-foto{grid-template-columns:1fr;gap:16px;padding:34px 0}.cap figure{max-width:420px}}
 /* ficha do café (padrão Benni, 14/11) — tudo em cqw para escalar com o tamanho */
 .ficha-cafe{container-type:inline-size;width:100%;aspect-ratio:1;background:#FBF7EE;color:#1C1814;position:relative}
 .ficha-cafe .fc-in{position:absolute;inset:3cqw;border:1.1cqw double #1C1814;padding:3cqw 4.2cqw 2.4cqw;display:flex;flex-direction:column;justify-content:space-between;gap:1.6cqw;font-family:var(--f-mono);font-size:2.5cqw;line-height:1.3;text-align:left;overflow:hidden}
@@ -1241,15 +1264,37 @@ function pgPago(id){
 }
 
 function pgHistoria(){
-  return layoutSite('historia',`<section class="secao escura" style="padding-block:64px"><div class="wrap" style="max-width:820px">
+  /* texto do cliente (14/11), só lapidado; fotos reais dos pacotes */
+  return layoutSite('historia',`<section class="secao escura hist-topo"><div class="wrap">
     <span class="rot" style="color:var(--ouro)">Nossa história</span>
-    <h1 style="font-size:clamp(2.4rem,5vw,3.6rem);margin:12px 0 18px">Café é vida, é futuro.</h1>
-    <p style="opacity:.85;font-size:1.1rem">A Benni nasce na Fazenda Servilieri, na Serra do Itapeti, em São Paulo. Lá o café cresce em sistema agroflorestal: à sombra das árvores, junto com a mata, no tempo dele.</p>
-    <p style="opacity:.85;font-size:1.1rem">Agrofloresta não olha apenas para a próxima safra, olha para o futuro da terra. Por isso cada pacote leva um número, as notas de sabor e o lugar de onde veio.</p>
-    <p style="opacity:.55;font-size:.88rem"><i>Texto de exemplo, a ser revisado com o cliente.</i></p>
+    <h1>Quando o café voltou à nossa família</h1>
+    <p class="lead">Uma história que começa num cafezal do Paraná, em 1975, e volta à xícara mais de cinquenta anos depois.</p>
+    <div class="hist-anos" aria-hidden="true"><span>1975</span><i></i><span>2026</span></div>
   </div></section>
-  <section class="secao"><div class="wrap"><img src="/img/benni-tres.jpg" alt="Três pacotes de café Benni sobre uma bancada de pedra" style="width:100%;border-radius:var(--raio);aspect-ratio:16/8;object-fit:cover;margin-bottom:48px">
-  <div class="cab"><div><span class="rot">De onde vem</span><h2>Fazenda Servilieri</h2></div></div><div class="produtores">${D.produtores.map(cardProdutor).join('')}</div></div></section>`);
+  <section class="secao"><div class="wrap hist">
+    <article class="cap">
+      <div class="cap-ano"><b>1975</b><span>A geada negra</span></div>
+      <div class="cap-txt"><p class="cap-abre">Em 1975, a geada negra que atingiu o Paraná devastou o cafezal das famílias Servilieri e Barizon.</p>
+      <p>Nossos avós e pais tiveram de arrancar os pés de café e mudar o que plantavam. Onde antes crescia café, passaram a cultivar soja, milho e outras lavouras. Foi assim que a família seguiu trabalhando na terra.</p></div>
+    </article>
+    <article class="cap cap-foto">
+      <div class="cap-ano"><b>2026</b><span>O café volta</span></div>
+      <div class="cap-txt"><p class="cap-abre">Mais de cinquenta anos depois, o café voltou à nossa história.</p>
+      <p>Gerson, neto das famílias Servilieri e Barizon e filho de Benedito Servilieri e Helena Barizon, se apaixonou pelos cafés especiais. Quanto mais descobria sobre os grãos, suas origens e os sabores de cada xícara, mais vontade tinha de retomar a ligação da família com o café.</p></div>
+      <figure><img src="/img/benni-kraft.jpg" alt="Pacotes de café Benni numerados, com as cores das linhas de sabor" loading="lazy"></figure>
+    </article>
+    <article class="cap cap-foto cap-inv">
+      <div class="cap-ano"><b>Benni</b><span>Café especial</span></div>
+      <div class="cap-txt"><p class="cap-abre">Foi dessa vontade que nasceu a Benni Café Especial.</p>
+      <p>Com a Benni, Gerson pôde dar continuidade, do seu jeito, a uma história que começou com o trabalho dos avós e dos pais no Paraná.</p>
+      <div class="cap-acoes"><a class="btn btn-cafe" href="#/cafes">Conhecer os cafés</a><a class="btn btn-linha" style="color:var(--cafe)" href="#/sabores">Guia de sabores</a></div></div>
+      <figure><img src="/img/historia-n7.jpg" alt="Pacote do café Benni Nº 7, linha Fermentados" loading="lazy"></figure>
+    </article>
+  </div></section>
+  <section class="secao escura hist-fecho"><div class="wrap">
+    <p>E agora, cada vez que alguém prepara um café nosso, <em>um pouco dessa história chega a outra mesa.</em></p>
+    <span class="rot" style="color:var(--ouro)">Famílias Servilieri e Barizon</span>
+  </div></section>`);
 }
 /* frase de destaque do cliente (14/11) */
 const FRASE_DESTAQUE='Do Clássico ao Complexo, um café para cada momento';
