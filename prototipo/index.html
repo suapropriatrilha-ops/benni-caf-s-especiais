@@ -195,6 +195,65 @@ label.campo{display:flex;flex-direction:column;gap:6px;font-family:var(--f-mono)
 @media (max-width:520px){.cr-valores ol{grid-template-columns:1fr}}
 .pr-modo{display:flex;width:max-content;border:1px solid #f2ebdd66;margin-bottom:26px}
 .pr-modo a{padding:9px 20px;font-family:var(--f-mono);font-size:.74rem;letter-spacing:.14em;text-transform:uppercase;color:var(--papel);text-decoration:none}
+.pr-modo a small{font-size:.6rem;opacity:.7;margin-left:4px}
+.a2-mapa{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid #f2ebdd44;margin-top:34px;max-width:720px}
+.a2-mapa a{padding:14px 16px;color:var(--papel);text-decoration:none;font-family:var(--f-tit);font-size:1.15rem;display:flex;flex-direction:column;gap:2px}
+.a2-mapa a+a{border-left:1px solid #f2ebdd44}.a2-mapa a:hover{background:#f2ebdd14}
+.a2-mapa small{font-family:var(--f-mono);font-size:.68rem;color:var(--ouro)}
+.a2{scroll-margin-top:80px}
+.a2-cab{max-width:720px;margin-bottom:30px}.a2-cab h2{font-size:clamp(2rem,4.4vw,3.2rem);margin:10px 0 12px}.a2-cab p{font-size:1.1rem;line-height:1.6;color:var(--suave);margin:0}
+.a2-alav{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--tinta)}
+.a2-alav>div{padding:24px}.a2-alav>div+div{border-left:1px solid var(--tinta)}
+.a2-ico{font-size:1.6rem;color:var(--oliva);display:block;margin-bottom:8px}
+.a2-alav b{font-family:var(--f-tit);font-weight:400;font-size:1.45rem}.a2-alav p{margin:8px 0 0;color:var(--suave);line-height:1.55}
+.a2-regua{display:grid;grid-template-columns:1fr 1.3fr 1fr;margin-top:22px;position:relative}
+.a2-regua::before{content:"";position:absolute;left:0;right:0;top:0;height:6px;background:linear-gradient(90deg,#d6b25e,#6E9E2F 50%,#5a3a24)}
+.a2-z{padding:22px 18px 6px;text-align:center;display:flex;flex-direction:column;gap:4px}
+.a2-z b{font-family:var(--f-tit);font-weight:400;font-size:1.3rem}.a2-z small{color:var(--suave)}
+.a2-z.on{background:#FBF7EE;border:1px solid var(--tinta);border-top:0}
+.a2-obs{max-width:720px;color:var(--suave);line-height:1.6;margin:22px 0 0}
+.a2-videos{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px;margin-top:26px}
+.yt{margin:0}.yt-play{display:block;width:100%;aspect-ratio:16/9;position:relative;border:1px solid var(--tinta);padding:0;background:#000;cursor:pointer;overflow:hidden}
+.yt-play img{width:100%;height:100%;object-fit:cover;opacity:.88;transition:opacity .2s}.yt-play:hover img{opacity:1}
+.yt-bt{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:58px;height:58px;border-radius:50%;background:var(--papel);color:var(--tinta);display:grid;place-items:center;font-size:1.1rem;padding-left:4px}
+.yt iframe{width:100%;aspect-ratio:16/9;border:1px solid var(--tinta);display:block}
+.yt figcaption{padding-top:10px}.yt figcaption b{display:block;font-weight:500;line-height:1.35}.yt figcaption small{color:var(--suave);font-size:.8rem}
+.a2-tabs{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--tinta);margin-bottom:-1px}
+.a2-tabs button{background:none;border:0;padding:16px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:3px;font:inherit;color:inherit}
+.a2-tabs button+button{border-left:1px solid var(--tinta)}
+.a2-tabs b{font-family:var(--f-tit);font-weight:400;font-size:1.3rem}.a2-tabs small{font-family:var(--f-mono);font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;color:var(--suave)}
+.a2-tabs button[aria-selected=true]{background:var(--tinta);color:var(--papel)}.a2-tabs button[aria-selected=true] small{color:var(--ouro)}
+.a2-met{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:32px;border:1px solid var(--tinta);background:#FBF7EE;padding:28px}
+.a2-tipo{font-family:var(--f-tit);font-size:1.2rem;line-height:1.45;margin:0 0 16px}
+.a2-rec dl{display:grid;grid-template-columns:1fr 1fr;gap:12px 18px;margin:0 0 18px;padding:14px 0;border-top:1px solid var(--tinta);border-bottom:1px solid var(--tinta)}
+.a2-rec dt{font-family:var(--f-mono);font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;color:var(--suave)}.a2-rec dd{margin:3px 0 0;font-weight:500}
+.a2-passos{list-style:none;counter-reset:s;padding:0;margin:0}
+.a2-passos li{counter-increment:s;display:flex;gap:14px;padding:10px 0;border-bottom:1px solid var(--linha);line-height:1.5}
+.a2-passos li::before{content:counter(s);flex:none;width:26px;height:26px;border-radius:50%;border:1px solid var(--tinta);display:grid;place-items:center;font-family:var(--f-mono);font-size:.75rem}
+.a2-met-v{display:flex;flex-direction:column;gap:18px}.a2-cred{font-size:.8rem;color:var(--suave);margin:0}
+.a2-calc{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr);gap:28px;align-items:center;margin-top:30px}
+.a2-calc p{color:var(--suave);margin:6px 0 0}
+.a2-diag{display:flex;flex-wrap:wrap;gap:10px}
+.a2-diag button{border:1px solid var(--tinta);background:none;padding:14px 18px;font-family:var(--f-tit);font-size:1.15rem;cursor:pointer;color:inherit}
+.a2-diag button[aria-pressed=true]{background:var(--tinta);color:var(--papel)}
+.a2-resp{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--tinta);margin-top:16px;background:#FBF7EE}
+.a2-resp>div{padding:20px 22px}.a2-resp>div+div{border-left:1px solid var(--tinta)}
+.a2-resp p{font-size:1.08rem;line-height:1.55;margin:8px 0 0}.a2-resp ul{margin:8px 0 0;padding-left:18px;line-height:1.7;font-weight:500}
+.a2-dica-diag{color:var(--suave);margin:14px 0 0}
+.a2-dets{margin-top:44px;border-top:1px solid var(--tinta)}
+.a2-det{border-bottom:1px solid var(--tinta)}
+.a2-det summary{list-style:none;cursor:pointer;padding:20px 40px 20px 0;display:flex;flex-direction:column;gap:3px;position:relative}
+.a2-det summary::-webkit-details-marker{display:none}
+.a2-det summary::after{content:"+";position:absolute;right:4px;top:50%;transform:translateY(-50%);font-size:1.6rem;font-weight:300}
+.a2-det[open] summary::after{content:"−"}
+.a2-det summary b{font-family:var(--f-tit);font-weight:400;font-size:1.45rem}.a2-det summary span{color:var(--suave);font-size:.95rem}
+.a2-det-in{padding:0 0 26px;max-width:860px}.a2-det-in p{line-height:1.6}
+.a2-seis{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--tinta)}
+.a2-seis>div{padding:16px 16px 16px 0;border-bottom:1px solid var(--tinta)}
+.a2-seis b{font-family:var(--f-tit);font-weight:400;font-size:1.35rem}.a2-seis p{margin:4px 0 0;color:var(--suave)}
+.a2-exerc{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:center;margin-top:26px}
+.a2-exerc p{line-height:1.6;margin:8px 0 14px}
+@media (max-width:820px){.a2-alav,.a2-met,.a2-resp,.a2-calc,.a2-exerc{grid-template-columns:1fr}.a2-alav>div+div,.a2-resp>div+div{border-left:0;border-top:1px solid var(--tinta)}.a2-tabs{grid-template-columns:1fr 1fr}.a2-tabs button:nth-child(3){border-left:0}.a2-tabs button:nth-child(n+3){border-top:1px solid var(--tinta)}.a2-seis{grid-template-columns:1fr 1fr}.a2-regua{grid-template-columns:1fr}.a2-mapa{grid-template-columns:1fr 1fr}}
 .pr-modo a[aria-selected=true]{background:var(--papel);color:var(--tinta)}
 .pb{max-width:860px}
 .pb-passo{display:grid;grid-template-columns:72px minmax(0,1fr);gap:24px;padding:36px 0;border-top:1px solid var(--tinta);scroll-margin-top:120px}
@@ -1461,7 +1520,98 @@ function blocoCrencas(){
 }
 /* Como preparar · básico (14/11, pedido do Wexley: "o mínimo necessário"); o completo virou o modo avançado.
    Tudo tirado do manual do cliente; nada novo. */
-const modoPreparo=m=>`<div class="pr-modo" role="tablist" aria-label="Nível"><a role="tab" href="#/preparo" aria-selected="${m==='basico'}">Básico</a><a role="tab" href="#/preparo/avancado" aria-selected="${m==='avancado'}">Avançado</a></div>`;
+/* "Avançado 2" é versão em teste (14/11) para o Wexley comparar com o Avançado; some quando escolherem */
+const modoPreparo=m=>`<div class="pr-modo" role="tablist" aria-label="Nível"><a role="tab" href="#/preparo" aria-selected="${m==='basico'}">Básico</a><a role="tab" href="#/preparo/avancado" aria-selected="${m==='avancado'}">Avançado</a><a role="tab" href="#/preparo/avancado2" aria-selected="${m==='avancado2'}">Avançado 2 <small>teste</small></a></div>`;
+/* vídeos do YouTube conferidos em 14/11 (existem e aceitam exibição no site). Não são da Benni: crédito sempre. */
+const YT={
+  extracao:['ViU00yafEwc','Como acertar a extração do café','Café Gerações'],
+  tempo:['ZIBzaFK6PA8','Tempo de extração: o equilíbrio do seu café','Café Gerações'],
+  moagem:['lyRxY26glKI','A moagem ideal para um café perfeito','Coffee Mais'],
+  agua:['qIbeeYqwggo','Temperatura da água: como interfere no café','Não Sou Barista'],
+  despejos:['r3YVn4JZoGI','O efeito do tempo e da quantidade de despejos','Não Sou Barista'],
+  v60:['EjzZU5tfTuk','Como fazer o coado perfeito no V60','Coffee Mais'],
+  origami:['D-enUtC_i9Q','Origami Dripper: receitas (em inglês)','Brew Coffee Home'],
+  switch:['3euEkTBxtEk','Receita fácil de Hario Switch, com a campeã mundial Emi Fukahori (em inglês)','European Coffee Trip'],
+  prensa:['z82QHFZ8D1k','Como fazer café na prensa francesa','Vinni Coffee'],
+  prensa2:['st571DYYTR8','A técnica definitiva da prensa francesa (em inglês)','James Hoffmann'],
+  notas:['ozNPKSF7DW4','Como sentir as notas sensoriais dos cafés especiais','Coffee and Joy'],
+  roda:['H4Rrg1ZinVI','Roda de aromas e sabores: aprenda a degustar','Veroo Cafés']};
+function yt(k,grande){
+  const [id,t,a]=YT[k];
+  return `<figure class="yt${grande?' yt-g':''}"><button type="button" class="yt-play" aria-label="Assistir: ${esc(t)}" onclick="this.outerHTML='<iframe src=&quot;https://www.youtube-nocookie.com/embed/${id}?autoplay=1&amp;rel=0&quot; title=&quot;${esc(t)}&quot; allow=&quot;autoplay; encrypted-media; picture-in-picture&quot; allowfullscreen></iframe>'"><img src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" alt="" loading="lazy"><span class="yt-bt">▶</span></button><figcaption><b>${esc(t)}</b><small>${esc(a)} · YouTube</small></figcaption></figure>`;
+}
+let MET2='v60', DIAG2=null;
+function pgPreparoAvancado2(){
+  const MET={v60:['V60','Percolação','A água atravessa o café e o filtro. Pode favorecer clareza e definição de sabor.'],origami:['Origami Wave','Percolação · fundo plano','Fundo plano, despejos em etapas.'],switch:['V60 Switch','Híbrido','Começa em imersão (válvula fechada) e termina filtrando. Permite experimentar perfis.'],prensa:['Prensa francesa','Imersão','O pó fica mergulhado na água. Pode favorecer corpo e um preparo consistente.']};
+  const r=RECEITAS.find(x=>x.k===MET2), m=MET[MET2];
+  const DIAG={acido:['Ácido demais e pouco doce','Pode indicar subextração: a água tirou pouco do café.',['Moagem um pouco mais fina','Água mais quente']],amargo:['Amargo, seco ou adstringente','Pode indicar extração excessiva, ou ser característica da torra.',['Moagem mais grossa','Menos agitação']],fraco:['Fraco ou aguado','A bebida está pouco concentrada.',['Mais café na mesma água: de 1:16 para 1:14']],confuso:['Sem clareza de sabor','Vários fatores juntos.',['Revise moagem, agitação, água e frescor','Prove em temperaturas diferentes']]};
+  const d=DIAG2&&DIAG[DIAG2];
+  const det=(t,sub,corpo)=>`<details class="a2-det"><summary><b>${t}</b><span>${sub}</span></summary><div class="a2-det-in">${corpo}</div></details>`;
+  return layoutSite('preparo',`<section class="secao escura hist-topo"><div class="wrap">
+    ${modoPreparo('avancado2')}
+    <span class="rot" style="color:var(--ouro)">Como preparar · Avançado</span>
+    <h1>Entenda, prepare, ajuste</h1>
+    <p class="lead">Como a extração funciona, a receita de cada método com vídeo, e um diagnóstico para quando o café não ficar como você quer.</p>
+    <div class="a2-mapa"><a href="javascript:void 0" onclick="document.getElementById('a2-entenda').scrollIntoView({behavior:'smooth'})"><small>01</small>Entenda</a><a href="javascript:void 0" onclick="document.getElementById('a2-prepare').scrollIntoView({behavior:'smooth'})"><small>02</small>Prepare</a><a href="javascript:void 0" onclick="document.getElementById('a2-ajuste').scrollIntoView({behavior:'smooth'})"><small>03</small>Ajuste</a><a href="javascript:void 0" onclick="document.getElementById('a2-prove').scrollIntoView({behavior:'smooth'})"><small>04</small>Prove</a></div>
+  </div></section>
+
+  <section class="secao a2" id="a2-entenda"><div class="wrap">
+    <div class="a2-cab"><span class="rot">01 · Entenda</span><h2>Três alavancas controlam a extração</h2><p>A água dissolve e leva para a xícara aromas, sabores e sensações. O objetivo é o equilíbrio: nem pouco, nem demais.</p></div>
+    <div class="a2-alav">
+      <div><span class="a2-ico">◐</span><b>Moagem</b><p>Mais fina extrai mais rápido. Mais grossa, mais devagar. Nos filtros, fina demais trava o fluxo.</p></div>
+      <div><span class="a2-ico">◔</span><b>Temperatura</b><p>Água mais quente extrai mais rápido. Para filtrados, comece entre 90 e 96 °C.</p></div>
+      <div><span class="a2-ico">◷</span><b>Tempo de contato</b><p>Pouco tempo deixa subextraído; tempo demais destaca amargor e adstringência.</p></div>
+    </div>
+    <div class="a2-regua" aria-label="Régua da extração">
+      <div class="a2-z"><span class="rot">Pouca extração</span><b>Ácido, pouco doce</b><small>falta tirar do café</small></div>
+      <div class="a2-z on"><span class="rot">Equilíbrio</span><b>Doce, claro, agradável</b><small>onde queremos chegar</small></div>
+      <div class="a2-z"><span class="rot">Extração demais</span><b>Amargo, seco</b><small>tirou o que não devia</small></div>
+    </div>
+    <p class="a2-obs">Acidez, aromas, doçura, corpo e amargor não aparecem em etapas separadas: vários compostos saem ao mesmo tempo. O equilíbrio depende do grão e da receita.</p>
+    <div class="a2-videos">${yt('extracao')}${yt('tempo')}</div>
+  </div></section>
+
+  <section class="secao kraft a2" id="a2-prepare"><div class="wrap">
+    <div class="a2-cab"><span class="rot" style="color:var(--oliva2)">02 · Prepare</span><h2>Escolha seu método</h2><p>Ponto de partida: 20 g de café e 300 g de água (1:15). Ajuste moagem e temperatura ao seu equipamento.</p></div>
+    <div class="a2-tabs" role="tablist">${Object.entries(MET).map(([k,[n,t]])=>`<button type="button" role="tab" aria-selected="${k===MET2}" onclick="MET2='${k}';atualizar()"><b>${n}</b><small>${t}</small></button>`).join('')}</div>
+    <div class="a2-met">
+      <div class="a2-rec">
+        <p class="a2-tipo">${m[2]}</p>
+        <dl><div><dt>Moagem</dt><dd>${r.moagem}</dd></div><div><dt>Água</dt><dd>${r.temp}</dd></div><div><dt>Tempo total</dt><dd>${r.tempo}</dd></div><div><dt>Proporção</dt><dd>20 g : 300 g</dd></div></dl>
+        <ol class="a2-passos">${r.passos.map(x=>`<li>${x}</li>`).join('')}</ol>
+        ${dica('Compare o mesmo café em dois métodos. O objetivo é conhecer o grão, não escolher um vencedor.')}
+      </div>
+      <div class="a2-met-v">${yt(r.k,true)}${r.k==='prensa'?yt('prensa2'):''}<p class="a2-cred">Vídeos de terceiros, com crédito aos autores. A receita do vídeo pode ser diferente da receita Benni ao lado.</p></div>
+    </div>
+    <div class="a2-calc"><div><span class="rot" style="color:var(--oliva2)">Outra quantidade?</span><p>Faça a conta da água para a quantidade de café que você vai usar.</p></div>${propCalc()}</div>
+  </div></section>
+
+  <section class="secao a2" id="a2-ajuste"><div class="wrap">
+    <div class="a2-cab"><span class="rot">03 · Ajuste</span><h2>Meu café ficou…</h2><p>Toque no que você sentiu. Use como pista, não como regra, e mude uma coisa por vez.</p></div>
+    <div class="a2-diag">${Object.entries(DIAG).map(([k,[t]])=>`<button type="button" aria-pressed="${DIAG2===k}" onclick="DIAG2=DIAG2==='${k}'?null:'${k}';atualizar()">${t}</button>`).join('')}</div>
+    ${d?`<div class="a2-resp"><div><span class="rot">O que pode ser</span><p>${d[1]}</p></div><div><span class="rot">Teste no próximo preparo</span><ul>${d[2].map(x=>`<li>${x}</li>`).join('')}</ul></div></div>`:`<p class="a2-dica-diag">Escolha uma opção acima.</p>`}
+    <div class="a2-dets">
+      ${det('Moagem por método','Por que moer na hora, fines e a régua de cada método',`<div class="pr-moagem" role="table">${MOAGEM_METODO.map(([mm,g,v])=>`<div role="row"><span role="cell">${mm}</span><span role="cell" class="pm-barra" aria-hidden="true"><i style="left:${(v-1)/4*100}%"></i></span><b role="cell">${g}</b></div>`).join('')}</div><p>Moer expõe muito mais superfície ao ar: os aromas se soltam e se perdem mais rápido. Moedores produzem partículas de tamanhos variados; os <i>fines</i>, muito pequenos, podem travar o fluxo nos filtros.</p>${dica('Os cliques variam de um moedor para outro. Ácido e pouco doce? Mais fina. Seco ou amargo? Mais grossa.')}<div class="a2-videos">${yt('moagem')}</div>`)}
+      ${det('A água','Temperatura, torra, qualidade e minerais',`<div class="pr-temp">${[['88–92 °C','extração mais lenta'],['92–96 °C','boa faixa para começar'],['96–100 °C','pode acelerar a extração']].map(([t,dd],i)=>`<div ${i===1?'class="on"':''}><b class="num">${t}</b><small>${dd}</small></div>`).join('')}</div><p><b>Torra e temperatura:</b> torras claras costumam pedir água mais quente; torras escuras, mais solúveis, funcionam bem com menos. <b>Qualidade:</b> água potável e filtrada, sem cheiro ou cloro. <b>Minerais:</b> cálcio e magnésio influenciam a extração, mas mais minerais não quer dizer resultado melhor.</p>${dica('Faça o mesmo preparo a 90 °C e a 96 °C e compare.')}<div class="a2-videos">${yt('agua')}</div>`)}
+      ${det('Técnicas de despejo','Pré-infusão, agitação, despejos e leito',`<dl class="pr-itens">${[['Pré-infusão','Umedeça o pó antes de continuar: ajuda a hidratar e a soltar o gás. Para 20 g de café, 40–60 g de água por 30–45 s.'],['Agitação','Mexer de leve hidrata todo o pó. Agitação demais desloca os fines e atrasa o fluxo.'],['Despejos','Contínuos ou em etapas. Despejos controlados distribuem a água e dão consistência.'],['Leito','Um leito uniforme sugere boa distribuição, mas não garante uma boa extração.']].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl><div class="a2-videos">${yt('despejos')}</div>`)}
+      ${det('Proporção','Concentração não é extração',`<p>A proporção muda principalmente a concentração. Uma bebida mais forte não é necessariamente mais bem extraída.</p>${dica('Prepare o mesmo café em 1:14, 1:15 e 1:16. Observe intensidade, doçura, acidez e corpo.')}`)}
+    </div>
+  </div></section>
+
+  <section class="secao kraft a2" id="a2-prove"><div class="wrap">
+    <div class="a2-cab"><span class="rot" style="color:var(--oliva2)">04 · Prove</span><h2>Treine o paladar</h2><p>Degustar é aprender a perceber diferenças. Cada grão reúne origem, processo, torra e preparo.</p></div>
+    <div class="a2-seis">${[['Acidez','Vivacidade e frescor.'],['Doçura','Equilíbrio, notas como mel ou caramelo.'],['Corpo','Textura e peso na boca.'],['Amargor','Pode lembrar cacau e chocolate amargo.'],['Aromas','Notas florais, frutadas e outras.'],['Finalização','O que fica depois de engolir.']].map(([a,b])=>`<div><b>${a}</b><p>${b}</p></div>`).join('')}</div>
+    <div class="a2-exerc"><div><span class="rot" style="color:var(--oliva2)">Exercício</span><p>Compare dois cafés lado a lado. Primeiro veja qual é mais ácido, doce, encorpado ou amargo; depois tente reconhecer aromas. Prove quente, morno e mais frio: o café muda ao esfriar. As barras de corpo, acidez e doçura na ficha de cada café Benni ajudam nesse começo.</p><a class="btn btn-linha" style="color:var(--cafe)" href="#/sabores">Ver o guia de sabores</a></div>${dica('Não precisa identificar todas as notas de imediato. A memória de sabor se desenvolve com a prática.')}</div>
+    <div class="a2-videos">${yt('notas')}${yt('roda')}</div>
+  </div></section>
+
+  <section class="secao escura pr-fim"><div class="wrap">
+    <span class="rot" style="color:var(--ouro)">Seu guia de bolso</span>
+    <h2>Os 10 princípios de um excelente café</h2>
+    <ol>${['Escolha grãos de qualidade','Moa na hora do preparo','Ajuste a granulometria','Pese café e água','Use água de boa qualidade','Controle a temperatura','Hidrate bem o pó','Observe o tempo de contato','Experimente e compare','Confie no seu paladar'].map(x=>`<li>${x}</li>`).join('')}</ol>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center"><a class="btn btn-ouro" href="#/cafes">Escolher meu café</a><a class="btn btn-linha" style="color:var(--papel)" href="${PDF_MANUAL}" target="_blank" rel="noopener">Baixar o manual em PDF</a></div>
+  </div></section>`);
+}
 function pgPreparoBasico(ancora){
   const passo=(n,id,t,corpo)=>`<article class="pb-passo" id="pb-${id}"><span class="pb-n num">${n}</span><div><h2>${t}</h2>${corpo}</div></article>`;
   const v=RECEITAS[0];
@@ -2232,7 +2382,7 @@ function render(){
   else if(a==='pago')h=pgPago(partes[1]);
   else if(a==='historia')h=pgHistoria();
   else if(a==='sabores')h=pgSabores();
-  else if(a==='preparo')h=partes[1]==='avancado'?pgPreparoAvancado(partes[2]):pgPreparoBasico(partes[1]);
+  else if(a==='preparo')h=partes[1]==='avancado'?pgPreparoAvancado(partes[2]):partes[1]==='avancado2'?pgPreparoAvancado2():pgPreparoBasico(partes[1]);
   else if(a==='legal')h=pgLegal(partes[1]);
   else h=pgInicio();
   if(h==='')return;
