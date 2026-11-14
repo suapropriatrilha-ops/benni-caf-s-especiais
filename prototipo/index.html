@@ -289,7 +289,14 @@ label.campo{display:flex;flex-direction:column;gap:6px;font-family:var(--f-mono)
 .respostas{display:grid;gap:0;text-align:left;border-top:1px solid var(--tinta)}
 .resposta{border:0;border-bottom:1px solid var(--tinta);background:transparent;padding:20px 8px;font-family:var(--f-tit);font-size:1.35rem;font-weight:380;display:flex;gap:16px;align-items:center;transition:background .15s,padding .15s}
 .resposta:hover{background:#FBF6EC;padding-left:18px}
-.resposta span.e{font-size:1.4rem}
+.resposta span.e{font-size:1.4rem;min-width:2.2rem;text-align:center}
+.resposta span.e-num{font:500 .74rem var(--f-mono);letter-spacing:.06em;min-width:4.6rem;border:1px solid var(--tinta);padding:6px 4px}
+.resposta .r-txt{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:3px}
+.resposta .r-txt small{font:400 .72rem var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--suave)}
+.quiz-res{max-width:980px}
+.quiz-res .q-linha{font-style:italic;box-shadow:inset 0 -.28em 0 var(--c),inset 0 -.31em 0 rgba(28,24,20,.25);padding:0 .1em}
+.q-tambem{margin-top:26px;font-size:.98rem}
+.q-tambem a{display:inline-flex;gap:8px;align-items:baseline;padding:6px 12px;border:1px solid var(--tinta);text-decoration:none;color:var(--tinta);box-shadow:inset 4px 0 0 var(--c),inset 5px 0 0 rgba(28,24,20,.28);margin-left:6px}
 .resultado{display:grid;grid-template-columns:200px 1fr;gap:32px;align-items:center;text-align:left;border:1px solid var(--tinta);padding:30px;margin-top:28px;background:#FBF7EE}
 @media (max-width:640px){.resultado{grid-template-columns:1fr;text-align:center}.resultado .saco{width:50%;margin:0 auto}}
 
@@ -909,7 +916,7 @@ function pgInicio(){
     </div>
   </div></section>`:''}
   <section class="secao" style="padding-bottom:0"><div class="wrap">
-    <div class="quiz-faixa"><div><h2>Qual café é a sua cara?</h2><p>Quatro perguntas rápidas e a gente indica o café ideal para o seu jeito de tomar.</p></div><a class="btn btn-ouro" href="#/quiz">Fazer o quiz</a></div>
+    <div class="quiz-faixa"><div><h2>Qual café é a sua cara?</h2><p>Cinco perguntas rápidas sobre sabor, acidez e corpo. A gente mostra a sua linha e os cafés com a sua cara.</p></div><a class="btn btn-ouro" href="#/quiz">Fazer o quiz</a></div>
   </div></section>
   <section class="secao"><div class="wrap">
     <div class="cab"><div><span class="rot">De onde vem</span><h2>Fazenda Servilieri</h2></div><a class="btn btn-linha" style="color:var(--cafe)" href="#/historia">Nossa história</a></div>
@@ -992,28 +999,69 @@ function addCarrinho(id){
 function aviseMe(id,email){D.aviseMe.push({cafeId:id,email});salvar();toast('Prontinho! Avisamos você assim que voltar.');atualizar()}
 
 /* quiz */
+/* quiz pelas linhas de sabor (refeito 14/11 a partir do Guia de sabores) */
 const PERGUNTAS=[
-  {q:'Como você toma café no dia a dia?',r:[['☕','Coado, puro, sem açúcar','frutados'],['🥛','Com leite ou cappuccino','classicos'],['⚡','Espresso, curto e intenso','fermentados'],['🌸','Coado com calma, sentindo o aroma','florais']]},
-  {q:'Qual sobremesa você escolheria?',r:[['🍓','Torta de frutas vermelhas','frutados'],['🍫','Brownie ou pudim','classicos'],['🍷','Algo com vinho ou frutas secas','fermentados'],['🍋','Algo leve e perfumado','florais']]},
-  {q:'O que você acha de um café com acidez, que lembra fruta?',r:[['🤩','Adoro, quero provar','frutados'],['🙅','Prefiro sem acidez nenhuma','classicos'],['🔥','Gosto de acidez marcante','fermentados'],['🙂','Gosto se for delicada e equilibrada','florais']]},
-  {q:'Quando você mais curte um café?',r:[['🌅','De manhã, para acordar de vez','classicos'],['🌤️','À tarde, conversando','frutados'],['🌙','Num momento especial, sem pressa','fermentados'],['🧭','Qualquer hora, gosto de novidade','florais']]}
+  {q:'Que sabor você mais gosta de sentir no café?',r:[
+    ['🍫','Chocolate, caramelo e castanhas','Doce e conhecido','classicos'],
+    ['🍊','Frutas: cítricas, vermelhas ou tropicais','Fresco e frutado','frutados'],
+    ['🍷','Algo que lembre vinho e frutas maduras','Profundo e marcante','fermentados'],
+    ['🌸','Flores, com um toque de fruta','Perfumado e leve','florais']]},
+  {q:'E a acidez, aquele toque que lembra fruta e dá vida ao café?',r:[
+    ['🙅','Prefiro baixa, ou nenhuma','Café sem azedinho','classicos'],
+    ['🍋','Gosto quando aparece, equilibrada','Presente, mas na medida','frutados'],
+    ['⚡','Quanto mais marcante, melhor','Acidez com personalidade','fermentados'],
+    ['🌿','Equilibrada e delicada','Suave, que acompanha o aroma','florais']]},
+  {q:'Como você gosta do café na boca?',r:[
+    ['☕','Equilibrado, do jeito tradicional','Redondo, sem exageros','classicos'],
+    ['✨','Vibrante, que acorda o paladar','Leve e vivo','frutados'],
+    ['🥃','Intenso e licoroso','Encorpado, quase um licor','fermentados'],
+    ['🍵','Delicado, que dá para sentir o aroma','Leve e aromático','florais']]},
+  {q:'Qual destas xícaras você pediria agora?',r:[
+    ['🥐','A de todo dia, que nunca decepciona','Conforto','classicos'],
+    ['🍓','Uma cheia de fruta, para variar','Frescor','frutados'],
+    ['🎁','Uma diferente, que impressiona','Ousadia','fermentados'],
+    ['🌼','Uma cheia de camadas, para tomar com calma','Delicadeza','florais']]},
+  {q:'No fim, que café combina mais com você?',r:[
+    ['1·2·3','Tradicional e equilibrado','Clássicos','classicos'],
+    ['4·5·6','Vibrante, com acidez presente','Frutados','frutados'],
+    ['7·8·9','Intenso, complexo e licoroso','Fermentados','fermentados'],
+    ['10·11·12','Delicado e aromático','Florais','florais']]}
 ];
+const FRASE_QUIZ={classicos:'Você é do conforto: café tradicional e equilibrado, de acidez baixa, com notas de chocolate, caramelo, amêndoas e castanhas.',
+  frutados:'Você gosta de café vivo: acidez presente e equilibrada, doçura e notas de frutas cítricas, vermelhas e tropicais.',
+  fermentados:'Você gosta de intensidade: café complexo, de acidez marcante, muito aromático e de corpo licoroso.',
+  florais:'Você gosta de delicadeza: café aromático, com notas florais e frutadas, acidez equilibrada e muitas camadas.'};
+function resultadoQuiz(){
+  const pts={};LINHAS.forEach(l=>pts[l.id]=0);
+  QUIZ.forEach((k,i)=>pts[k]+=(i===0||i===PERGUNTAS.length-1)?1.5:1);
+  const ord=LINHAS.map(l=>l.id).sort((a,b)=>pts[b]-pts[a]||(QUIZ[QUIZ.length-1]===b)-(QUIZ[QUIZ.length-1]===a));
+  return {pts,linha:ord[0],segunda:pts[ord[1]]>0?ord[1]:null};
+}
 function pgQuiz(){
   if(QUIZ.length<PERGUNTAS.length){
     const i=QUIZ.length,P=PERGUNTAS[i];
-    return layoutSite('quiz',`<div class="wrap quiz"><span class="rot">Pergunta ${i+1} de ${PERGUNTAS.length}</span><h1>${P.q}</h1>
+    return layoutSite('quiz',`<div class="wrap quiz">
+      ${i===0?`<span class="rot">Quiz do café · baseado no Guia de sabores</span>`:`<span class="rot">Pergunta ${i+1} de ${PERGUNTAS.length}</span>`}
+      <h1>${P.q}</h1>
       <div class="barra"><i style="width:${(i/PERGUNTAS.length)*100}%"></i></div>
-      <div class="respostas">${P.r.map(([e,t,k])=>`<button class="resposta" onclick="QUIZ.push('${k}');atualizar()"><span class="e" aria-hidden="true">${e}</span>${t}</button>`).join('')}</div>
-      ${i?`<p style="margin-top:20px"><button class="btn-txt" onclick="QUIZ.pop();atualizar()">← Voltar uma pergunta</button></p>`:''}</div>`);
+      <div class="respostas">${P.r.map(([e,t,d,k])=>`<button class="resposta" onclick="QUIZ.push('${k}');atualizar();scrollTo(0,0)"><span class="e${e.length>2&&!/\p{Extended_Pictographic}/u.test(e)?' e-num':''}" aria-hidden="true">${e}</span><span class="r-txt">${t}<small>${d}</small></span></button>`).join('')}</div>
+      ${i?`<p style="margin-top:20px"><button class="btn-txt" onclick="QUIZ.pop();atualizar()">← Voltar uma pergunta</button></p>`:`<p class="sub" style="margin-top:20px;font-size:.92rem">${PERGUNTAS.length} perguntas rápidas. No fim, a gente mostra a linha de sabor e os cafés com a sua cara.</p>`}</div>`);
   }
-  const cont={};QUIZ.forEach(k=>cont[k]=(cont[k]||0)+1);
-  const perfil=Object.keys(cont).sort((a,b)=>cont[b]-cont[a])[0];
-  const c=disponiveis().filter(x=>x.perfil===perfil).sort((a,b)=>(b.estoque>0)-(a.estoque>0))[0]||disponiveis()[0];
-  const frase={classicos:'Você é do conforto: café tradicional e equilibrado, com notas de chocolate e caramelo.',frutados:'Você gosta de café vivo, com acidez presente e cara de fruta.',fermentados:'Você gosta de intensidade: café complexo, aromático, de corpo licoroso.',florais:'Você gosta de delicadeza: café aromático, floral e cheio de camadas.'}[perfil];
-  return layoutSite('quiz',`<div class="wrap quiz"><span class="rot">Seu resultado</span><h1>Sua linha é ${PERFIS[perfil]}</h1><p class="sub" style="font-size:1.1rem">${frase}</p>
-    <div class="resultado">${saco(c)}<div><span class="rot">O café da sua cara</span><h2 style="font-size:2.2rem;margin:6px 0 8px">${esc(c.nome)}</h2><p class="sub" style="margin:0 0 12px">${esc(c.descricao)}</p><div class="notas" style="margin-bottom:18px">${c.notas.map(n=>`<span class="nota">${esc(n)}</span>`).join('')}</div>
-      <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn btn-cafe" href="#/cafe/${c.id}">Ver o café</a>${CLUBE_ON?`<button class="btn btn-oliva" onclick="CLUBE={plano:'sempre',qtd:1,cafeId:'${c.id}',moagem:'Moído para coado'};ir('#/clube')">Receber todo mês</button>`:''}</div></div></div>
-    <p style="margin-top:22px"><button class="btn-txt" onclick="QUIZ=[];atualizar()">Refazer o quiz</button></p></div>`);
+  const {linha,segunda}=resultadoQuiz();
+  const l=LINHAS.find(x=>x.id===linha), idx=LINHAS.indexOf(l), l2=segunda&&LINHAS.find(x=>x.id===segunda);
+  const cafes=disponiveis().filter(c=>c.perfil===linha);
+  return layoutSite('quiz',`<div class="wrap quiz quiz-res">
+    <span class="rot">Seu resultado</span>
+    <h1>Sua linha é <span class="q-linha" style="${varsLinha(l)}">${esc(l.nome)}</span></h1>
+    <p class="sub" style="font-size:1.1rem;max-width:36em;margin:0 auto">${FRASE_QUIZ[linha]}</p>
+    <div class="linhas" style="margin-top:30px;text-align:left"><article class="linha" style="${varsLinha(l)}">
+      <div class="linha-cab"><span class="rot">Linha ${String(idx+1).padStart(2,'0')}</span><h2>${esc(l.nome)}</h2><div class="linha-nums">${l.nums.map(n=>`<span class="num">${n}</span>`).join('')}</div><p class="linha-res">${esc(l.resumo)}</p></div>
+      <div class="linha-corpo"><span class="rot" style="color:var(--suave)">Perfil da linha</span><ul>${l.itens.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>
+    </article></div>
+    ${cafes.length?`<div style="margin-top:38px;text-align:left"><span class="rot">Os cafés com a sua cara</span><div class="cartoes" style="margin-top:12px">${cafes.map(cartaoCafe).join('')}</div></div>`:`<p class="sub" style="margin-top:28px">Os cafés dessa linha estão esgotados agora. <a href="#/cafes">Veja todos os cafés</a>.</p>`}
+    ${l2?`<p class="q-tambem">Também combina com você: <a href="javascript:void 0" onclick="FILTRO='${l2.id}';ir('#/cafes')" style="${varsLinha(l2)}">${esc(l2.nome)} <b class="num">${l2.nums.join('·')}</b></a></p>`:''}
+    <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:26px"><a class="btn btn-cafe" href="#/sabores">Ver o Guia de sabores</a><button class="btn btn-linha" style="color:var(--cafe)" onclick="QUIZ=[];atualizar();scrollTo(0,0)">Refazer o quiz</button></div>
+  </div>`);
 }
 
 /* clube */
