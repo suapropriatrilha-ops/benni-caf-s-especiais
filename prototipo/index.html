@@ -887,19 +887,26 @@ function layoutSite(atual,inner){
 }
 
 /* ficha do café: o "rótulo aberto" no padrão Benni (14/11) */
+/* 14/11, pedido do Wexley: "para efeito visual", café sem ficha própria usa a do Nº 1 (só muda número e cor); some quando o café ganhar a ficha real */
+function fichaDe(c){
+  if(!c||ehKit(c))return null;
+  if(c.ficha)return {f:c.ficha,notas:c.notas,torra:c.torra};
+  const m=cafeP('n1');return m&&m.ficha?{f:m.ficha,notas:m.notas,torra:m.torra,modelo:true}:null;
+}
+const temFicha=c=>!!fichaDe(c);
 function fichaCafe(c){
-  const f=c&&c.ficha;if(!f)return '';
+  const fd=fichaDe(c);if(!fd)return '';const f=fd.f;
   const l=LINHAS.find(x=>x.id===c.perfil)||{cor:'#C9A46A',nome:'Benni',nums:[]};
   const n=(c.nome.match(/Nº\s*(\d+)/)||[])[1]||String(D.cafes.indexOf(c)+1);
   const pf=f.perfil||{};
   const barras=[['Corpo',pf.corpo],['Acidez',pf.acidez],['Doçura',pf.docura],['Intensidade',pf.intensidade]].filter(b=>b[1]!=null&&b[1]!=='');
-  return `<div class="ficha-cafe" style="${varsLinha(l)}" role="img" aria-label="Ficha do café ${esc(c.nome)}: ${esc(c.notas.join(', '))}"><div class="fc-in">
+  return `<div class="ficha-cafe" style="${varsLinha(l)}" role="img" aria-label="Ficha do café ${esc(c.nome)}: ${esc(fd.notas.join(', '))}"><div class="fc-in">
     <div class="fc-topo"><span>${esc(f.tipo||'Café especial')}</span><span class="fc-logo" aria-hidden="true">${LOGO_SVG}</span></div>
     <div class="fc-cab"><span class="fc-num">${n}</span><div><div class="fc-linha">${esc(l.nome)}</div>${f.subtitulo?`<div class="fc-sub">${esc(f.subtitulo)}</div>`:''}</div></div>
-    <div><div class="fc-rot">Notas sensoriais</div><div class="fc-notas">${c.notas.map(esc).join(' · ')}</div></div>
+    <div><div class="fc-rot">Notas sensoriais</div><div class="fc-notas">${fd.notas.map(esc).join(' · ')}</div></div>
     ${(f.origens||[]).length?`<div class="fc-origens">${f.origens.map(o=>`<div>${o.pct?`<div class="fc-rot">${esc(o.pct)}</div>`:''}<b>${esc(o.variedade||'')}</b>${o.processo?`<span>Processo ${esc(o.processo.toLowerCase())}</span>`:''}${o.regiao?`<span>${esc(o.regiao)}</span>`:''}</div>`).join('')}</div>`:''}
     ${barras.length?`<div class="fc-barras">${barras.map(([t,v])=>`<div class="fc-b"><span>${t}</span><i><b style="width:${Math.max(0,Math.min(100,+v))}%"></b></i></div>`).join('')}<div class="fc-b fc-escala"><span></span><em><span>Baixa</span><span>Média</span><span>Alta</span></em></div></div>`:''}
-    <div class="fc-pe"><span>${c.torra?'Torra '+esc(c.torra.toLowerCase()):''}</span><span>250 g</span><span>Linha ${esc(l.nome.toLowerCase())}${l.nums.length?' '+l.nums.join('·'):''}</span></div>
+    <div class="fc-pe"><span>${fd.torra?'Torra '+esc(fd.torra.toLowerCase()):''}</span><span>250 g</span><span>Linha ${esc(l.nome.toLowerCase())}${l.nums.length?' '+l.nums.join('·'):''}</span></div>
   </div></div>`;
 }
 function gradeLinhas(lista){
@@ -910,7 +917,7 @@ function gradeLinhas(lista){
 function cartaoCafe(c){
   const esg=c.estoque<=0;
   return `<a class="cartao" href="#/cafe/${c.id}">
-    <div class="vitrine${c.ficha?' com-ficha':''}">${fichaCafe(c)}${saco(c)}${esg?'<span class="selo esgotado">Esgotado</span>':''}${c.foto?'':`<span class="selo perfil">Nº ${numCafe(c)} · ${PERFIS[c.perfil]}</span>`}</div>
+    <div class="vitrine${temFicha(c)?' com-ficha':''}">${fichaCafe(c)}${saco(c)}${esg?'<span class="selo esgotado">Esgotado</span>':''}${c.foto?'':`<span class="selo perfil">Nº ${numCafe(c)} · ${PERFIS[c.perfil]}</span>`}</div>
     <div class="corpo">
       <h3>${esc(c.nome)}</h3>
       <div class="origem">${[prodP(c.produtor)?.fazenda,c.regiao].filter(Boolean).map(esc).join(' · ')}</div>
@@ -1006,7 +1013,7 @@ function pgCafe(id){
   if(!c||!c.ativo)return layoutSite('cafes',`<div class="wrap texto"><h1>Esse café não está à venda agora</h1><p>Ele pode ter saído de linha ou ainda não foi publicado.</p><a class="btn btn-cafe" href="#/cafes">Ver os cafés disponíveis</a></div>`);
   const p=prodP(c.produtor)||{}, esg=c.estoque<=0;
   return layoutSite('cafes',`<div class="wrap pg-cafe">
-    ${c.ficha?`<div class="galeria-wrap" data-v="foto"><div class="galeria">${saco(c)}${fichaCafe(c)}</div><div class="gal-tabs" role="group" aria-label="Ver"><button type="button" onclick="this.closest('.galeria-wrap').dataset.v='foto'">Embalagem</button><button type="button" onclick="this.closest('.galeria-wrap').dataset.v='ficha'">Descrição</button></div></div>`:`<div class="galeria">${saco(c)}</div>`}
+    ${temFicha(c)?`<div class="galeria-wrap" data-v="foto"><div class="galeria">${saco(c)}${fichaCafe(c)}</div><div class="gal-tabs" role="group" aria-label="Ver"><button type="button" onclick="this.closest('.galeria-wrap').dataset.v='foto'">Embalagem</button><button type="button" onclick="this.closest('.galeria-wrap').dataset.v='ficha'">Descrição</button></div></div>`:`<div class="galeria">${saco(c)}</div>`}
     <div>
       <a class="voltar" href="#/cafes">← Todos os cafés</a>
       <div style="margin-top:18px"><span class="rot">${(ehKit(c)?['Kit degustação']:['Nº '+numCafe(c),PERFIS[c.perfil]||'',c.regiao]).filter(Boolean).map(esc).join(' · ')}</span></div>
