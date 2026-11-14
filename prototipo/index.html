@@ -8,6 +8,7 @@
 <meta name="theme-color" content="#1C1814">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231C1814'/%3E%3Cpath d='M7 8.5h18L16 25Z' fill='none' stroke='%23F2EBDD' stroke-width='2' stroke-linejoin='miter'/%3E%3Cpath d='M6.5 17.5h19' stroke='%23F2EBDD' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..700,0..100,0..1;1,9..144,300..700,0..100,0..1&family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Jost:wght@300;400;500&display=swap">
 <style>
@@ -270,6 +271,33 @@ label.campo{display:flex;flex-direction:column;gap:6px;font-family:var(--f-mono)
 .pb-avancar{display:flex;justify-content:space-between;align-items:center;gap:24px;border:1px solid var(--tinta);background:#FBF7EE;padding:26px 28px;margin-top:20px;text-decoration:none;color:inherit}
 .pb-avancar b{display:block;font-family:var(--f-tit);font-weight:400;font-size:1.7rem;margin:6px 0}.pb-avancar p{margin:0;color:var(--suave);max-width:34em}
 @media (max-width:700px){.pb-passo{grid-template-columns:1fr;gap:6px}.pb-ajuste{grid-template-columns:1fr}.pb-ajuste>div+div{border-left:0;border-top:1px solid var(--tinta)}.pb-rec dl{grid-template-columns:1fr 1fr}.pb-avancar{flex-direction:column;align-items:flex-start}}
+.qr-pag .qr-top{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1fr);gap:48px;align-items:center;margin-top:14px}
+.qr-vis{max-width:460px}.qr-foto{width:100%;border:1px solid var(--tinta)}
+.qr-info h1{font-size:clamp(2.4rem,5vw,3.6rem);margin:0 0 10px}
+.qr-lin{display:flex;align-items:center;gap:10px;font-family:var(--f-mono);font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;margin:0 0 16px}
+.qr-lin i{width:28px;height:10px;background:var(--c,#ccc);border:1px solid var(--tinta)}
+.qr-info .notas{margin-bottom:14px}.qr-info p{line-height:1.6}
+.qr-acoes{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.qr-pagar{margin-top:46px;scroll-margin-top:110px}
+.qr-pg-chamada{display:flex;justify-content:space-between;align-items:center;gap:24px;border:1px dashed var(--tinta);padding:22px 26px}
+.qr-pg-chamada b{font-family:var(--f-tit);font-weight:400;font-size:1.4rem}.qr-pg-chamada p{margin:6px 0 0;color:var(--suave);max-width:40em}
+.qr-form{border:1px solid var(--tinta);background:#FBF7EE;padding:26px;display:flex;flex-direction:column;gap:16px;max-width:680px}
+.qr-form h2{margin:0;font-size:1.8rem}
+.qr-linha{display:flex;justify-content:space-between;align-items:center;gap:16px;border-bottom:1px solid var(--linha);padding-bottom:12px}
+.qr-linha input{border:1px solid var(--tinta);padding:9px 10px;background:#fff;font:inherit}
+.qr-tot{display:flex;justify-content:space-between;align-items:center;gap:16px;border-top:1px solid var(--tinta);padding-top:16px;flex-wrap:wrap}
+.qr-tot>div{display:flex;flex-direction:column}.qr-tot b{font-size:1.8rem;font-weight:500}
+.qr-pix{display:grid;grid-template-columns:220px minmax(0,1fr);gap:30px;border:1px solid var(--tinta);background:#FBF7EE;padding:26px;max-width:780px}
+.qr-pix-cod svg{width:100%;height:auto;display:block}.qr-pix h2{margin:6px 0 10px;font-size:1.7rem}
+.qr-copia{display:flex;gap:10px;align-items:center;border:1px solid var(--linha);padding:8px 10px;background:#fff;margin:12px 0 6px}.qr-copia code{flex:1;font-size:.85rem;overflow:hidden;text-overflow:ellipsis}
+.qr-ok{display:flex;gap:20px;align-items:flex-start;border:1px solid var(--tinta);background:var(--ok-bg);padding:24px;max-width:780px}
+.qr-ok-ico{width:46px;height:46px;border-radius:50%;background:var(--ok);color:#fff;display:grid;place-items:center;font-size:1.4rem;flex:none}
+.qr-ok h2{margin:0 0 8px;font-size:1.6rem}
+.qr-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.qr-card{margin:0!important;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.qr-img{width:150px}.qr-img svg{width:100%;height:auto;display:block}
+.qr-card code{font-size:.7rem;color:var(--suave);word-break:break-all}
+@media (max-width:760px){.qr-pag .qr-top,.qr-pix{grid-template-columns:1fr}.qr-pg-chamada{flex-direction:column;align-items:flex-start}.qr-pix-cod{max-width:200px}}
 .link-preparo{font-size:.85rem;color:var(--cafe);text-decoration:underline;text-underline-offset:3px;align-self:flex-start;margin-top:-4px}
 .pr-indice{position:sticky;top:0;z-index:5;background:var(--papel);border-bottom:1px solid var(--tinta)}
 .pr-indice .wrap{display:flex;gap:4px 22px;overflow-x:auto;padding-block:12px;scrollbar-width:none}
@@ -867,6 +895,7 @@ function dadosPadrao(){
     ],
     cupons:[
       {codigo:'BEMVINDO10',tipo:'%',valor:10,validade:dia(60),limite:200,usos:37,ativo:true},
+      {codigo:'AMIGO5',tipo:'%',valor:5,validade:dia(90),limite:300,usos:4,ativo:true,embalagem:true},
       {codigo:'CLUBE15',tipo:'%',valor:15,validade:dia(25),limite:100,usos:12,ativo:true},
       {codigo:'CAFE20',tipo:'R$',valor:20,validade:dia(-5),limite:50,usos:50,ativo:false}
     ],
@@ -934,6 +963,7 @@ if(!D||D.v!==1)D=dadosPadrao();
 novosPadrao(D);
 /* 14/11: foto do topo trocada; quem tinha a antiga guardada passa para a nova */
 (D.instagram&&D.instagram.posts||[]).forEach(x=>{if(x.img==='/img/benni-linha.jpg')x.img='/img/benni-drips.jpg';if(x.img==='/img/benni-tres.jpg'){x.img='/img/historia-n7.jpg';x.cafeId='n7'}if(x.img==='/img/benni-lata.jpg'){x.img='/img/produtos/benni-kit-drip.jpg';x.cafeId='kit-drip'}});
+if(D.cupons&&!D.cupons.some(c=>c.embalagem))D.cupons.splice(1,0,{codigo:'AMIGO5',tipo:'%',valor:5,validade:new Date(Date.now()+90*864e5).toISOString(),limite:300,usos:4,ativo:true,embalagem:true});
 if(D.site&&D.site.heroFoto==='/img/benni-lata.jpg')D.site.heroFoto='/img/benni-kraft.jpg';
 /* 14/11: topo passa a explicar as linhas de sabor */
 if(D.site&&D.site.heroTitulo==='Café é vida, <em>é futuro.</em>'){D.site.heroTitulo='Como entender os sabores dos cafés <em>Benni</em>';D.site.heroSub='Nossos cafés são organizados em linhas sensoriais, identificadas por números.'}
@@ -1714,6 +1744,95 @@ function pgPreparoAvancado(ancora){
   if(ancora)setTimeout(()=>{const el=document.getElementById('pr-'+ancora);if(el)el.scrollIntoView()},30);
   return h;
 }
+/* ===== QR da embalagem (14/11) =====
+   Um QR por café, impresso no pacote. Abre a página do café (serve para todo mundo) e, discreto,
+   "Recebeu para pagar depois?". Pix com valor certo; no site real o Mercado Pago confirma sozinho
+   e não precisa de comprovante. Aqui o pagamento é simulado. */
+const slugCafe=c=>ehKit(c)?'kit':String(c.id).replace(/^n/,'');
+const cafeDoSlug=sl=>D.cafes.find(c=>slugCafe(c)===String(sl));
+const urlQr=c=>location.origin+location.pathname+'#/c/'+slugCafe(c);
+function qrSvg(texto,cel){try{const q=qrcode(0,'M');q.addData(texto);q.make();return q.createSvgTag({cellSize:cel||4,margin:2,scalable:true})}catch(e){return '<p class="sub">Não foi possível desenhar o QR agora (sem internet?).</p>'}}
+let QRP={slug:null,etapa:null,qtd:1,cupom:'',erroCupom:'',erro:'',dados:{},pedId:null};
+function qrContas(c){
+  const sub=c.preco*QRP.qtd; let desc=0,cup=null;
+  if(QRP.cupom){const cv=cupomValido(QRP.cupom,sub);if(cv.cupom&&cv.cupom.embalagem){cup=cv.cupom;desc=Math.round(cv.desconto*100)/100}}
+  return {sub,desc,cup,total:Math.round((sub-desc)*100)/100};
+}
+function qrCupom(cod){
+  const c=cafeDoSlug(QRP.slug);const cv=cupomValido(cod,c.preco*QRP.qtd);
+  if(!cod.trim()){QRP.cupom='';QRP.erroCupom='';}
+  else if(cv.erro){QRP.cupom='';QRP.erroCupom=cv.erro}
+  else if(!cv.cupom.embalagem){QRP.cupom='';QRP.erroCupom=`O cupom ${cv.cupom.codigo} vale só para compras no site, não no pagamento pela embalagem.`}
+  else{QRP.cupom=cv.cupom.codigo;QRP.erroCupom=''}
+  atualizar();
+}
+function qrGerar(f){
+  const nome=f.nome.value.trim(),tel=f.tel.value.trim(),em=f.email.value.trim();
+  QRP.dados={nome,tel,email:em};
+  if(nome.length<2){QRP.erro='Escreva seu nome, para a Benni saber quem pagou.';atualizar();return}
+  if(soDig(tel).length<10){QRP.erro='O celular precisa ter DDD e número.';atualizar();return}
+  if(em&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){QRP.erro='Esse e-mail parece incompleto. Confira ou deixe em branco.';atualizar();return}
+  QRP.erro='';QRP.etapa='pix';atualizar();
+}
+function qrConfirmar(){
+  const c=cafeDoSlug(QRP.slug),k=qrContas(c),d=QRP.dados;
+  let cli=D.clientes.find(x=>(d.email&&String(x.email).toLowerCase()===d.email.toLowerCase())||(x.telefone&&soDig(x.telefone)===soDig(d.tel)));
+  if(!cli){cli={id:'c'+Date.now(),nome:d.nome,email:d.email||'',telefone:d.tel,cidade:'',uf:'',cep:'',origem:'embalagem',desde:new Date().toISOString()};D.clientes.push(cli)}
+  else if(!cli.telefone)cli.telefone=d.tel;
+  const ped={id:D.proxPedido++,clienteId:cli.id,data:new Date().toISOString(),itens:[{cafeId:c.id,qtd:QRP.qtd,moagem:'pacote já entregue',preco:c.preco}],subtotal:k.sub,desconto:k.desc,frete:0,total:k.total,status:'entregue',pagamento:'Pix',origem:'embalagem',cupom:k.cup?k.cup.codigo:''};
+  /* o pacote já estava com a pessoa: o estoque baixou quando o café saiu, não agora */
+  D.pedidos.unshift(ped); if(k.cup)k.cup.usos++;
+  QRP.pedId=ped.id;QRP.etapa='pago';salvar();atualizar();
+}
+function pgQrCafe(sl){
+  const c=cafeDoSlug(sl);
+  if(!c)return layoutSite('',`<div class="wrap texto"><span class="rot">QR da embalagem</span><h1>Não encontramos este café</h1><p>O código pode estar incompleto. Veja todos os cafés na loja.</p><a class="btn btn-cafe" href="#/cafes">Ver os cafés</a></div>`);
+  if(QRP.slug!==sl)QRP={slug:sl,etapa:null,qtd:1,cupom:'',erroCupom:'',erro:'',dados:{},pedId:null};
+  const l=LINHAS.find(x=>x.id===c.perfil), k=qrContas(c), d=QRP.dados;
+  const visual=temFicha(c)?fichaCafe(c):(c.foto?`<img class="qr-foto" src="${c.foto}" alt="Foto do ${esc(c.nome)}">`:'');
+  let pagar;
+  if(!QRP.etapa)pagar=`<div class="qr-pg-chamada"><div><b>Recebeu este café para pagar depois?</b><p>Pague aqui pelo Pix, com o valor certinho. Comprou no site ou já pagou? Está tudo certo, não precisa fazer nada.</p></div><button class="btn btn-cafe" onclick="QRP.etapa='form';atualizar();setTimeout(()=>document.getElementById('qr-pagar').scrollIntoView({behavior:'smooth'}),40)">Pagar este café</button></div>`;
+  else if(QRP.etapa==='form')pagar=`<form class="qr-form" onsubmit="event.preventDefault();qrGerar(this)">
+      <h2>Pagar ${esc(c.nome)}</h2>
+      <div class="qr-linha"><span>Quantos pacotes?</span><div class="qtd"><button type="button" aria-label="Menos" onclick="QRP.qtd=Math.max(1,QRP.qtd-1);atualizar()">−</button><span class="num">${QRP.qtd}</span><button type="button" aria-label="Mais" onclick="QRP.qtd=Math.min(20,QRP.qtd+1);atualizar()">+</button></div></div>
+      <div class="qr-linha"><span>Cupom <small class="sub">(opcional)</small></span><div style="display:flex;gap:8px"><input id="qr-cup" value="${esc(QRP.cupom)}" placeholder="CÓDIGO" style="text-transform:uppercase;width:150px"><button type="button" class="btn btn-linha btn-pq" style="color:var(--cafe)" onclick="qrCupom(document.getElementById('qr-cup').value)">Aplicar</button></div></div>
+      ${QRP.erroCupom?`<div class="erro">${esc(QRP.erroCupom)}</div>`:''}
+      <div class="grade-campos" style="grid-template-columns:1fr 1fr"><label class="campo">Seu nome<input name="nome" required autocomplete="name" value="${esc(d.nome||'')}"></label><label class="campo">Celular com DDD<input name="tel" type="tel" required autocomplete="tel" value="${esc(d.tel||'')}" placeholder="(11) 90000-0000"></label></div>
+      <label class="campo">E-mail <small class="sub">(opcional, para receber o recibo)</small><input name="email" type="email" autocomplete="email" value="${esc(d.email||'')}"></label>
+      ${QRP.erro?`<div class="erro">${esc(QRP.erro)}</div>`:''}
+      <div class="qr-tot"><div><span class="sub">${QRP.qtd} × ${fmt(c.preco)}</span>${k.desc?`<span class="sub">Cupom ${esc(k.cup.codigo)}: − ${fmt(k.desc)}</span>`:''}<b class="num">${fmt(k.total)}</b></div><button class="btn btn-cafe">Gerar Pix de ${fmt(k.total)}</button></div>
+      <button type="button" class="btn-txt" onclick="QRP.etapa=null;atualizar()">Voltar</button>
+    </form>`;
+  else if(QRP.etapa==='pix')pagar=`<div class="qr-pix"><div class="qr-pix-cod">${qrFake()}</div><div><span class="rot">Pix · ${fmt(k.total)}</span><h2>Escaneie no app do seu banco</h2><p>Ou copie o código. O valor já vem preenchido: é só confirmar. A confirmação chega sozinha para a Benni, <b>não precisa mandar comprovante</b>.</p>
+      <div class="qr-copia"><code>00020126…BENNI…6304</code><button class="btn btn-linha btn-pq" style="color:var(--cafe)" onclick="toast('No site publicado, copia o código Pix.')">Copiar</button></div>
+      <p class="sub" style="font-size:.85rem">Vale por 30 minutos.</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px"><button class="btn btn-ouro btn-pq" onclick="qrConfirmar()">Simular pagamento confirmado</button><button class="btn-txt" onclick="QRP.etapa='form';atualizar()">Voltar</button></div>
+      <p class="sub" style="font-size:.78rem;margin-top:10px">Protótipo: o Pix é de exemplo. No site real, o Mercado Pago confirma sozinho.</p></div></div>`;
+  else{const p=D.pedidos.find(x=>x.id===QRP.pedId)||{};pagar=`<div class="qr-ok"><span class="qr-ok-ico">✓</span><div><h2>Pagamento recebido. Obrigado, ${esc((d.nome||'').split(' ')[0])}!</h2><p>${QRP.qtd} × ${esc(c.nome)} · <b>${fmt(p.total||0)}</b>${p.cupom?` · cupom ${esc(p.cupom)}`:''}. ${d.email?`O recibo vai para ${esc(d.email)}.`:'A Benni já recebeu a confirmação.'}</p><a class="btn btn-cafe btn-pq" href="#/preparo">Agora, veja como preparar</a></div></div>`}
+  return layoutSite('',`<section class="secao qr-pag" style="${l?varsLinha(l):''}"><div class="wrap">
+    <span class="rot">Você está com o</span>
+    <div class="qr-top"><div class="qr-vis">${visual}</div>
+      <div class="qr-info"><h1>${esc(c.nome)}</h1>${l?`<p class="qr-lin"><i></i>Linha ${esc(l.nome)} · ${esc(l.resumo)}</p>`:''}
+        ${c.notas&&c.notas.length?`<div class="notas">${c.notas.map(n=>`<span class="nota">${esc(n)}</span>`).join('')}</div>`:''}
+        <p>${esc(c.descricao||'')}</p>
+        <div class="qr-acoes"><a class="btn btn-cafe" href="#/preparo">Como preparar este café</a><a class="btn btn-linha" style="color:var(--cafe)" href="#/cafe/${c.id}">Ver na loja</a></div>
+      </div></div>
+    <div id="qr-pagar" class="qr-pagar">${pagar}</div>
+  </div></section>`);
+}
+function baixarQr(id){
+  const c=cafeP(id);const svg=qrSvg(urlQr(c),10);
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}));a.download='qr-benni-'+slugCafe(c)+'.svg';a.click();
+}
+function admQr(){
+  const lista=D.cafes.filter(c=>c.ativo);
+  const pagos=D.pedidos.filter(p=>p.origem==='embalagem');
+  return layoutAdm('qr',`<div class="tit"><div><h1>QR das embalagens</h1><p>Um QR para cada café. Quem escaneia vê o café e como preparar; quem recebeu para pagar depois paga pelo Pix com o valor certo. Os pagamentos aparecem em Pedidos › QR da embalagem.</p></div></div>
+    <section class="painel" style="margin-bottom:18px"><h2>Pagamentos pela embalagem</h2>${pagos.length?`<p style="margin:0">${pagos.length} pagamento${pagos.length>1?'s':''} · <b>${fmt(pagos.reduce((s,p)=>s+p.total,0))}</b> · <a href="javascript:void 0" onclick="FILTRO_PED='embalagem';ir('#/admin/pedidos')" style="color:var(--cafe)">ver em Pedidos</a></p>`:'<p class="sub" style="margin:0">Nenhum pagamento pela embalagem ainda. Teste: abra a página de um café abaixo e pague.</p>'}</section>
+    <div class="qr-grade">${lista.map(c=>`<article class="painel qr-card"><div class="qr-img">${qrSvg(urlQr(c),4)}</div><b>${esc(c.nome)}</b><span class="num">${fmt(c.preco)}</span><code>${esc(urlQr(c).replace(/^https?:\/\//,''))}</code>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><a class="btn btn-linha btn-pq" style="color:var(--cafe)" href="#/c/${slugCafe(c)}" target="_blank">Abrir página</a><button class="btn btn-cafe btn-pq" onclick="baixarQr('${c.id}')">Baixar QR</button></div></article>`).join('')}</div>
+    <p class="sub" style="font-size:.85rem;margin-top:16px">O QR leva ao endereço do protótipo. Quando o site tiver o domínio da Benni, os QR passam a apontar para ele e precisam ser baixados de novo antes de imprimir. O preço vem do cadastro do café: mudou o preço, o QR continua o mesmo.</p>`);
+}
 /* frase de destaque do cliente (14/11) */
 const FRASE_DESTAQUE='Do Clássico ao Complexo, um café para cada momento';
 function fraseLinhas(){
@@ -1840,7 +1959,7 @@ function contaAss(acao,v){
 }
 
 /* ============ PAINEL DO DONO ============ */
-const MENU_ADM=[['','Início','casa'],['pedidos','Pedidos','lista'],['clientes','Clientes','gente'],['cafes','Produtos','grao'],['estoque','Estoque','caixa'],['financeiro','Financeiro','dinheiro'],['assinantes','Assinantes','ciclo'],['cafe-do-mes','Café do mês','estrela'],['cupons','Cupons','cupom'],['instagram','Instagram','insta'],['site','Site','tela']];
+const MENU_ADM=[['','Início','casa'],['pedidos','Pedidos','lista'],['clientes','Clientes','gente'],['cafes','Produtos','grao'],['estoque','Estoque','caixa'],['financeiro','Financeiro','dinheiro'],['assinantes','Assinantes','ciclo'],['cafe-do-mes','Café do mês','estrela'],['cupons','Cupons','cupom'],['qr','QR das embalagens','tela'],['instagram','Instagram','insta'],['site','Site','tela']];
 function layoutAdm(atual,inner){
   const abertos=D.pedidos.filter(p=>p.status==='pago'||p.status==='torrando').length;
   return `<div class="adm"><aside>
@@ -1885,15 +2004,16 @@ function admInicio(){
 
 function admPedidos(){
   const grupos={abertos:['pago','torrando'],aguardando:['aguardando'],enviado:['enviado'],entregue:['entregue'],cancelado:['cancelado'],todos:Object.keys(ST_PED)};
-  const nomes={abertos:'Para torrar',aguardando:'Aguardando pagamento',enviado:'Enviados',entregue:'Entregues',cancelado:'Cancelados',todos:'Todos'};
-  const lista=D.pedidos.filter(p=>grupos[FILTRO_PED].includes(p.status));
+  grupos.embalagem=[];const nomes={embalagem:'QR da embalagem',abertos:'Para torrar',aguardando:'Aguardando pagamento',enviado:'Enviados',entregue:'Entregues',cancelado:'Cancelados',todos:'Todos'};
+  const noFiltro=(p,k)=>k==='embalagem'?p.origem==='embalagem':grupos[k].includes(p.status);
+  const lista=D.pedidos.filter(p=>noFiltro(p,FILTRO_PED));
   const torra={};D.pedidos.filter(p=>p.status==='pago'||p.status==='torrando').forEach(p=>p.itens.forEach(i=>{const k=i.cafeId+'|'+i.moagem;torra[k]=(torra[k]||0)+i.qtd}));
   const tk=Object.entries(torra).sort((a,b)=>a[0].localeCompare(b[0]));
   const totalPac=tk.reduce((s,[,q])=>s+q,0);
   return layoutAdm('pedidos',`<div class="tit"><div><h1>Pedidos</h1><p>Pago → Torrando → Enviado → Entregue. Ao marcar como enviado, o cliente recebe o rastreio por e-mail.</p></div></div>
     <div class="duas">
       <div>
-        <div class="filtros" style="margin-bottom:14px">${Object.keys(grupos).map(k=>`<a class="chip" href="javascript:void 0" onclick="FILTRO_PED='${k}';atualizar()" ${FILTRO_PED===k?'aria-current="true"':''}>${nomes[k]} <span class="num">${D.pedidos.filter(p=>grupos[k].includes(p.status)).length}</span></a>`).join('')}</div>
+        <div class="filtros" style="margin-bottom:14px">${Object.keys(grupos).map(k=>`<a class="chip" href="javascript:void 0" onclick="FILTRO_PED='${k}';atualizar()" ${FILTRO_PED===k?'aria-current="true"':''}>${nomes[k]} <span class="num">${D.pedidos.filter(p=>noFiltro(p,k)).length}</span></a>`).join('')}</div>
         ${lista.length?lista.map(cardPedAdm).join(''):`<div class="painel"><p class="sub" style="margin:0">Nenhum pedido em “${nomes[FILTRO_PED]}”.</p></div>`}
       </div>
       <section class="painel torra-fixa"><h2>Lista de torra</h2><p class="sub" style="margin:-6px 0 14px;font-size:.9rem">Somando todos os pedidos pagos e em torra: ${totalPac} pacotes (${(totalPac*.25).toLocaleString('pt-BR')} kg).</p>
@@ -1912,7 +2032,7 @@ function cardPedAdm(p){
   if(podeCanc)acao+=CONF===p.id?`<button class="btn btn-pq" style="background:var(--alerta);color:#fff;margin-left:auto" onclick="pedAcao(${p.id},'cancelado')">Confirmar cancelamento</button><button class="btn-txt" onclick="CONF=null;atualizar()">Desistir</button>`:`<button class="btn-txt" style="margin-left:auto" onclick="CONF=${p.id};atualizar()">Cancelar</button>`;
   return `<article class="ped-adm"><span class="id">#${p.id}</span><div><b>${esc(c.nome||'')}</b> <span class="sub" style="font-size:.86rem">· ${esc(c.cidade||'')}${c.uf?' · '+esc(c.uf):''}</span></div><div style="text-align:right">${st(ST_PED,p.status)}</div>
     <div class="itens-l">${p.itens.map(i=>`${i.qtd}× ${esc(cafeP(i.cafeId)?.nome||'')} (${esc(i.moagem)})`).join(' · ')}</div>
-    <div class="itens-l quando" style="display:flex;gap:14px;flex-wrap:wrap"><span>${fData(p.data)}</span><span>${p.origem==='clube'?'Clube':'Avulso · '+p.pagamento}</span><b class="num" style="color:var(--cafe)">${fmt(p.total)}</b>${p.cupom?`<span>Cupom ${esc(p.cupom)}</span>`:''}${p.frete===0&&p.origem!=='clube'?'<span>Frete grátis</span>':''}</div>
+    <div class="itens-l quando" style="display:flex;gap:14px;flex-wrap:wrap"><span>${fData(p.data)}</span><span>${p.origem==='clube'?'Clube':p.origem==='embalagem'?'<b style="color:var(--oliva)">QR da embalagem</b> · '+esc(p.pagamento):'Avulso · '+p.pagamento}</span><b class="num" style="color:var(--cafe)">${fmt(p.total)}</b>${p.cupom?`<span>Cupom ${esc(p.cupom)}</span>`:''}${p.frete===0&&p.origem!=='clube'?'<span>Frete grátis</span>':''}</div>
     ${acao?`<div class="acao">${acao}</div>`:''}</article>`;
 }
 function pedAcao(id,novo){
@@ -1995,13 +2115,14 @@ function lerFoto(input,cb){
 
 function admCupons(){
   return layoutAdm('cupons',`<div class="tit"><div><h1>Cupons</h1><p>Teste no site: aplique um cupom no carrinho.</p></div></div>
-    <div class="duas"><section class="painel"><div class="rola"><table class="tab"><thead><tr><th>Código</th><th>Desconto</th><th>Validade</th><th>Usos</th><th>Situação</th><th></th></tr></thead><tbody>
-    ${D.cupons.map((c,i)=>{const venc=diasAte(c.validade)<0,esgot=c.usos>=c.limite;return `<tr><td><b>${esc(c.codigo)}</b></td><td>${c.tipo==='%'?c.valor+'%':fmt(c.valor)}</td><td>${fData(c.validade)}</td><td class="num">${c.usos} de ${c.limite}</td><td>${!c.ativo?'<span class="st cinza">desativado</span>':venc?'<span class="st alerta">vencido</span>':esgot?'<span class="st ouro">esgotado</span>':'<span class="st ok">valendo</span>'}</td><td style="white-space:nowrap"><button class="btn-txt" onclick="D.cupons[${i}].ativo=!D.cupons[${i}].ativo;salvar();atualizar()">${c.ativo?'Desativar':'Ativar'}</button> <button class="btn-txt" onclick="D.cupons.splice(${i},1);salvar();toast('Cupom removido.');atualizar()">Remover</button></td></tr>`}).join('')}
+    <div class="duas"><section class="painel"><div class="rola"><table class="tab"><thead><tr><th>Código</th><th>Desconto</th><th>Embalagem</th><th>Validade</th><th>Usos</th><th>Situação</th><th></th></tr></thead><tbody>
+    ${D.cupons.map((c,i)=>{const venc=diasAte(c.validade)<0,esgot=c.usos>=c.limite;return `<tr><td><b>${esc(c.codigo)}</b></td><td>${c.tipo==='%'?c.valor+'%':fmt(c.valor)}</td><td>${c.embalagem?'<span class="st ok">vale</span>':'<span class="sub" style="font-size:.85rem">não</span>'}</td><td>${fData(c.validade)}</td><td class="num">${c.usos} de ${c.limite}</td><td>${!c.ativo?'<span class="st cinza">desativado</span>':venc?'<span class="st alerta">vencido</span>':esgot?'<span class="st ouro">esgotado</span>':'<span class="st ok">valendo</span>'}</td><td style="white-space:nowrap"><button class="btn-txt" onclick="D.cupons[${i}].ativo=!D.cupons[${i}].ativo;salvar();atualizar()">${c.ativo?'Desativar':'Ativar'}</button> <button class="btn-txt" onclick="D.cupons.splice(${i},1);salvar();toast('Cupom removido.');atualizar()">Remover</button></td></tr>`}).join('')}
     </tbody></table></div></section>
     <form class="painel" onsubmit="event.preventDefault();novoCupom(this)" style="display:flex;flex-direction:column;gap:14px"><h2>Novo cupom</h2>
       <label class="campo">Código<input name="codigo" required placeholder="Ex.: PRIMEIRACOMPRA" style="text-transform:uppercase"></label>
       <div class="grade-campos" style="grid-template-columns:1fr 1fr"><label class="campo">Tipo<select name="tipo"><option value="%">Porcentagem</option><option value="R$">Valor fixo (R$)</option></select></label><label class="campo">Valor<input name="valor" type="number" min="1" step="0.01" required value="10"></label>
       <label class="campo">Válido até<input name="validade" type="date" required value="${dia(30).slice(0,10)}"></label><label class="campo">Limite de usos<input name="limite" type="number" min="1" required value="100"></label></div>
+      <label style="display:flex;gap:10px;align-items:flex-start;font-size:.92rem"><input type="checkbox" name="embalagem" style="margin-top:4px"><span><b>Vale no QR da embalagem</b><br><span class="sub">Quem recebeu o café para pagar depois pode usar este cupom. Deixe desmarcado para o preço combinado não cair.</span></span></label>
       <p id="erro-cupom"></p>
       <button class="btn btn-cafe">Criar cupom</button></form></div>`);
 }
@@ -2009,7 +2130,7 @@ function novoCupom(f){
   const cod=f.codigo.value.trim().toUpperCase().replace(/\s+/g,'');
   if(D.cupons.some(c=>c.codigo===cod)){$('#erro-cupom').outerHTML=`<div class="erro" id="erro-cupom">Já existe um cupom ${esc(cod)}. Escolha outro código.</div>`;return}
   const v=+f.valor.value;if(f.tipo.value==='%'&&v>100){$('#erro-cupom').outerHTML=`<div class="erro" id="erro-cupom">Desconto em porcentagem vai até 100%.</div>`;return}
-  D.cupons.unshift({codigo:cod,tipo:f.tipo.value,valor:v,validade:new Date(f.validade.value+'T23:59:59').toISOString(),limite:+f.limite.value,usos:0,ativo:true});
+  D.cupons.unshift({codigo:cod,tipo:f.tipo.value,valor:v,validade:new Date(f.validade.value+'T23:59:59').toISOString(),limite:+f.limite.value,usos:0,ativo:true,embalagem:f.embalagem.checked});
   salvar();toast(`Cupom ${cod} criado. Já funciona no carrinho.`);atualizar();
 }
 
@@ -2370,7 +2491,7 @@ function render(){
   let h;
   if(a==='admin'){
     if(!ADM_LOGADO)h=pgEntrar();
-    else{const s=partes[1]||'';h=s==='pedidos'?admPedidos():s==='assinantes'?admAssinantes():s==='cafe-do-mes'?admCafeDoMes():s==='cafes'?admCafes():s==='cafe'?admCafe(partes[2]):s==='clientes'?admClientes():s==='cliente'?admCliente(partes[2]):s==='financeiro'?(partes[2]==='venda'?admVenda(q):partes[2]==='saida'?admSaida():admFinanceiro()):s==='estoque'?(partes[2]==='entrada'?admEntradaEstoque(q):admEstoque()):s==='instagram'?admInstagram():s==='cupons'?admCupons():s==='site'?admSite():admInicio()}
+    else{const s=partes[1]||'';h=s==='qr'?admQr():s==='pedidos'?admPedidos():s==='assinantes'?admAssinantes():s==='cafe-do-mes'?admCafeDoMes():s==='cafes'?admCafes():s==='cafe'?admCafe(partes[2]):s==='clientes'?admClientes():s==='cliente'?admCliente(partes[2]):s==='financeiro'?(partes[2]==='venda'?admVenda(q):partes[2]==='saida'?admSaida():admFinanceiro()):s==='estoque'?(partes[2]==='entrada'?admEntradaEstoque(q):admEstoque()):s==='instagram'?admInstagram():s==='cupons'?admCupons():s==='site'?admSite():admInicio()}
   }
   else if(a==='conta')h=pgConta();
   else if(a==='cafes')h=pgCafes();
@@ -2382,12 +2503,13 @@ function render(){
   else if(a==='pago')h=pgPago(partes[1]);
   else if(a==='historia')h=pgHistoria();
   else if(a==='sabores')h=pgSabores();
+  else if(a==='c')h=pgQrCafe(partes[1]);
   else if(a==='preparo')h=partes[1]==='avancado'?pgPreparoAvancado(partes[2]):partes[1]==='avancado2'?pgPreparoAvancado2():pgPreparoBasico(partes[1]);
   else if(a==='legal')h=pgLegal(partes[1]);
   else h=pgInicio();
   if(h==='')return;
   $('#app').innerHTML=h;
-  const titulos={cafes:'Nossos cafés',cafe:cafeP(partes[1])?.nome,quiz:'Qual café é a sua cara?',clube:CLUBE_ON?'Clube Benni':'Nossos cafés',historia:'Nossa história',sabores:'Guia de sabores',preparo:'Como preparar',carrinho:'Carrinho',checkout:'Finalizar compra',conta:'Minha conta',admin:'Painel do dono'};
+  const titulos={cafes:'Nossos cafés',cafe:cafeP(partes[1])?.nome,quiz:'Qual café é a sua cara?',clube:CLUBE_ON?'Clube Benni':'Nossos cafés',historia:'Nossa história',sabores:'Guia de sabores',c:'Seu café',preparo:'Como preparar',carrinho:'Carrinho',checkout:'Finalizar compra',conta:'Minha conta',admin:'Painel do dono'};
   document.title=(titulos[a]?titulos[a]+' · ':'')+'Benni';
   if(chave!==ULT){ULT=chave;scrollTo(0,0)}
 }
