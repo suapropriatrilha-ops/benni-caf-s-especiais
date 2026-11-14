@@ -552,7 +552,7 @@ function dadosPadrao(){
       heroSub:'Nossos cafés são organizados em linhas sensoriais, identificadas por números.',
       heroNota:'Cada numeração trabalha variações de intensidade e/ou de notas dentro do mesmo perfil de café.',
       heroFoto:'/img/benni-kraft.jpg',
-      aviso:{on:true,texto:'Frete grátis acima de R$ 300 · Torra fresca toda segunda-feira'},
+      aviso:{on:true,texto:'Frete grátis acima de R$ 200 · Torra fresca toda segunda-feira'},
       whatsapp:'(11) 12345-6789', email:'contato@benni.com.br', instagram:'@benni.cafe', cidade:'São Paulo · SP',
       depoimentos:[
         {texto:'Nunca imaginei que café pudesse ter gosto de frutas vermelhas. O Nº 2 virou o meu preferido.',nome:'Camila R., São Paulo'},
@@ -655,7 +655,7 @@ const LINHAS=[
   {id:'florais',nome:'Florais',nums:[10,11,12],cor:'#4F8FC9',resumo:'Delicados e aromáticos',itens:['Cafés delicados e aromáticos.','Com notas florais e frutadas.','Acidez equilibrada e alta complexidade.','Revela nuances florais e frutadas, para uma experiência única.']}
 ];
 const varsLinha=l=>`--c:${l.cor};--ck:${l.ck||l.cor};${l.fundo?`--f:${l.fundo};`:''}`;
-const FRETE_GRATIS=300; /* 14/11: era 150 */
+const FRETE_GRATIS=200; /* 14/11: era 150 */
 let D;
 try{D=JSON.parse(localStorage.getItem(LS))}catch(e){D=null}
 if(!D||D.v!==1)D=dadosPadrao();
@@ -664,7 +664,7 @@ novosPadrao(D);
 if(D.site&&D.site.heroFoto==='/img/benni-lata.jpg')D.site.heroFoto='/img/benni-kraft.jpg';
 /* 14/11: topo passa a explicar as linhas de sabor */
 if(D.site&&D.site.heroTitulo==='Café é vida, <em>é futuro.</em>'){D.site.heroTitulo='Como entender os sabores dos cafés <em>Benni</em>';D.site.heroSub='Nossos cafés são organizados em linhas sensoriais, identificadas por números.'}
-if(D.site&&D.site.aviso&&D.site.aviso.texto==='Frete grátis acima de R$ 150 · Torra fresca toda segunda-feira')D.site.aviso.texto='Frete grátis acima de R$ 300 · Torra fresca toda segunda-feira';
+if(D.site&&D.site.aviso&&['Frete grátis acima de R$ 150 · Torra fresca toda segunda-feira','Frete grátis acima de R$ 300 · Torra fresca toda segunda-feira'].includes(D.site.aviso.texto))D.site.aviso.texto='Frete grátis acima de R$ 200 · Torra fresca toda segunda-feira';
 if(D.site&&D.site.heroNota===undefined)D.site.heroNota='Cada numeração trabalha variações de intensidade e/ou de notas dentro do mesmo perfil de café.';
 function salvar(){try{localStorage.setItem(LS,JSON.stringify(D));return true}catch(e){toast('Não deu para guardar: a foto é grande demais para o modo de apresentação.');return false}}
 function restaurar(){try{localStorage.removeItem(LS)}catch(e){}D=novosPadrao(dadosPadrao());salvar();toast('Os dados de exemplo voltaram ao original.');render()}
