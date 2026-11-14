@@ -193,6 +193,65 @@ label.campo{display:flex;flex-direction:column;gap:6px;font-family:var(--f-mono)
 .cr-assina{margin:56px 0 0;text-align:center;font-family:var(--f-mono,monospace);font-size:.8rem;letter-spacing:.24em;text-transform:uppercase}
 @media (max-width:900px){.cr-mv,.cr-inic{grid-template-columns:1fr}.cr-mv article+article{border-left:0;border-top:1px solid var(--tinta)}.cr-valores ol{grid-template-columns:1fr 1fr}.cr-inic ul{grid-template-columns:1fr 1fr}.cr-inic li:nth-child(3){border-left:0}.cr-inic li:nth-child(n+3){border-top:1px solid var(--tinta)}}
 @media (max-width:520px){.cr-valores ol{grid-template-columns:1fr}}
+.link-preparo{font-size:.85rem;color:var(--cafe);text-decoration:underline;text-underline-offset:3px;align-self:flex-start;margin-top:-4px}
+.pr-indice{position:sticky;top:0;z-index:5;background:var(--papel);border-bottom:1px solid var(--tinta)}
+.pr-indice .wrap{display:flex;gap:4px 22px;overflow-x:auto;padding-block:12px;scrollbar-width:none}
+.pr-indice a{white-space:nowrap;font-family:var(--f-mono);font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--tinta);text-decoration:none;display:flex;gap:6px;align-items:baseline}
+.pr-indice a small{color:var(--suave)}.pr-indice a:hover{color:var(--cafe)}
+.pr-cap{scroll-margin-top:140px}
+.pr-cap .cap-ano b{font-family:var(--f-mono);font-weight:400}
+.pr-itens{margin:0 0 18px;display:grid;gap:0;border-top:1px solid var(--linha,#d9d0bf)}
+.pr-itens>div{display:grid;grid-template-columns:170px minmax(0,1fr);gap:18px;padding:14px 0;border-bottom:1px solid var(--linha,#d9d0bf)}
+.pr-itens dt{font-family:var(--f-tit);font-size:1.15rem}.pr-itens dd{margin:0;color:var(--suave);line-height:1.6}
+.pr-dica{border-left:3px solid var(--ouro);background:#FBF7EE;padding:14px 18px;margin:22px 0}
+.pr-dica p{margin:6px 0 0;font-family:var(--f-tit);font-size:1.12rem;line-height:1.45}
+.pr-video{display:flex;gap:14px;align-items:center;border:1px solid var(--tinta);padding:12px 16px;text-decoration:none;color:inherit;margin-top:14px;max-width:460px}
+.pr-video span{width:34px;height:34px;border-radius:50%;background:var(--tinta);color:var(--papel);display:grid;place-items:center;font-size:.75rem;flex:none}
+.pr-video small{display:block;color:var(--suave);font-size:.78rem}.pr-video:hover{background:#FBF7EE}
+.pr-calc{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);border:1px solid var(--tinta);margin:18px 0}
+.pc-lado{padding:22px}
+.pc-g{display:flex;align-items:center;gap:16px;margin-top:8px}
+.pc-g button{width:40px;height:40px;border:1px solid var(--tinta);background:none;font-size:1.2rem;cursor:pointer}
+.pc-g b{font-size:1.6rem;min-width:80px;text-align:center}
+.pc-r{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.pc-r button{border:1px solid var(--tinta);background:none;padding:10px 6px;cursor:pointer;font-family:var(--f-mono);font-size:.95rem}
+.pc-r button small{display:block;font-size:.66rem;color:var(--suave);margin-top:4px;font-family:inherit}
+.pc-r button[aria-pressed=true]{background:var(--tinta);color:var(--papel)}.pc-r button[aria-pressed=true] small{color:var(--papel);opacity:.75}
+.pc-res{background:var(--tinta);color:var(--papel);padding:22px;display:flex;flex-direction:column;justify-content:center;gap:4px}
+.pc-res b{font-size:2.8rem;font-weight:400;line-height:1}.pc-res small{opacity:.65;font-family:var(--f-mono);font-size:.75rem;margin-top:6px}
+.pr-metodos{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--tinta);margin:0 0 18px}
+.pr-metodos>div{padding:18px}.pr-metodos>div+div{border-left:1px solid var(--tinta)}
+.pr-metodos b{font-family:var(--f-tit);font-weight:400;font-size:1.3rem}.pr-metodos p{margin:8px 0 0;line-height:1.5}
+.pr-metodos small{display:block;margin-top:8px;font-family:var(--f-mono);font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--cafe)}
+.pr-moagem{border:1px solid var(--tinta);padding:6px 18px 14px;margin:0 0 18px}
+.pr-moagem>div[role=row]{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:center;padding:12px 0;border-bottom:1px solid var(--linha,#d9d0bf)}
+.pr-moagem b{font-weight:500;font-size:.92rem}
+.pm-barra{position:relative;height:4px;background:linear-gradient(90deg,#3a332d33,#3a332d99)}
+.pm-barra i{position:absolute;top:50%;width:14px;height:14px;border-radius:50%;background:var(--cafe);transform:translate(-50%,-50%)}
+.pm-esc{display:flex;justify-content:space-between;font-family:var(--f-mono);font-size:.68rem;text-transform:uppercase;letter-spacing:.1em;color:var(--suave);padding-top:8px;width:33%;margin-left:calc(37.5% + 8px)}
+.pr-temp{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--tinta);margin:0 0 18px}
+.pr-temp>div{padding:16px;text-align:center}.pr-temp>div+div{border-left:1px solid var(--tinta)}
+.pr-temp b{display:block;font-size:1.3rem;font-weight:400}.pr-temp small{color:var(--suave)}
+.pr-temp .on{background:var(--tinta);color:var(--papel)}.pr-temp .on small{color:var(--papel);opacity:.75}
+.pr-receitas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-bottom:8px}
+.pr-rec{border:1px solid var(--tinta);padding:20px;background:#FBF7EE;display:flex;flex-direction:column}
+.pr-rec-cab{display:flex;justify-content:space-between;align-items:baseline;gap:10px;border-bottom:1px solid var(--tinta);padding-bottom:10px}
+.pr-rec-cab b{font-family:var(--f-tit);font-weight:400;font-size:1.6rem}
+.pr-rec dl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+.pr-rec dt{font-family:var(--f-mono);font-size:.66rem;text-transform:uppercase;letter-spacing:.1em;color:var(--suave)}.pr-rec dd{margin:2px 0 0;font-weight:500;font-size:.92rem}
+.pr-rec ol{margin:0 0 6px;padding-left:20px;line-height:1.6;flex:1}
+.pr-rec .pr-video{max-width:none}
+.pr-corrige{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;border:1px solid var(--tinta);margin-bottom:18px}
+.pr-corrige>div{padding:18px}.pr-corrige>div:nth-child(even){border-left:1px solid var(--tinta)}.pr-corrige>div:nth-child(n+3){border-top:1px solid var(--tinta)}
+.pr-corrige b{display:block;font-family:var(--f-tit);font-weight:400;font-size:1.25rem;margin-top:6px}
+.pr-corrige p{margin:8px 0 0;color:var(--suave)}.pr-corrige .pr-faz{color:var(--tinta);font-weight:500}
+.pr-fim{text-align:center}.pr-fim .wrap{max-width:900px}
+.pr-fim h2{font-size:clamp(2rem,4.5vw,3.2rem);margin:12px 0 30px}
+.pr-fim ol{list-style:none;counter-reset:p;padding:0;margin:0 auto 34px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));text-align:left;border-top:1px solid #ffffff33}
+.pr-fim li{counter-increment:p;padding:14px 8px;border-bottom:1px solid #ffffff33;font-family:var(--f-tit);font-size:1.2rem;display:flex;gap:14px;align-items:baseline}
+.pr-fim li::before{content:counter(p,decimal-leading-zero);font-family:var(--f-mono);font-size:.75rem;color:var(--ouro)}
+.pr-msg{font-size:1.1rem;line-height:1.7;opacity:.9;max-width:36em;margin:0 auto 28px}
+@media (max-width:760px){.pr-calc,.pr-receitas,.pr-corrige,.pr-metodos{grid-template-columns:1fr}.pr-metodos>div+div{border-left:0;border-top:1px solid var(--tinta)}.pr-corrige>div:nth-child(even){border-left:0}.pr-corrige>div+div{border-top:1px solid var(--tinta)}.pr-itens>div{grid-template-columns:1fr;gap:4px}.pr-fim ol{grid-template-columns:1fr}.pr-moagem>div[role=row]{grid-template-columns:1fr 1fr}.pm-barra,.pm-esc{display:none}}
 .cap{display:grid;grid-template-columns:210px minmax(0,1fr);gap:20px 48px;border-top:1px solid var(--tinta);padding:44px 0}
 .cap:last-child{border-bottom:1px solid var(--tinta)}
 .cap-foto{grid-template-columns:210px minmax(0,1fr) minmax(0,.9fr);align-items:start}
@@ -276,6 +335,8 @@ label.campo{display:flex;flex-direction:column;gap:6px;font-family:var(--f-mono)
 .quiz-faixa h2{font-size:clamp(2rem,4vw,3rem);margin-bottom:8px;font-style:italic}
 .quiz-faixa p{margin:0;opacity:.85}
 .quiz-faixa .btn-ouro{background:var(--papel);color:var(--tinta)}
+.hist-topo .btn-ouro,.pr-fim .btn-ouro{background:var(--papel);color:var(--tinta)}.hist-topo .btn-ouro:hover,.pr-fim .btn-ouro:hover{background:var(--ouro);color:var(--tinta)}
+.pr-fim .btn-linha{border-color:var(--papel)}
 .quiz-faixa .btn-ouro:hover{background:#fff}
 @media (max-width:700px){.quiz-faixa{grid-template-columns:1fr;padding:26px}}
 
@@ -887,7 +948,7 @@ function atualizar(){const y=scrollY;render();scrollTo(0,y)}
 function qtdCarrinho(){return D.carrinho.reduce((s,i)=>s+i.qtd,0)}
 function layoutSite(atual,inner){
   const s=D.site, n=qtdCarrinho();
-  const nav=[['cafes','Nossos cafés'],...(CLUBE_ON?[['clube','Clube Benni']]:[]),['quiz','Quiz do café'],['historia','Nossa história']];
+  const nav=[['cafes','Nossos cafés'],...(CLUBE_ON?[['clube','Clube Benni']]:[]),['preparo','Como preparar'],['quiz','Quiz do café'],['historia','Nossa história']];
   return `${s.aviso.on&&s.aviso.texto?`<div class="aviso">${esc(s.aviso.texto)}</div>`:''}
   <header class="topo" id="topo"><div class="wrap">
     ${marca()}
@@ -902,7 +963,7 @@ function layoutSite(atual,inner){
   <footer class="rodape-site"><div class="wrap">
     <div class="grade">
       <div>${marca('var(--creme)','var(--cafe2)')}<p style="max-width:22em;margin-top:14px">Do clássico ao complexo, um café para cada momento. Uma história de família que voltou ao café.</p></div>
-      <div><h4>Loja</h4><a href="#/cafes">Nossos cafés</a><a href="#/sabores">Guia de sabores</a>${CLUBE_ON?'<a href="#/clube">Clube Benni</a>':''}<a href="#/quiz">Quiz do café</a><a href="#/conta">Minha conta</a></div>
+      <div><h4>Loja</h4><a href="#/cafes">Nossos cafés</a><a href="#/sabores">Guia de sabores</a>${CLUBE_ON?'<a href="#/clube">Clube Benni</a>':''}<a href="#/quiz">Quiz do café</a><a href="#/preparo">Como preparar</a><a href="#/conta">Minha conta</a></div>
       <div><h4>Ajuda</h4><a href="#/legal/trocas">Trocas e devoluções</a><a href="#/legal/privacidade">Privacidade</a><a href="#/legal/contato">Contato</a></div>
       <div><h4>Fale com a gente</h4>${s.whatsapp?`<a href="${linkWhats(s.whatsapp)}" target="_blank" rel="noopener">Contato ${esc(s.whatsapp)}</a>`:''}${s.email?`<a href="mailto:${esc(s.email)}">${esc(s.email)}</a>`:''}${s.instagram?`<a href="${linkInsta(s.instagram)}" target="_blank" rel="noopener">Instagram ${esc(s.instagram)}</a>`:''}${s.cidade?`<span style="display:block;margin-top:6px">${esc(s.cidade)}</span>`:''}</div>
     </div>
@@ -1053,7 +1114,7 @@ function pgCafe(id){
         <form class="linha-form" onsubmit="event.preventDefault();aviseMe('${c.id}',this.email.value)"><label class="campo"><span class="esc">E-mail</span><input name="email" type="email" required placeholder="seu@email.com"></label><button class="btn btn-cafe">Avise-me</button></form>
       </div>`:`<div class="comprar">
         <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px"><span class="preco num" style="font-size:1.6rem">${fmt(c.preco)}</span><span class="sub">${c.unidade||'pacote de 250 g'}${c.sca?` · ${c.sca} pontos`:''}</span></div>
-        ${ehKit(c)?'':`<label class="campo">Como você quer o café?<select onchange="ESC.moagem=this.value">${MOAGENS.map(m=>`<option ${ESC.moagem===m?'selected':''}>${m}</option>`).join('')}</select></label>`}
+        ${ehKit(c)?'':`<label class="campo">Como você quer o café?<select onchange="ESC.moagem=this.value">${MOAGENS.map(m=>`<option ${ESC.moagem===m?'selected':''}>${m}</option>`).join('')}</select></label><a class="link-preparo" href="#/preparo/moagem">Qual moagem para o meu método? →</a>`}
         <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
           <div class="qtd"><button aria-label="Menos" onclick="ESC.qtd=Math.max(1,ESC.qtd-1);atualizar()">−</button><span class="num">${ESC.qtd}</span><button aria-label="Mais" onclick="ESC.qtd=Math.min(${c.estoque},ESC.qtd+1);atualizar()">+</button></div>
           <button class="btn btn-cafe" style="flex:1" onclick="addCarrinho('${c.id}')">Comprar · ${fmt(c.preco*ESC.qtd)}</button>
@@ -1305,6 +1366,7 @@ function pgPago(id){
   const c=cliP(p.clienteId);
   return layoutSite('',`<div class="wrap texto" style="text-align:center;margin:0 auto"><span class="rot">Pedido #${p.id}</span><h1>Obrigado, ${esc(c.nome.split(' ')[0])}! ☕</h1><p>Pagamento confirmado. Seu café entra na próxima torra e você recebe um e-mail em <b>${esc(c.email)}</b> com o código de rastreio assim que ele sair daqui.</p>
     <div class="bloco" style="text-align:left;margin:26px 0">${p.itens.map(i=>`<div class="lin" style="display:flex;justify-content:space-between;padding:6px 0"><span>${i.qtd} × ${esc(cafeP(i.cafeId).nome)} <span class="sub">(${esc(i.moagem)})</span></span><b class="num">${fmt(i.preco*i.qtd)}</b></div>`).join('')}<div style="display:flex;justify-content:space-between;border-top:1px solid var(--linha);margin-top:8px;padding-top:10px;font-weight:700"><span>Total pago (${p.pagamento})</span><span class="num">${fmt(p.total)}</span></div></div>
+    <p class="sub" style="margin:0 0 18px">Enquanto o café não chega: <a href="#/preparo" style="color:var(--cafe)">veja como preparar e tirar o melhor dele</a>.</p>
     <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><a class="btn btn-cafe" href="#/">Voltar à loja</a><a class="btn btn-ouro" href="#/admin/pedidos">Ver este pedido no painel do dono →</a></div></div>`);
 }
 
@@ -1368,6 +1430,87 @@ function blocoCrencas(){
       <ul>${INICIATIVAS.map(([n,u,d])=>`<li><a href="${u}" target="_blank" rel="noopener"><b>${n}</b><small>${d}</small></a></li>`).join('')}</ul></div>
     <p class="cr-assina">Só é bom para você quando é bom para o planeta.</p>
   </div></section>`;
+}
+/* Como preparar (14/11): conteúdo do "Manual simplificado de extração" do cliente, no visual do site.
+   Vídeos são de terceiros: só link com crédito, como no manual. */
+const PDF_MANUAL='/docs/benni-manual-de-extracao.pdf';
+const VID={
+  extracao:['Como acontece a extração','Starbucks / Thinkingbox','https://vimeo.com/192824131'],
+  moagem:['Moagem e partículas finas','Sage / Coffee Grinders','https://www.sageappliances.com/uk/en/coffee-journey/tutorials/espresso-tutorials/coffee-grinders.html'],
+  v60:['V60','Johan & Nyström','https://www.youtube.com/watch?v=sgoRqWX-4-Q'],
+  origami:['Origami Wave','Brew Coffee Home','https://www.youtube.com/watch?v=D-enUtC_i9Q'],
+  switch:['V60 Switch','Hario USA','https://www.hario-usa.com/blogs/brewing-demos-and-recipes'],
+  prensa:['Prensa francesa','James Hoffmann','https://www.youtube.com/watch?v=st571DYYTR8']};
+const vidLink=k=>{const [t,a,u]=VID[k];return `<a class="pr-video" href="${u}" target="_blank" rel="noopener"><span>▶</span><div><b>Vídeo: ${t}</b><small>${a} · abre em outra aba</small></div></a>`};
+const dica=t=>`<aside class="pr-dica"><span class="rot">Dica Benni</span><p>${t}</p></aside>`;
+const RECEITAS=[
+  {k:'v60',nome:'V60',tipo:'Percolação',moagem:'Média-fina',temp:'92–96 °C',tempo:'2min45s–3min45s',passos:['Pré-infusão com 50 g de água por 40 s.','Despeje até 150 g.','Complete até 300 g.']},
+  {k:'origami',nome:'Origami Wave',tipo:'Fundo plano',moagem:'Média',temp:'92–96 °C',tempo:'2min30s–3min30s',passos:['Pré-infusão com 50 g de água por 40 s.','Complete em etapas: 150 g, 225 g e 300 g.']},
+  {k:'switch',nome:'V60 Switch',tipo:'Híbrido',moagem:'Média',temp:'92–96 °C',tempo:'3–4 min',passos:['Válvula fechada: 60 g de água por 40 s.','Complete até 150 g.','Abra a válvula em 1min30s e termine até 300 g.']},
+  {k:'prensa',nome:'Prensa francesa',tipo:'Quebra da crosta',moagem:'Média-grossa',temp:'92–96 °C',tempo:'6–7 min',passos:['Coloque 300 g de água na prensa e depois 20 g de café.','Mexa suavemente e aguarde 3–4 minutos.','Quebre a crosta com uma colher e retire a espuma.','Espere mais 3 minutos.','Abaixe o êmbolo devagar e sirva sem agitar a borra.']}];
+const MOAGEM_METODO=[['Espresso','Fina',1],['Moka','Média-fina',2],['V60, Origami e Melitta','Média-fina a média',2.5],['V60 Switch','Média-fina a média-grossa',3],['Prensa francesa','Média-grossa a grossa',4.5]];
+let PROP={r:15,g:20};
+function propCalc(){
+  const agua=PROP.r*PROP.g;
+  return `<div class="pr-calc" id="pr-calc">
+    <div class="pc-lado"><span class="rot">Quanto café?</span>
+      <div class="pc-g"><button type="button" aria-label="Menos café" onclick="PROP.g=Math.max(5,PROP.g-5);document.getElementById('pr-calc').outerHTML=propCalc()">−</button><b class="num">${PROP.g} g</b><button type="button" aria-label="Mais café" onclick="PROP.g=Math.min(80,PROP.g+5);document.getElementById('pr-calc').outerHTML=propCalc()">+</button></div>
+      <span class="rot" style="margin-top:16px;display:block">Proporção</span>
+      <div class="pc-r">${[14,15,16].map(r=>`<button type="button" ${PROP.r===r?'aria-pressed="true"':''} onclick="PROP.r=${r};document.getElementById('pr-calc').outerHTML=propCalc()">1:${r}<small>${r===14?'mais concentrado':r===15?'intermediário':'menos concentrado'}</small></button>`).join('')}</div></div>
+    <div class="pc-res"><span class="rot" style="color:var(--ouro)">Use</span><b class="num">${agua} g</b><span>de água (≈ ${agua} ml)</span><small>${PROP.g} g de café × ${PROP.r}</small></div>
+  </div>`;
+}
+function pgPreparo(ancora){
+  const caps=[['extracao','A extração'],['proporcao','A proporção'],['metodos','Os métodos'],['moagem','A moagem'],['agua','A água'],['tecnicas','Técnicas'],['receitas','Receitas'],['corrigir','Como corrigir'],['degustar','Como degustar'],['principios','10 princípios']];
+  const cap=(id,n,titulo,abre,corpo)=>`<article class="cap pr-cap" id="pr-${id}"><div class="cap-ano"><b>${String(n).padStart(2,'0')}</b><span>${titulo}</span></div><div class="cap-txt"><p class="cap-abre">${abre}</p>${corpo}</div></article>`;
+  const itens=l=>`<dl class="pr-itens">${l.map(([t,d])=>`<div><dt>${t}</dt><dd>${d}</dd></div>`).join('')}</dl>`;
+  const h=layoutSite('preparo',`<section class="secao escura hist-topo"><div class="wrap">
+    <span class="rot" style="color:var(--ouro)">Como preparar · Manual simplificado de extração</span>
+    <h1>Da moagem à xícara</h1>
+    <p class="lead">Um guia curto para tirar o melhor de cada café Benni. Aprender, preparar, experimentar.</p>
+    <a class="btn btn-ouro" href="${PDF_MANUAL}" target="_blank" rel="noopener" style="margin-top:26px">Baixar o manual em PDF</a>
+  </div></section>
+  <nav class="pr-indice" aria-label="Capítulos"><div class="wrap">${caps.map(([id,t],i)=>`<a href="javascript:void 0" onclick="document.getElementById('pr-${id}').scrollIntoView({behavior:'smooth'})"><small class="num">${String(i+1).padStart(2,'0')}</small>${t}</a>`).join('')}</div></nav>
+  <section class="secao"><div class="wrap hist">
+    ${cap('extracao',1,'A extração','A água dissolve e leva para a xícara os aromas, sabores e sensações do café. O segredo é buscar equilíbrio.',
+      itens([['Granulometria','Moagem fina dá mais superfície de contato e tende a acelerar a extração. Moagem grossa extrai mais devagar. Nos filtros, fina demais pode travar o fluxo.'],['Temperatura','Água mais quente geralmente acelera a extração. Para filtrados, 90–96 °C é uma boa faixa para começar.'],['Tempo de contato','Pouco contato pode deixar a bebida subextraída; contato demais destaca amargor e adstringência. O tempo ideal varia conforme o método.']])
+      +`<p>Acidez, aromas, doçura, corpo e amargor não aparecem em etapas separadas: vários compostos são extraídos ao mesmo tempo. O equilíbrio depende do grão e da receita.</p>`+dica('Altere uma variável por vez e compare. A observação é tão importante quanto a receita.')+vidLink('extracao'))}
+    ${cap('proporcao',2,'A proporção','A proporção é quanto de água você usa para cada grama de café. Ela muda principalmente a concentração da bebida.',
+      `<p><b>1:15</b> quer dizer: para cada 1 g de café, 15 g de água. Faça a conta aqui:</p>${propCalc()}<p><b>Concentração não é extração.</b> A proporção também mexe na extração, mas uma bebida mais forte não é necessariamente mais bem extraída.</p>`+dica('Prepare o mesmo café em 1:14, 1:15 e 1:16. Observe intensidade, doçura, acidez e corpo.'))}
+    ${cap('metodos',3,'Os métodos','A diferença entre os métodos está em como a água encontra o pó e em como a bebida é separada dele.',
+      `<div class="pr-metodos">${[['Percolação','A água atravessa o café e o filtro.','V60, Origami e Melitta','Pode favorecer clareza e definição de sabor.'],['Imersão','O pó fica mergulhado na água por um tempo.','Prensa francesa e cupping','Pode favorecer corpo e um preparo consistente.'],['Híbrido','Combina imersão e percolação.','V60 Switch','Permite experimentar perfis diferentes.']].map(([t,a,e,r])=>`<div><b>${t}</b><p>${a}</p><small>${e}</small><p class="sub">${r}</p></div>`).join('')}</div>
+      <p>Prepare o mesmo grão por percolação e por imersão, e perceba como mudam a textura, a acidez e os aromas.</p>`+dica('O método não muda o grão, mas pode mudar bastante a forma como percebemos suas características.'))}
+    ${cap('moagem',4,'A moagem','Quer mais aroma, sabor e clareza? Moer o café na hora do preparo é fundamental para preservar o frescor.',
+      `<p>Ao moer, o café expõe muito mais superfície ao ar: os aromas se soltam e se perdem mais rápido. Por isso vale comprar <b>em grão</b> se você tem moedor.</p>
+      <div class="pr-moagem" role="table" aria-label="Moagem por método">${MOAGEM_METODO.map(([m,g,v])=>`<div role="row"><span role="cell">${m}</span><span role="cell" class="pm-barra" aria-hidden="true"><i style="left:${(v-1)/4*100}%"></i></span><b role="cell">${g}</b></div>`).join('')}<div class="pm-esc" aria-hidden="true"><span>fina</span><span>grossa</span></div></div>
+      <p><b>Uniformidade e fines.</b> Moedores produzem partículas de tamanhos variados. Os <i>fines</i>, partículas muito pequenas, podem travar o fluxo e mexer na extração nos filtros.</p>`+dica('Café ácido e pouco doce? Teste moagem mais fina. Seco ou amargo demais? Teste mais grossa. Os cliques variam de um moedor para outro.')+vidLink('moagem'))}
+    ${cap('agua',5,'A água','A água é quase toda a xícara de um café filtrado. Qualidade e temperatura fazem diferença.',
+      `<div class="pr-temp">${[['88–92 °C','extração mais lenta'],['92–96 °C','boa faixa para começar'],['96–100 °C','pode acelerar a extração']].map(([t,d],i)=>`<div ${i===1?'class="on"':''}><b class="num">${t}</b><small>${d}</small></div>`).join('')}</div>`
+      +itens([['Torra e temperatura','Torras claras costumam pedir temperaturas mais altas. Torras escuras, mais solúveis, funcionam bem com temperaturas menores.'],['Qualidade','Prefira água potável e filtrada, sem cheiro ou gosto. Cloro perceptível atrapalha a experiência.'],['Minerais','Cálcio, magnésio e outros minerais influenciam a extração e o sabor. Mais minerais não quer dizer resultado melhor.']])+dica('Faça o mesmo preparo a 90 °C e a 96 °C. Compare acidez, doçura, corpo e amargor.'))}
+    ${cap('tecnicas',6,'Técnicas','O jeito de despejar e mexer a água muda a extração, mesmo com o mesmo café e a mesma moagem.',
+      itens([['Pré-infusão','Umedeça o pó antes de continuar: ajuda a hidratar e a soltar o gás. Para 20 g de café, use 40–60 g de água por 30–45 segundos.'],['Agitação','Mexer de leve ajuda a hidratar todo o pó. Agitação demais desloca os fines e atrasa o fluxo.'],['Despejos','Contínuos ou em etapas. Despejos controlados distribuem a água e dão consistência.'],['Leito de café','Um leito uniforme sugere boa distribuição, mas a aparência sozinha não garante uma boa extração.']])+dica('Faça duas receitas iguais e mexa de leve só uma delas. Prove e anote as diferenças.'))}
+    ${cap('receitas',7,'Receitas','Ponto de partida: 20 g de café e 300 g de água (1:15). Ajuste a moagem e a temperatura ao seu equipamento.',
+      `<div class="pr-receitas">${RECEITAS.map(r=>`<div class="pr-rec"><div class="pr-rec-cab"><b>${r.nome}</b><span class="rot">${r.tipo}</span></div>
+        <dl><div><dt>Moagem</dt><dd>${r.moagem}</dd></div><div><dt>Água</dt><dd>${r.temp}</dd></div><div><dt>Tempo</dt><dd>${r.tempo}</dd></div></dl>
+        <ol>${r.passos.map(x=>`<li>${x}</li>`).join('')}</ol>${vidLink(r.k)}</div>`).join('')}</div>`
+      +dica('Compare o mesmo café em dois métodos. O objetivo é conhecer o grão, não escolher um vencedor.')+`<p class="sub" style="font-size:.85rem">Vídeos de terceiros, com crédito aos autores. As receitas Benni podem ser diferentes das demonstrações.</p>`)}
+    ${cap('corrigir',8,'Como corrigir','O sabor mostra o que ajustar. Use estas sugestões como pistas, não como regras.',
+      `<div class="pr-corrige">${[['Ácido demais e pouco doce','Pode ser subextração.','Moagem um pouco mais fina ou água mais quente.'],['Amargo, seco ou adstringente','Pode ser extração demais, ou a própria torra.','Moagem mais grossa ou menos agitação.'],['Fraco ou aguado','A bebida está pouco concentrada.','Mude a proporção, por exemplo de 1:16 para 1:14.'],['Pouca clareza de sabor','Vários fatores juntos.','Revise moagem, agitação, água e frescor. Prove em temperaturas diferentes.']].map(([t,c,f])=>`<div><span class="rot">Meu café ficou…</span><b>${t}</b><p>${c}</p><p class="pr-faz">→ ${f}</p></div>`).join('')}</div>
+      <p><b>Método de aprendizado:</b> mude só uma coisa por preparo, anote o ajuste e compare com a receita anterior.</p>`+dica('Intensidade não é sinônimo de qualidade. Busque equilíbrio, não só força ou amargor.'))}
+    ${cap('degustar',9,'Como degustar','Degustar é aprender a perceber diferenças. Cada grão reúne origem, processo, torra e preparo.',
+      itens([['Acidez','Vivacidade e frescor.'],['Doçura','Sensação de equilíbrio, com notas como mel ou caramelo.'],['Corpo','Textura e peso na boca.'],['Amargor','Pode lembrar cacau e chocolate amargo.'],['Aromas','Notas florais, frutadas e outras.'],['Finalização','O que fica na boca depois de engolir.']])
+      +`<p><b>O café muda ao esfriar.</b> Quente, solta muitos aromas; morno, facilita perceber nuances; mais frio, revela outras características e desequilíbrios.</p><p>Compare dois cafés lado a lado: primeiro veja qual é mais ácido, doce, encorpado ou amargo; depois tente reconhecer aromas. As barras de <b>corpo, acidez e doçura</b> na ficha de cada café Benni ajudam nesse começo.</p>
+      <a class="btn btn-linha" style="color:var(--cafe)" href="#/sabores">Ver o guia de sabores</a>`+dica('Não precisa identificar todas as notas de imediato. A memória de sabor se desenvolve com a prática.'))}
+  </div></section>
+  <section class="secao escura pr-fim" id="pr-principios"><div class="wrap">
+    <span class="rot" style="color:var(--ouro)">10 · Seu guia de bolso</span>
+    <h2>Os 10 princípios de um excelente café</h2>
+    <ol>${['Escolha grãos de qualidade','Moa na hora do preparo','Ajuste a granulometria','Pese café e água','Use água de boa qualidade','Controle a temperatura','Hidrate bem o pó','Observe o tempo de contato','Experimente e compare','Confie no seu paladar'].map(x=>`<li>${x}</li>`).join('')}</ol>
+    <p class="pr-msg">Cada grão carrega uma história, uma origem e características únicas. A extração é o momento de revelar tudo isso na xícara. <em>Mais do que preparar café, queremos despertar a curiosidade de quem o aprecia.</em></p>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center"><a class="btn btn-ouro" href="#/cafes">Escolher meu café</a><a class="btn btn-linha" style="color:var(--papel)" href="${PDF_MANUAL}" target="_blank" rel="noopener">Baixar o manual em PDF</a></div>
+  </div></section>`);
+  if(ancora)setTimeout(()=>{const el=document.getElementById('pr-'+ancora);if(el)el.scrollIntoView()},30);
+  return h;
 }
 /* frase de destaque do cliente (14/11) */
 const FRASE_DESTAQUE='Do Clássico ao Complexo, um café para cada momento';
@@ -2038,11 +2181,12 @@ function render(){
   else if(a==='pago')h=pgPago(partes[1]);
   else if(a==='historia')h=pgHistoria();
   else if(a==='sabores')h=pgSabores();
+  else if(a==='preparo')h=pgPreparo(partes[1]);
   else if(a==='legal')h=pgLegal(partes[1]);
   else h=pgInicio();
   if(h==='')return;
   $('#app').innerHTML=h;
-  const titulos={cafes:'Nossos cafés',cafe:cafeP(partes[1])?.nome,quiz:'Qual café é a sua cara?',clube:CLUBE_ON?'Clube Benni':'Nossos cafés',historia:'Nossa história',sabores:'Guia de sabores',carrinho:'Carrinho',checkout:'Finalizar compra',conta:'Minha conta',admin:'Painel do dono'};
+  const titulos={cafes:'Nossos cafés',cafe:cafeP(partes[1])?.nome,quiz:'Qual café é a sua cara?',clube:CLUBE_ON?'Clube Benni':'Nossos cafés',historia:'Nossa história',sabores:'Guia de sabores',preparo:'Como preparar',carrinho:'Carrinho',checkout:'Finalizar compra',conta:'Minha conta',admin:'Painel do dono'};
   document.title=(titulos[a]?titulos[a]+' · ':'')+'Benni';
   if(chave!==ULT){ULT=chave;scrollTo(0,0)}
 }
