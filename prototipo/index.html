@@ -296,7 +296,7 @@ label.campo{display:flex;flex-direction:column;gap:6px;font-family:var(--f-mono)
 .pg-pag{padding-top:34px}
 .pg-topo{margin-bottom:22px}.pg-topo h1{font-size:clamp(2.2rem,5vw,3.2rem);margin:6px 0 6px}
 .pg-ja{font-size:.9rem;color:var(--cafe);text-decoration:underline;text-underline-offset:3px}
-.pg-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:26px;align-items:start}
+.pg-col{max-width:640px;margin:0 auto}.pg-pag .pg-topo{max-width:640px;margin:0 auto 22px}
 .pg-bloco{border:1px solid var(--tinta);background:#FBF7EE;padding:20px 22px;margin-bottom:18px}
 .pg-item{display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:16px;align-items:center;margin-top:12px}
 .pg-img{aspect-ratio:1;background:#efe6d4;overflow:hidden;border:1px solid var(--linha)}.pg-img img{width:100%;height:100%;object-fit:cover;display:block}
@@ -310,7 +310,8 @@ label.campo{display:flex;flex-direction:column;gap:6px;font-family:var(--f-mono)
 .pg-mot{font-family:var(--f-mono);font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;color:var(--oliva)}
 .pg-s b{font-family:var(--f-tit);font-weight:400;font-size:1.08rem;line-height:1.2}.pg-s small{color:var(--suave);font-size:.8rem}
 .pg-s-pe{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:auto;padding-top:8px}
-.pg-res{position:sticky;top:96px;display:flex;flex-direction:column;gap:12px}
+.pg-res{display:flex;flex-direction:column;gap:12px;scroll-margin-top:110px}.pg-res .campo{margin:0}.pg-res .campo input{width:100%;box-sizing:border-box}
+.pg-volta{width:100%;justify-content:center;margin-top:14px;white-space:normal;text-align:center;line-height:1.35}
 .pg-lin{display:flex;justify-content:space-between;gap:12px;font-size:.95rem}
 .pg-total{border-top:1px solid var(--tinta);padding-top:10px;font-size:1.15rem}.pg-total b{font-size:1.6rem;font-weight:500}
 .pg-cup{display:flex;gap:8px}.pg-cup input{flex:1;border:1px solid var(--tinta);padding:9px 10px;background:#fff;font:inherit;min-width:0}
@@ -321,8 +322,11 @@ label.campo{display:flex;flex-direction:column;gap:6px;font-family:var(--f-mono)
 .pg-pix-cod{width:220px;margin:0 auto 16px}.pg-pix-cod svg{width:100%;height:auto;display:block}
 .pg-ok .qr-ok-ico{margin:0 auto 6px}
 .pg-ok-extra{border:1px solid var(--tinta);background:var(--papel);padding:14px 16px;text-align:left;margin-top:14px}.pg-ok-extra p{margin:6px 0 0;color:var(--suave)}
-@media (max-width:820px){.pg-grid{grid-template-columns:1fr}.pg-res{position:static}}
-@media (max-width:460px){.pg-sug{grid-template-columns:1fr 1fr}.pg-item{grid-template-columns:60px minmax(0,1fr)}.pg-item .qtd{grid-column:1/-1;justify-self:start}}
+@media (max-width:600px){.pg-pag{padding-top:22px}.pg-topo h1{font-size:2.1rem}.pg-bloco{padding:16px 14px}
+  .pg-item{grid-template-columns:64px minmax(0,1fr);gap:12px}.pg-item .qtd{grid-column:1/-1;justify-self:start}
+  .pg-sug{grid-template-columns:1fr 1fr;gap:10px}.pg-s{padding:9px;min-width:0}.pg-s b{font-size:.98rem}.pg-s small{font-size:.74rem}
+  .pg-s-pe{flex-direction:column;align-items:stretch;gap:6px}.pg-s-pe .btn{width:100%;justify-content:center;padding-inline:6px}.pg-s-pe .qtd{justify-content:space-between}
+  .pg-lin{font-size:.9rem}.pg-lin span{min-width:0}.pg-pix,.pg-ok{padding:22px 16px}.pg-pix-cod{width:190px}}
 .qr-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
 .qr-card{margin:0!important;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
 .qr-img{width:150px}.qr-img svg{width:100%;height:auto;display:block}
@@ -1875,15 +1879,12 @@ function pgPagarQr(sl){
   if(PG.etapa==='pagar'){
     const sug=pgSugestoes(c);
     corpo=`<div class="pg-topo"><span class="rot">Pagamento · Pix</span><h1>Pague seu café</h1><a class="pg-ja" href="#/c/${sl}">Já pagou? Veja como preparar este café →</a></div>
-    <div class="pg-grid"><div>
+    <div class="pg-col">
       <section class="pg-bloco"><span class="rot">Está com você</span>
         <div class="pg-item"><div class="pg-img">${mini(c)}</div><div class="pg-nome"><b>${esc(c.nome)}</b>${l?`<small><i style="background:${l.cor}"></i>${esc(l.nome)}</small>`:''}<span class="num">${fmt(c.preco)}</span></div>
           <div class="qtd"><button type="button" aria-label="Menos" onclick="PG.qtd=Math.max(1,PG.qtd-1);atualizar()">−</button><span class="num">${PG.qtd}</span><button type="button" aria-label="Mais" onclick="PG.qtd=Math.min(20,PG.qtd+1);atualizar()">+</button></div></div>
       </section>
-      ${sug.length?`<section class="pg-bloco"><span class="rot">Aproveite e leve também</span><p class="pg-obs">Os cafés a mais entram na próxima torra. A Benni chama você no WhatsApp para combinar a entrega.</p>
-        <div class="pg-sug">${sug.map(([x,mot])=>{const q=PG.extras[x.id]||0;const lx=LINHAS.find(y=>y.id===x.perfil);return `<article class="pg-s ${q?'on':''}"><div class="pg-img">${mini(x)}</div><span class="pg-mot">${mot}</span><b>${esc(x.nome)}</b>${lx?`<small>${esc(lx.resumo)}</small>`:x.unidade?`<small>${esc(x.unidade)}</small>`:''}<div class="pg-s-pe"><span class="num">${fmt(x.preco)}</span>${q?`<div class="qtd"><button type="button" aria-label="Menos" onclick="pgExtra('${x.id}',-1)">−</button><span class="num">${q}</span><button type="button" aria-label="Mais" onclick="pgExtra('${x.id}',1)">+</button></div>`:`<button type="button" class="btn btn-linha btn-pq" style="color:var(--cafe)" onclick="pgExtra('${x.id}',1)">+ Adicionar</button>`}</div></article>`}).join('')}</div></section>`:''}
-    </div>
-    <form class="pg-bloco pg-res" onsubmit="event.preventDefault();pgGerar(this)"><span class="rot">Resumo</span>
+      <form id="pg-res" class="pg-bloco pg-res" onsubmit="event.preventDefault();pgGerar(this)"><span class="rot">Resumo do pagamento</span>
       <div class="pg-lin"><span>${PG.qtd} × ${esc(c.nome)}</span><b class="num">${fmt(k.mao)}</b></div>
       ${k.extras.map(x=>`<div class="pg-lin"><span>${x.q} × ${esc(x.c.nome)} <small class="sub">(a entregar)</small></span><b class="num">${fmt(x.c.preco*x.q)}</b></div>`).join('')}
       <div class="pg-cup"><input id="pg-cup" value="${esc(PG.cupom)}" placeholder="Cupom (opcional)" style="text-transform:uppercase" aria-label="Cupom"><button type="button" class="btn btn-linha btn-pq" style="color:var(--cafe)" onclick="pgCupom(document.getElementById('pg-cup').value)">Aplicar</button></div>
@@ -1896,7 +1897,10 @@ function pgPagarQr(sl){
       ${PG.erro?`<div class="erro">${esc(PG.erro)}</div>`:''}
       <button class="btn btn-cafe pg-btn">Pagar ${fmt(k.total)} com Pix</button>
       <p class="pg-seg">Pagamento pelo Mercado Pago. Não precisa mandar comprovante.</p>
-    </form></div>`;
+    </form>
+      ${sug.length?`<section class="pg-bloco"><span class="rot">Experimente também</span><p class="pg-obs">Quer levar outro? Os cafés a mais entram na próxima torra e a Benni chama você no WhatsApp para combinar a entrega.</p>
+        <div class="pg-sug">${sug.map(([x,mot])=>{const q=PG.extras[x.id]||0;const lx=LINHAS.find(y=>y.id===x.perfil);return `<article class="pg-s ${q?'on':''}"><div class="pg-img">${mini(x)}</div><span class="pg-mot">${mot}</span><b>${esc(x.nome)}</b>${lx?`<small>${esc(lx.resumo)}</small>`:x.unidade?`<small>${esc(x.unidade)}</small>`:''}<div class="pg-s-pe"><span class="num">${fmt(x.preco)}</span>${q?`<div class="qtd"><button type="button" aria-label="Menos" onclick="pgExtra('${x.id}',-1)">−</button><span class="num">${q}</span><button type="button" aria-label="Mais" onclick="pgExtra('${x.id}',1)">+</button></div>`:`<button type="button" class="btn btn-linha btn-pq" style="color:var(--cafe)" onclick="pgExtra('${x.id}',1)">+ Adicionar</button>`}</div></article>`}).join('')}</div>${k.extras.length?`<button type="button" class="btn btn-cafe pg-volta" onclick="document.getElementById('pg-res').scrollIntoView({behavior:'smooth',block:'start'})">Pagar ${fmt(k.total)} ↑</button>`:''}</section>`:''}
+    </div>`;
   } else if(PG.etapa==='pix'){
     corpo=`<div class="pg-pix"><span class="rot">Pix · ${fmt(k.total)}</span><h1>Escaneie ou copie o código</h1>
       <div class="pg-pix-cod">${qrFake()}</div>
