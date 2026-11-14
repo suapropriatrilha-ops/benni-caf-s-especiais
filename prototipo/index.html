@@ -150,7 +150,15 @@ label.campo{display:flex;flex-direction:column;gap:6px;font-family:var(--f-mono)
 .cartao .vitrine{padding:30px 0 18px;display:flex;justify-content:center;position:relative;border-bottom:1px solid var(--linha)}
 .cartao .vitrine .saco{width:50%;transition:transform .3s}
 .cartao:hover .vitrine .saco{transform:translateY(-4px) rotate(-2deg)}
-.cartao .vitrine img.foto-cafe{width:100%;height:230px;object-fit:cover;margin:-30px 0 -18px}
+.cartao .vitrine img.foto-cafe{width:100%;aspect-ratio:1;height:auto;object-fit:cover;margin:-30px 0 -18px;transition:transform .3s}
+.cartao:hover .vitrine img.foto-cafe{transform:scale(1.03)}
+.cartao .vitrine{overflow:hidden}
+.grupo-linha{margin-top:38px}
+.grupo-linha:first-child{margin-top:0}
+.gl-cab{display:flex;align-items:baseline;gap:6px 16px;flex-wrap:wrap;padding:6px 0 14px 18px;box-shadow:inset 5px 0 0 var(--c),inset 6px 0 0 rgba(28,24,20,.28)}
+.gl-cab h3{font-family:var(--serif,inherit);font-style:italic;font-weight:400;font-size:1.9rem;margin:0;line-height:1}
+.gl-cab .gl-nums{font-family:'IBM Plex Mono',monospace;font-size:.78rem;letter-spacing:.14em}
+.gl-cab .gl-res{font-family:'IBM Plex Mono',monospace;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:#6b5f52}
 .cartao .corpo{padding:18px 20px 20px;display:flex;flex-direction:column;gap:8px;flex:1}
 .cartao h3{font-size:1.7rem;font-style:italic;font-weight:360}
 .cartao .origem{font-size:.86rem;color:var(--suave)}
@@ -526,7 +534,7 @@ label.campo{display:flex;flex-direction:column;gap:6px;font-family:var(--f-mono)
 
 <script>
 /* ============ utilidades ============ */
-const LS='benni_demo_b1';
+const LS='benni_demo_b2'; /* b2 em 14/11: os 12 cafés novos */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=v=>Number(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
@@ -542,7 +550,7 @@ function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('on');
 
 /* ============ dados de exemplo (tudo fictício, trocável pelo painel) ============ */
 const MOAGENS=['Em grão','Moído para coado','Moído para prensa francesa','Moído para espresso','Moído para moka'];
-const PERFIS={frutado:'Frutado',doce:'Doce',intenso:'Intenso'};
+const PERFIS={classicos:'Clássicos',frutados:'Frutados',fermentados:'Fermentados',florais:'Florais'}; /* = as linhas (14/11) */
 const TORRAS=['Clara','Média-clara','Média','Média-escura'];
 
 function dadosPadrao(){
@@ -555,7 +563,7 @@ function dadosPadrao(){
       aviso:{on:true,texto:'Frete grátis acima de R$ 200 · Torra fresca toda segunda-feira'},
       whatsapp:'(11) 12345-6789', email:'contato@benni.com.br', instagram:'@benni.cafe', cidade:'São Paulo · SP',
       depoimentos:[
-        {texto:'Nunca imaginei que café pudesse ter gosto de frutas vermelhas. O Nº 2 virou o meu preferido.',nome:'Camila R., São Paulo'},
+        {texto:'Nunca imaginei que café pudesse ter gosto de fruta. O Nº 4 virou o meu preferido.',nome:'Camila R., São Paulo'},
         {texto:'Assino o Surpresa do mês há um ano. Todo mês é um café diferente, e todos são ótimos.',nome:'Eduardo M., Belo Horizonte'},
         {texto:'Chega rápido, cheiroso, e o pacote ainda conta a história de quem plantou. Dá vontade de presentear.',nome:'Patrícia L., Curitiba'}
       ]
@@ -568,13 +576,20 @@ function dadosPadrao(){
       {id:'p1',nome:'Família Servilieri',fazenda:'Fazenda Servilieri',cidade:'Serra do Itapeti · SP',historia:'Café cultivado em sistema agroflorestal, à sombra da mata, a 750 m de altitude. Colheita no ponto certo e secagem natural, sem pressa.',foto:null}
     ],
     cafes:[
-      {id:'chocolate',nome:'Chocolate e Coco',produtor:'p1',regiao:'Serra do Itapeti',altitude:'750 m',variedade:'Catuaí Amarelo',processo:'Natural',torra:'Média',sca:84,perfil:'intenso',notas:['Chocolate intenso','Açúcar de coco'],descricao:'O Nº 1. Encorpado e marcante: chocolate intenso com um final doce de açúcar de coco. Perfeito no espresso e com leite.',preco:54.9,estoque:38,ativo:true,destaque:true,cor:'#9A6447',foto:null},
-      {id:'frutas-vermelhas',nome:'Frutas Vermelhas e Avelã',produtor:'p1',regiao:'Serra do Itapeti',altitude:'750 m',variedade:'Catuaí Vermelho',processo:'Natural',torra:'Média-clara',sca:85,perfil:'doce',notas:['Frutas vermelhas','Avelã','Açúcar mascavo'],descricao:'O Nº 2. Doce e frutado na medida: frutas vermelhas, avelã e açúcar mascavo. Vai bem no coado de todo dia.',preco:59.9,estoque:26,ativo:true,destaque:true,cor:'#D9566B',foto:null},
-      {id:'citricos',nome:'Cítricos e Caramelo',produtor:'p1',regiao:'Serra do Itapeti',altitude:'750 m',variedade:'Bourbon Amarelo',processo:'Natural',torra:'Média-clara',sca:85,perfil:'frutado',notas:['Cítricos','Caramelo'],descricao:'O Nº 3. Vivo e refrescante, com acidez cítrica e um caramelo que equilibra. Para quem gosta de café com brilho.',preco:59.9,estoque:4,ativo:true,destaque:true,cor:'#B5B23A',foto:null},
-      {id:'caramelo',nome:'Caramelo e Frutas Amarelas',produtor:'p1',regiao:'Serra do Itapeti',altitude:'750 m',variedade:'Catuaí Amarelo',processo:'Natural',torra:'Média-clara',sca:86,perfil:'doce',notas:['Caramelo','Frutas amarelas','Chocolate'],descricao:'O Nº 4. Redondo e aconchegante: caramelo, frutas amarelas e um toque de chocolate. Agrada todo mundo da casa.',preco:62.9,estoque:30,ativo:true,destaque:false,cor:'#E8873A',foto:null},
-      {id:'jasmim',nome:'Jasmim e Bergamota',produtor:'p1',regiao:'Serra do Itapeti',altitude:'750 m',variedade:'Gesha',processo:'Natural',torra:'Clara',sca:89,perfil:'frutado',notas:['Jasmim','Bergamota','Flor de laranjeira'],descricao:'O Nº 5, edição limitada. Um Gesha floral e delicado, com jasmim, bergamota e flor de laranjeira.',preco:89.9,estoque:0,ativo:true,destaque:false,cor:'#9B72C9',foto:null}
+      {id:'n1',nome:'Nº 1 · Clássicos',produtor:'p1',regiao:'',altitude:'',variedade:'',processo:'',torra:'Média',sca:null,perfil:'classicos',notas:['Chocolate', 'Caramelo', 'Amêndoas', 'Castanhas'],descricao:'Da linha Clássicos: café tradicional e equilibrado, de acidez baixa ou ausente, com notas de chocolate, caramelo, amêndoas e castanhas.',preco:53,estoque:40,ativo:true,destaque:true,cor:'#FFFFFF',foto:'/img/produtos/benni-01.jpg'},
+      {id:'n2',nome:'Nº 2 · Clássicos',produtor:'p1',regiao:'',altitude:'',variedade:'',processo:'',torra:'Média',sca:null,perfil:'classicos',notas:['Chocolate', 'Caramelo', 'Amêndoas', 'Castanhas'],descricao:'Da linha Clássicos: café tradicional e equilibrado, de acidez baixa ou ausente, com notas de chocolate, caramelo, amêndoas e castanhas.',preco:53,estoque:32,ativo:true,destaque:false,cor:'#FFFFFF',foto:'/img/produtos/benni-02.jpg'},
+      {id:'n3',nome:'Nº 3 · Clássicos',produtor:'p1',regiao:'',altitude:'',variedade:'',processo:'',torra:'Média',sca:null,perfil:'classicos',notas:['Chocolate', 'Caramelo', 'Amêndoas', 'Castanhas'],descricao:'Da linha Clássicos: café tradicional e equilibrado, de acidez baixa ou ausente, com notas de chocolate, caramelo, amêndoas e castanhas.',preco:53,estoque:18,ativo:true,destaque:false,cor:'#FFFFFF',foto:'/img/produtos/benni-03.jpg'},
+      {id:'n4',nome:'Nº 4 · Frutados',produtor:'p1',regiao:'',altitude:'',variedade:'',processo:'',torra:'Média',sca:null,perfil:'frutados',notas:['Frutas cítricas', 'Frutas vermelhas', 'Frutas tropicais'],descricao:'Da linha Frutados: café vibrante, com acidez presente e equilibrada, doçura e notas de frutas variadas.',preco:53,estoque:36,ativo:true,destaque:true,cor:'#E07B2C',foto:'/img/produtos/benni-04.jpg'},
+      {id:'n5',nome:'Nº 5 · Frutados',produtor:'p1',regiao:'',altitude:'',variedade:'',processo:'',torra:'Média',sca:null,perfil:'frutados',notas:['Frutas cítricas', 'Frutas vermelhas', 'Frutas tropicais'],descricao:'Da linha Frutados: café vibrante, com acidez presente e equilibrada, doçura e notas de frutas variadas.',preco:53,estoque:24,ativo:true,destaque:false,cor:'#E07B2C',foto:'/img/produtos/benni-05.jpg'},
+      {id:'n6',nome:'Nº 6 · Frutados',produtor:'p1',regiao:'',altitude:'',variedade:'',processo:'',torra:'Média',sca:null,perfil:'frutados',notas:['Frutas cítricas', 'Frutas vermelhas', 'Frutas tropicais'],descricao:'Da linha Frutados: café vibrante, com acidez presente e equilibrada, doçura e notas de frutas variadas.',preco:53,estoque:15,ativo:true,destaque:false,cor:'#E07B2C',foto:'/img/produtos/benni-06.jpg'},
+      {id:'n7',nome:'Nº 7 · Fermentados',produtor:'p1',regiao:'',altitude:'',variedade:'',processo:'',torra:'Média',sca:null,perfil:'fermentados',notas:['Frutas', 'Vinho', 'Corpo licoroso'],descricao:'Da linha Fermentados: café intenso e complexo, de acidez marcante, muito aromático e de corpo licoroso.',preco:53,estoque:20,ativo:true,destaque:true,cor:'#6E9E2F',foto:'/img/produtos/benni-07.jpg'},
+      {id:'n8',nome:'Nº 8 · Fermentados',produtor:'p1',regiao:'',altitude:'',variedade:'',processo:'',torra:'Média',sca:null,perfil:'fermentados',notas:['Frutas', 'Vinho', 'Corpo licoroso'],descricao:'Da linha Fermentados: café intenso e complexo, de acidez marcante, muito aromático e de corpo licoroso.',preco:53,estoque:12,ativo:true,destaque:false,cor:'#6E9E2F',foto:'/img/produtos/benni-08.jpg'},
+      {id:'n9',nome:'Nº 9 · Fermentados',produtor:'p1',regiao:'',altitude:'',variedade:'',processo:'',torra:'Média',sca:null,perfil:'fermentados',notas:['Frutas', 'Vinho', 'Corpo licoroso'],descricao:'Da linha Fermentados: café intenso e complexo, de acidez marcante, muito aromático e de corpo licoroso.',preco:53,estoque:4,ativo:true,destaque:false,cor:'#6E9E2F',foto:'/img/produtos/benni-09.jpg'},
+      {id:'n10',nome:'Nº 10 · Florais',produtor:'p1',regiao:'',altitude:'',variedade:'',processo:'',torra:'Média',sca:null,perfil:'florais',notas:['Notas florais', 'Notas frutadas'],descricao:'Da linha Florais: café delicado e aromático, com notas florais e frutadas, acidez equilibrada e alta complexidade.',preco:53,estoque:16,ativo:true,destaque:true,cor:'#4F8FC9',foto:'/img/produtos/benni-10.jpg'},
+      {id:'n11',nome:'Nº 11 · Florais',produtor:'p1',regiao:'',altitude:'',variedade:'',processo:'',torra:'Média',sca:null,perfil:'florais',notas:['Notas florais', 'Notas frutadas'],descricao:'Da linha Florais: café delicado e aromático, com notas florais e frutadas, acidez equilibrada e alta complexidade.',preco:53,estoque:10,ativo:true,destaque:false,cor:'#4F8FC9',foto:'/img/produtos/benni-11.jpg'},
+      {id:'n12',nome:'Nº 12 · Florais',produtor:'p1',regiao:'',altitude:'',variedade:'',processo:'',torra:'Média',sca:null,perfil:'florais',notas:['Notas florais', 'Notas frutadas'],descricao:'Da linha Florais: café delicado e aromático, com notas florais e frutadas, acidez equilibrada e alta complexidade.',preco:53,estoque:0,ativo:true,destaque:false,cor:'#4F8FC9',foto:'/img/produtos/benni-12.jpg'}
     ],
-    cafeDoMes:'frutas-vermelhas',
+    cafeDoMes:'n4',
     clientes:[
       {id:'c1',nome:'Mariana Alves',email:'mariana.alves@exemplo.com',cidade:'São Paulo',uf:'SP',cep:'01310-100'},
       {id:'c2',nome:'Rafael Souza',email:'rafael.souza@exemplo.com',cidade:'Campinas',uf:'SP',cep:'13010-000'},
@@ -588,21 +603,21 @@ function dadosPadrao(){
       {id:'c10',nome:'Thiago Nunes',email:'thiago.nunes@exemplo.com',cidade:'Recife',uf:'PE',cep:'50010-000'}
     ],
     assinaturas:[
-      {id:'a1',clienteId:'c1',plano:'sempre',qtd:1,cafeId:'frutas-vermelhas',moagem:'Moído para coado',situacao:'ativa',proxima:dia(2),desde:dia(-190)},
+      {id:'a1',clienteId:'c1',plano:'sempre',qtd:1,cafeId:'n4',moagem:'Moído para coado',situacao:'ativa',proxima:dia(2),desde:dia(-190)},
       {id:'a2',clienteId:'c3',plano:'surpresa',qtd:2,cafeId:null,moagem:'Em grão',situacao:'ativa',proxima:dia(9),desde:dia(-320)},
       {id:'a3',clienteId:'c4',plano:'surpresa',qtd:1,cafeId:null,moagem:'Moído para coado',situacao:'ativa',proxima:dia(1),desde:dia(-75)},
-      {id:'a4',clienteId:'c5',plano:'sempre',qtd:2,cafeId:'chocolate',moagem:'Moído para espresso',situacao:'ativa',proxima:dia(15),desde:dia(-140)},
+      {id:'a4',clienteId:'c5',plano:'sempre',qtd:2,cafeId:'n1',moagem:'Moído para espresso',situacao:'ativa',proxima:dia(15),desde:dia(-140)},
       {id:'a5',clienteId:'c6',plano:'surpresa',qtd:1,cafeId:null,moagem:'Moído para prensa francesa',situacao:'pausada',proxima:dia(30),desde:dia(-60)},
-      {id:'a6',clienteId:'c8',plano:'sempre',qtd:1,cafeId:'caramelo',moagem:'Em grão',situacao:'pendente',proxima:dia(0),desde:dia(-100)},
+      {id:'a6',clienteId:'c8',plano:'sempre',qtd:1,cafeId:'n2',moagem:'Em grão',situacao:'pendente',proxima:dia(0),desde:dia(-100)},
       {id:'a7',clienteId:'c9',plano:'surpresa',qtd:1,cafeId:null,moagem:'Moído para coado',situacao:'ativa',proxima:dia(20),desde:dia(-30)},
-      {id:'a8',clienteId:'c10',plano:'sempre',qtd:1,cafeId:'citricos',moagem:'Moído para coado',situacao:'cancelada',proxima:null,desde:dia(-210)}
+      {id:'a8',clienteId:'c10',plano:'sempre',qtd:1,cafeId:'n5',moagem:'Moído para coado',situacao:'cancelada',proxima:null,desde:dia(-210)}
     ],
     cupons:[
       {codigo:'BEMVINDO10',tipo:'%',valor:10,validade:dia(60),limite:200,usos:37,ativo:true},
       {codigo:'CLUBE15',tipo:'%',valor:15,validade:dia(25),limite:100,usos:12,ativo:true},
       {codigo:'CAFE20',tipo:'R$',valor:20,validade:dia(-5),limite:50,usos:50,ativo:false}
     ],
-    pedidos:[], aviseMe:[{cafeId:'jasmim',email:'leitor@exemplo.com'},{cafeId:'jasmim',email:'gabi@exemplo.com'}],
+    pedidos:[], aviseMe:[{cafeId:'n12',email:'leitor@exemplo.com'},{cafeId:'n12',email:'gabi@exemplo.com'}],
     carrinho:[], sessao:'c1', proxPedido:1014
   };
   const P=(id,cli,d,itens,status,pag,origem,ras,cupom)=>{
@@ -610,19 +625,19 @@ function dadosPadrao(){
     D.pedidos.push(ped);
   };
   const I=(cafeId,qtd,moagem)=>({cafeId,qtd,moagem:moagem||'Em grão'});
-  P(1001,'c2',14,[I('caramelo',2),I('chocolate',1,'Moído para coado')],'entregue','Cartão','avulso','QB482915630BR');
-  P(1002,'c7',12,[I('frutas-vermelhas',1,'Moído para espresso')],'entregue','Pix','avulso','QB482917721BR');
-  P(1003,'c1',11,[I('frutas-vermelhas',1,'Moído para coado')],'entregue','Cartão','clube','QB482920118BR');
-  P(1004,'c3',9,[I('frutas-vermelhas',2)],'enviado','Cartão','clube','QB483001245BR');
-  P(1005,'c5',7,[I('citricos',2,'Moído para coado'),I('jasmim',1)],'enviado','Pix','avulso','QB483010987BR');
-  P(1006,'c4',5,[I('frutas-vermelhas',1,'Moído para coado')],'enviado','Cartão','clube','QB483022310BR');
-  P(1007,'c9',3,[I('chocolate',3,'Moído para espresso')],'torrando','Cartão','avulso');
-  P(1008,'c6',2,[I('caramelo',1,'Moído para prensa francesa')],'torrando','Pix','avulso');
-  P(1009,'c10',1,[I('frutas-vermelhas',2,'Moído para prensa francesa')],'pago','Cartão','avulso');
-  P(1010,'c2',0,[I('chocolate',1,'Moído para coado'),I('citricos',1,'Moído para coado')],'pago','Pix','avulso','', 'BEMVINDO10');
-  P(1011,'c8',0,[I('caramelo',1)],'aguardando','Pix','avulso');
-  P(1012,'c5',4,[I('chocolate',2,'Moído para espresso')],'torrando','Cartão','clube');
-  P(1013,'c7',6,[I('chocolate',1)],'cancelado','Pix','avulso');
+  P(1001,'c2',14,[I('n2',2),I('n1',1,'Moído para coado')],'entregue','Cartão','avulso','QB482915630BR');
+  P(1002,'c7',12,[I('n4',1,'Moído para espresso')],'entregue','Pix','avulso','QB482917721BR');
+  P(1003,'c1',11,[I('n4',1,'Moído para coado')],'entregue','Cartão','clube','QB482920118BR');
+  P(1004,'c3',9,[I('n4',2)],'enviado','Cartão','clube','QB483001245BR');
+  P(1005,'c5',7,[I('n5',2,'Moído para coado'),I('n12',1)],'enviado','Pix','avulso','QB483010987BR');
+  P(1006,'c4',5,[I('n4',1,'Moído para coado')],'enviado','Cartão','clube','QB483022310BR');
+  P(1007,'c9',3,[I('n1',3,'Moído para espresso')],'torrando','Cartão','avulso');
+  P(1008,'c6',2,[I('n2',1,'Moído para prensa francesa')],'torrando','Pix','avulso');
+  P(1009,'c10',1,[I('n4',2,'Moído para prensa francesa')],'pago','Cartão','avulso');
+  P(1010,'c2',0,[I('n1',1,'Moído para coado'),I('n5',1,'Moído para coado')],'pago','Pix','avulso','', 'BEMVINDO10');
+  P(1011,'c8',0,[I('n2',1)],'aguardando','Pix','avulso');
+  P(1012,'c5',4,[I('n1',2,'Moído para espresso')],'torrando','Cartão','clube');
+  P(1013,'c7',6,[I('n1',1)],'cancelado','Pix','avulso');
   D.pedidos.sort((a,b)=>b.id-a.id);
   return D;
 }
@@ -745,7 +760,7 @@ const ICO={
 };
 
 /* ============ estado de tela ============ */
-let FILTRO='todos', ESC={qtd:1,moagem:'Em grão'}, QUIZ=[], CLUBE={plano:'surpresa',qtd:1,cafeId:'caramelo',moagem:'Moído para coado'};
+let FILTRO='todos', ESC={qtd:1,moagem:'Em grão'}, QUIZ=[], CLUBE={plano:'surpresa',qtd:1,cafeId:'n2',moagem:'Moído para coado'};
 let CHK={cep:'',frete:null,erroCep:'',cupom:'',erroCupom:'',pagamento:'pix',etapa:'dados',erro:'',dados:{}};
 let QTDS={surpresa:1,sempre:1}, ADM_LOGADO=false, CONF=null, FILTRO_PED='abertos', ED_CAFE=null, ULT='';
 
@@ -781,13 +796,18 @@ function layoutSite(atual,inner){
   <button class="whats" aria-label="Falar no WhatsApp" onclick="toast('No site publicado, este botão abre o WhatsApp ${esc(s.whatsapp)}.')">${ICO.whats}</button>`;
 }
 
+function gradeLinhas(lista){
+  return LINHAS.map(l=>{const cs=lista.filter(c=>c.perfil===l.id);if(!cs.length)return '';
+    return `<div class="grupo-linha" style="${varsLinha(l)}"><div class="gl-cab"><span class="gl-nums">${l.nums.join(' · ')}</span><h3>${l.nome}</h3><span class="gl-res">${l.resumo}</span></div><div class="cartoes">${cs.map(cartaoCafe).join('')}</div></div>`}).join('')
+   +(()=>{const resto=lista.filter(c=>!LINHAS.some(l=>l.id===c.perfil));return resto.length?`<div class="grupo-linha"><div class="cartoes">${resto.map(cartaoCafe).join('')}</div></div>`:''})();
+}
 function cartaoCafe(c){
   const esg=c.estoque<=0;
   return `<a class="cartao" href="#/cafe/${c.id}">
-    <div class="vitrine">${saco(c)}${esg?'<span class="selo esgotado">Esgotado</span>':''}<span class="selo perfil">Nº ${numCafe(c)} · ${PERFIS[c.perfil]}</span></div>
+    <div class="vitrine">${saco(c)}${esg?'<span class="selo esgotado">Esgotado</span>':''}${c.foto?'':`<span class="selo perfil">Nº ${numCafe(c)} · ${PERFIS[c.perfil]}</span>`}</div>
     <div class="corpo">
       <h3>${esc(c.nome)}</h3>
-      <div class="origem">${esc(prodP(c.produtor)?.fazenda||'')} · ${esc(c.regiao)}</div>
+      <div class="origem">${[prodP(c.produtor)?.fazenda,c.regiao].filter(Boolean).map(esc).join(' · ')}</div>
       <div class="notas">${c.notas.map(n=>`<span class="nota">${esc(n)}</span>`).join('')}</div>
       <div class="rodape"><span class="preco num">${fmt(c.preco)} <small>250 g</small></span><span class="btn btn-cafe btn-pq">${esg?'Avise-me':'Ver café'}</span></div>
     </div></a>`;
@@ -817,8 +837,8 @@ function pgInicio(){
   </div></div>
   ${fraseLinhas()}
   <section class="secao"><div class="wrap">
-    <div class="cab"><div><span class="rot">Os cafés</span><h2>Cinco cafés, numerados de 1 a 5</h2></div><a class="btn btn-linha" style="color:var(--cafe)" href="#/cafes">Ver todos</a></div>
-    <div class="cartoes">${disponiveis().map(cartaoCafe).join('')}</div>
+    <div class="cab"><div><span class="rot">Os cafés</span><h2>Doze cafés, quatro linhas</h2></div><a class="btn btn-linha" style="color:var(--cafe)" href="#/sabores">Entender as linhas</a></div>
+    ${gradeLinhas(disponiveis())}
   </div></section>
   <section class="secao kraft"><div class="wrap">
     <div class="cab"><div><span class="rot" style="color:var(--oliva2)">Clube Benni</span><h2>Café bom chegando todo mês</h2><p class="sub" style="color:#5b4a3a">Assine, receba em casa e esqueça de comprar café. Pause ou cancele quando quiser, direto no site.</p></div><a class="btn btn-cafe" href="#/clube">Planos a partir de ${fmt(menor)}</a></div>
@@ -865,9 +885,9 @@ function pgCafes(){
   const lista=disponiveis().filter(c=>FILTRO==='todos'||c.perfil===FILTRO);
   const ch=(k,t)=>`<a class="chip" href="javascript:void 0" onclick="FILTRO='${k}';atualizar()" ${FILTRO===k?'aria-current="true"':''}>${t}</a>`;
   return layoutSite('cafes',`<section class="secao" style="padding-top:44px"><div class="wrap">
-    <div class="cab"><div><span class="rot">Nossos cafés</span><h2>Poucos, e todos especiais</h2><p class="sub">Cinco cafés numerados, todos da Fazenda Servilieri. Escolha pelo sabor, ou deixe o quiz escolher por você.</p></div>
-    <div class="filtros">${ch('todos','Todos')}${ch('frutado','Frutado')}${ch('doce','Doce')}${ch('intenso','Intenso')}</div></div>
-    ${lista.length?`<div class="cartoes">${lista.map(cartaoCafe).join('')}</div>`:`<div class="vazio"><h2>Nenhum café com esse sabor agora</h2><p class="sub">Escolha outro filtro ou veja todos.</p></div>`}
+    <div class="cab"><div><span class="rot">Nossos cafés</span><h2>Do clássico ao complexo</h2><p class="sub">Doze cafés em quatro linhas, numerados de 1 a 12. Escolha pela linha, ou deixe o quiz escolher por você.</p></div>
+    <div class="filtros">${ch('todos','Todas as linhas')}${Object.entries(PERFIS).map(([k,t])=>ch(k,t)).join('')}</div></div>
+    ${lista.length?gradeLinhas(lista):`<div class="vazio"><h2>Nenhum café dessa linha agora</h2><p class="sub">Escolha outro filtro ou veja todos.</p></div>`}
   </div></section>`);
 }
 
@@ -879,23 +899,18 @@ function pgCafe(id){
     <div class="galeria">${saco(c)}</div>
     <div>
       <a class="voltar" href="#/cafes">← Todos os cafés</a>
-      <div style="margin-top:18px"><span class="rot">Nº ${numCafe(c)} · ${PERFIS[c.perfil]} · ${esc(c.regiao)}</span></div>
+      <div style="margin-top:18px"><span class="rot">${['Nº '+numCafe(c),PERFIS[c.perfil]||'',c.regiao].filter(Boolean).map(esc).join(' · ')}</span></div>
       <h1>${esc(c.nome)}</h1>
       <p class="sub" style="font-size:1.08rem;margin:0 0 14px">${esc(c.descricao)}</p>
       <div class="notas">${c.notas.map(n=>`<span class="nota" style="font-size:.85rem;padding:5px 12px">${esc(n)}</span>`).join('')}</div>
       <dl class="ficha">
-        <div><dt>Produtor</dt><dd>${esc(p.nome||'')}</dd></div>
-        <div><dt>Fazenda</dt><dd>${esc(p.fazenda||'')}</dd></div>
-        <div><dt>Altitude</dt><dd>${esc(c.altitude)}</dd></div>
-        <div><dt>Variedade</dt><dd>${esc(c.variedade)}</dd></div>
-        <div><dt>Processo</dt><dd>${esc(c.processo)}</dd></div>
-        <div><dt>Torra</dt><dd>${esc(c.torra)}</dd></div>
+        ${[['Linha',PERFIS[c.perfil]],['Produtor',p.nome],['Fazenda',p.fazenda],['Altitude',c.altitude],['Variedade',c.variedade],['Processo',c.processo],['Torra',c.torra]].filter(x=>x[1]).map(([t,v])=>`<div><dt>${t}</dt><dd>${esc(v)}</dd></div>`).join('')}
       </dl>
       ${esg?`<div class="comprar" id="avise">
         <div><b style="font-size:1.1rem;color:var(--cafe)">Esgotado por enquanto</b><p class="sub" style="margin:4px 0 0">Deixe seu e-mail e avisamos quando a próxima torra sair.</p></div>
         <form class="linha-form" onsubmit="event.preventDefault();aviseMe('${c.id}',this.email.value)"><label class="campo"><span class="esc">E-mail</span><input name="email" type="email" required placeholder="seu@email.com"></label><button class="btn btn-cafe">Avise-me</button></form>
       </div>`:`<div class="comprar">
-        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px"><span class="preco num" style="font-size:1.6rem">${fmt(c.preco)}</span><span class="sub">pacote de 250 g · nota ${c.sca} SCA</span></div>
+        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px"><span class="preco num" style="font-size:1.6rem">${fmt(c.preco)}</span><span class="sub">pacote de 250 g${c.sca?` · ${c.sca} pontos`:''}</span></div>
         <label class="campo">Como você quer o café?<select onchange="ESC.moagem=this.value">${MOAGENS.map(m=>`<option ${ESC.moagem===m?'selected':''}>${m}</option>`).join('')}</select></label>
         <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
           <div class="qtd"><button aria-label="Menos" onclick="ESC.qtd=Math.max(1,ESC.qtd-1);atualizar()">−</button><span class="num">${ESC.qtd}</span><button aria-label="Mais" onclick="ESC.qtd=Math.min(${c.estoque},ESC.qtd+1);atualizar()">+</button></div>
@@ -918,10 +933,10 @@ function aviseMe(id,email){D.aviseMe.push({cafeId:id,email});salvar();toast('Pro
 
 /* quiz */
 const PERGUNTAS=[
-  {q:'Como você toma café no dia a dia?',r:[['☕','Coado, puro, sem açúcar','frutado'],['🥛','Com leite ou cappuccino','intenso'],['⚡','Espresso, curto e forte','intenso'],['🍯','Coado, com um pouquinho de açúcar','doce']]},
-  {q:'Qual sobremesa você escolheria?',r:[['🍓','Torta de frutas vermelhas','frutado'],['🍮','Pudim ou doce de leite','doce'],['🍫','Brownie de chocolate amargo','intenso']]},
-  {q:'O que você acha de um café com acidez, que lembra fruta?',r:[['🤩','Adoro, quero provar','frutado'],['🙂','Um pouco, se for equilibrado','doce'],['🙅','Prefiro sem acidez nenhuma','intenso']]},
-  {q:'Quando você mais curte um café?',r:[['🌅','De manhã, para acordar de vez','intenso'],['🌤️','À tarde, com calma, conversando','doce'],['🧭','Qualquer hora, gosto de novidade','frutado']]}
+  {q:'Como você toma café no dia a dia?',r:[['☕','Coado, puro, sem açúcar','frutados'],['🥛','Com leite ou cappuccino','classicos'],['⚡','Espresso, curto e intenso','fermentados'],['🌸','Coado com calma, sentindo o aroma','florais']]},
+  {q:'Qual sobremesa você escolheria?',r:[['🍓','Torta de frutas vermelhas','frutados'],['🍫','Brownie ou pudim','classicos'],['🍷','Algo com vinho ou frutas secas','fermentados'],['🍋','Algo leve e perfumado','florais']]},
+  {q:'O que você acha de um café com acidez, que lembra fruta?',r:[['🤩','Adoro, quero provar','frutados'],['🙅','Prefiro sem acidez nenhuma','classicos'],['🔥','Gosto de acidez marcante','fermentados'],['🙂','Gosto se for delicada e equilibrada','florais']]},
+  {q:'Quando você mais curte um café?',r:[['🌅','De manhã, para acordar de vez','classicos'],['🌤️','À tarde, conversando','frutados'],['🌙','Num momento especial, sem pressa','fermentados'],['🧭','Qualquer hora, gosto de novidade','florais']]}
 ];
 function pgQuiz(){
   if(QUIZ.length<PERGUNTAS.length){
@@ -934,8 +949,8 @@ function pgQuiz(){
   const cont={};QUIZ.forEach(k=>cont[k]=(cont[k]||0)+1);
   const perfil=Object.keys(cont).sort((a,b)=>cont[b]-cont[a])[0];
   const c=disponiveis().filter(x=>x.perfil===perfil).sort((a,b)=>(b.estoque>0)-(a.estoque>0))[0]||disponiveis()[0];
-  const frase={frutado:'Você gosta de descobrir. Cafés vivos, com cara de fruta, são a sua praia.',doce:'Você é do conforto. Café redondo, adocicado, que abraça.',intenso:'Você gosta de presença. Café encorpado, forte, de personalidade.'}[perfil];
-  return layoutSite('quiz',`<div class="wrap quiz"><span class="rot">Seu resultado</span><h1>Seu perfil é ${PERFIS[perfil].toLowerCase()}</h1><p class="sub" style="font-size:1.1rem">${frase}</p>
+  const frase={classicos:'Você é do conforto: café tradicional e equilibrado, com notas de chocolate e caramelo.',frutados:'Você gosta de café vivo, com acidez presente e cara de fruta.',fermentados:'Você gosta de intensidade: café complexo, aromático, de corpo licoroso.',florais:'Você gosta de delicadeza: café aromático, floral e cheio de camadas.'}[perfil];
+  return layoutSite('quiz',`<div class="wrap quiz"><span class="rot">Seu resultado</span><h1>Sua linha é ${PERFIS[perfil]}</h1><p class="sub" style="font-size:1.1rem">${frase}</p>
     <div class="resultado">${saco(c)}<div><span class="rot">O café da sua cara</span><h2 style="font-size:2.2rem;margin:6px 0 8px">${esc(c.nome)}</h2><p class="sub" style="margin:0 0 12px">${esc(c.descricao)}</p><div class="notas" style="margin-bottom:18px">${c.notas.map(n=>`<span class="nota">${esc(n)}</span>`).join('')}</div>
       <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn btn-cafe" href="#/cafe/${c.id}">Ver o café</a><button class="btn btn-oliva" onclick="CLUBE={plano:'sempre',qtd:1,cafeId:'${c.id}',moagem:'Moído para coado'};ir('#/clube')">Receber todo mês</button></div></div></div>
     <p style="margin-top:22px"><button class="btn-txt" onclick="QUIZ=[];atualizar()">Refazer o quiz</button></p></div>`);
@@ -1314,11 +1329,11 @@ function admCafeDoMes(){
 function escolheCdm(id){D.cafeDoMes=id;salvar();toast(`Café do mês: ${cafeP(id).nome}. O site já mostra.`);atualizar()}
 function admCafes(){
   return layoutAdm('cafes',`<div class="tit"><div><h1>Produtos</h1><p>Pausar tira o café do site sem apagar o histórico de vendas. O estoque se movimenta em <a href="#/admin/estoque">Estoque</a>.</p></div><button class="btn btn-cafe btn-pq" onclick="novoCafe()">+ Novo café</button></div>
-    <section class="painel"><div class="rola"><table class="tab"><thead><tr><th>Café</th><th>Perfil</th><th>Preço</th><th>Estoque</th><th>No site</th><th>Instagram</th><th></th></tr></thead><tbody>
+    <section class="painel"><div class="rola"><table class="tab"><thead><tr><th>Café</th><th>Linha</th><th>Preço</th><th>Estoque</th><th>No site</th><th>Instagram</th><th></th></tr></thead><tbody>
     ${D.cafes.map(c=>`<tr><td><div class="cafe-mini">${saco(c)}<div><b>${esc(c.nome)}</b><div class="mini">${esc(prodP(c.produtor)?.nome||'')} · ${esc(c.regiao)}</div></div></div></td><td>${PERFIS[c.perfil]}</td><td class="num">${fmt(c.preco)}</td><td class="num">${c.estoque<=0?'<span class="st alerta">esgotado</span>':c.estoque<=5?`<span class="st ouro">${c.estoque}</span>`:c.estoque}${c.estoque<=0&&D.aviseMe.some(x=>x.cafeId===c.id)?`<div class="mini">${D.aviseMe.filter(x=>x.cafeId===c.id).length} pedem aviso</div>`:''}</td><td>${c.ativo?'<span class="st ok">publicado</span>':'<span class="st cinza">pausado</span>'}${c.destaque&&c.ativo?'<div class="mini">destaque no início</div>':''}</td><td>${D.instagram&&D.instagram.catalogo[c.id]?'<span class="st ouro">no catálogo</span>':'<span class="mini">fora</span>'}</td><td><a class="btn btn-linha btn-pq" style="color:var(--cafe)" href="#/admin/cafe/${c.id}">Editar</a></td></tr>`).join('')}
     </tbody></table></div></section>`);
 }
-function novoCafe(){const id='cafe'+Date.now().toString(36);if(D.instagram)D.instagram.catalogo[id]=false;D.cafes.push({id,nome:'Novo café',produtor:D.produtores[0].id,regiao:'Região',altitude:'1.000 m',variedade:'',processo:'Natural',torra:'Média',sca:84,perfil:'doce',notas:['Nota 1','Nota 2'],descricao:'Descreva o sabor deste café.',preco:59.9,estoque:0,ativo:false,destaque:false,cor:'#6E7B4E',foto:null});salvar();ir('#/admin/cafe/'+id)}
+function novoCafe(){const id='cafe'+Date.now().toString(36);if(D.instagram)D.instagram.catalogo[id]=false;D.cafes.push({id,nome:'Novo café',produtor:D.produtores[0].id,regiao:'Região',altitude:'1.000 m',variedade:'',processo:'Natural',torra:'Média',sca:84,perfil:'classicos',notas:['Nota 1','Nota 2'],descricao:'Descreva o sabor deste café.',preco:59.9,estoque:0,ativo:false,destaque:false,cor:'#6E7B4E',foto:null});salvar();ir('#/admin/cafe/'+id)}
 function admCafe(id){
   const c=cafeP(id);if(!c)return layoutAdm('cafes','<p>Café não encontrado.</p>');
   if(ED_CAFE?.id!==id)ED_CAFE={id,foto:c.foto};
@@ -1333,8 +1348,8 @@ function admCafe(id){
       <label class="campo">Variedade<input name="variedade" value="${esc(c.variedade)}"></label>
       <label class="campo">Processo<input name="processo" value="${esc(c.processo)}"></label>
       <label class="campo">Torra<select name="torra">${TORRAS.map(t=>`<option ${t===c.torra?'selected':''}>${t}</option>`).join('')}</select></label>
-      <label class="campo">Perfil de sabor<select name="perfil">${Object.entries(PERFIS).map(([k,t])=>`<option value="${k}" ${k===c.perfil?'selected':''}>${t}</option>`).join('')}</select></label>
-      <label class="campo">Nota SCA<input name="sca" type="number" min="80" max="100" value="${c.sca}"></label>
+      <label class="campo">Linha<select name="perfil">${Object.entries(PERFIS).map(([k,t])=>`<option value="${k}" ${k===c.perfil?'selected':''}>${t}</option>`).join('')}</select></label>
+      <label class="campo">Pontuação (pontos)<input name="sca" type="number" min="80" max="100" value="${c.sca??''}"></label>
       <label class="campo largo">Notas de sabor (separe por vírgula)<input name="notas" value="${esc(c.notas.join(', '))}"></label>
       <label class="campo largo">Descrição<textarea name="descricao">${esc(c.descricao)}</textarea></label>
       <label class="campo">Preço do pacote 250 g (R$)<input name="preco" type="number" step="0.01" min="0" required value="${c.preco}"></label>
@@ -1347,7 +1362,7 @@ function admCafe(id){
 }
 function salvaCafe(id,f){
   const c=cafeP(id),antes=JSON.stringify(c),estAntes=c.estoque;
-  Object.assign(c,{nome:f.nome.value.trim(),produtor:f.produtor.value,regiao:f.regiao.value.trim(),altitude:f.altitude.value.trim(),variedade:f.variedade.value.trim(),processo:f.processo.value.trim(),torra:f.torra.value,perfil:f.perfil.value,sca:+f.sca.value||84,notas:f.notas.value.split(',').map(s=>s.trim()).filter(Boolean),descricao:f.descricao.value.trim(),preco:Math.max(0,+f.preco.value),estoque:Math.max(0,parseInt(f.estoque.value)||0),cor:f.cor.value,ativo:f.ativo.checked,destaque:f.destaque.checked,foto:ED_CAFE.foto});
+  Object.assign(c,{nome:f.nome.value.trim(),produtor:f.produtor.value,regiao:f.regiao.value.trim(),altitude:f.altitude.value.trim(),variedade:f.variedade.value.trim(),processo:f.processo.value.trim(),torra:f.torra.value,perfil:f.perfil.value,sca:+f.sca.value||null,notas:f.notas.value.split(',').map(s=>s.trim()).filter(Boolean),descricao:f.descricao.value.trim(),preco:Math.max(0,+f.preco.value),estoque:Math.max(0,parseInt(f.estoque.value)||0),cor:f.cor.value,ativo:f.ativo.checked,destaque:f.destaque.checked,foto:ED_CAFE.foto});
   if(c.estoque!==estAntes){const nv=c.estoque;c.estoque=estAntes;movEstoque(c.id,nv-estAntes,'Ajuste na ficha do produto','')}
   if(!salvar()){Object.assign(c,JSON.parse(antes));return}
   ED_CAFE=null;toast(`${c.nome} salvo. O site já mostra a mudança.`);ir('#/admin/cafes');
@@ -1432,12 +1447,12 @@ function novosPadrao(DD){
   if(!DD.lancamentos){
     const L=[],add=(d,o)=>L.push({id:'l'+L.length+'x'+d,data:dia(-d),...o});
     const V=(d,canal,cli,itens,pag,nome)=>{const valor=itens.reduce((s,[c,q])=>s+(DD.cafes.find(x=>x.id===c)?.preco||0)*q,0);add(d,{tipo:'entrada',canal,clienteId:cli,nome:nome||'',itens:itens.map(([cafeId,qtd])=>({cafeId,qtd})),valor:Math.round(valor*100)/100,pagamento:pag,descricao:''})};
-    V(1,'instagram','c7',[['frutas-vermelhas',2]],'Pix');
-    V(2,'feira',null,[['chocolate',4],['caramelo',3]],'Dinheiro','Feira do produtor de Mogi');
-    V(4,'whatsapp','c6',[['citricos',1],['chocolate',1]],'Pix');
-    V(6,'instagram','c10',[['caramelo',2]],'Pix');
-    V(8,'loja',null,[['frutas-vermelhas',3]],'Cartão','Venda no balcão da fazenda');
-    V(11,'instagram','c2',[['chocolate',1]],'Pix');
+    V(1,'instagram','c7',[['n4',2]],'Pix');
+    V(2,'feira',null,[['n1',4],['n2',3]],'Dinheiro','Feira do produtor de Mogi');
+    V(4,'whatsapp','c6',[['n5',1],['n1',1]],'Pix');
+    V(6,'instagram','c10',[['n2',2]],'Pix');
+    V(8,'loja',null,[['n4',3]],'Cartão','Venda no balcão da fazenda');
+    V(11,'instagram','c2',[['n1',1]],'Pix');
     const S=(d,cat,descricao,valor)=>add(d,{tipo:'saida',categoria:cat,descricao,valor});
     S(3,'Embalagem','Pacotes kraft 250 g (500 un.)',640);
     S(5,'Frete e Correios','Postagens da semana',212.4);
@@ -1469,9 +1484,9 @@ function novosPadrao(DD){
       catalogo:Object.fromEntries(DD.cafes.map(c=>[c.id,c.ativo&&c.estoque>0])),
       posts:[
         {id:'ig1',img:'/img/benni-kraft.jpg',legenda:'A linha completa, pronta para sair. Qual é o seu número?',curtidas:248,comentarios:31,data:dia(-2),noSite:true,cafeId:''},
-        {id:'ig2',img:'/img/benni-linha.jpg',legenda:'Cinco cafés, um de cada canto do pé. Torra fresca toda segunda.',curtidas:191,comentarios:18,data:dia(-6),noSite:true,cafeId:''},
-        {id:'ig3',img:'/img/benni-tres.jpg',legenda:'Nº 2 · Frutas vermelhas e avelã. O mais pedido do mês.',curtidas:166,comentarios:22,data:dia(-11),noSite:true,cafeId:'frutas-vermelhas'},
-        {id:'ig4',img:'/img/benni-lata.jpg',legenda:'Nº 1 · Chocolate e açúcar de coco. Para o espresso de todo dia.',curtidas:139,comentarios:12,data:dia(-17),noSite:true,cafeId:'chocolate'}
+        {id:'ig2',img:'/img/benni-linha.jpg',legenda:'Doze cafés, quatro linhas. Torra fresca toda segunda.',curtidas:191,comentarios:18,data:dia(-6),noSite:true,cafeId:''},
+        {id:'ig3',img:'/img/benni-tres.jpg',legenda:'Nº 4 · Frutados. O mais pedido do mês.',curtidas:166,comentarios:22,data:dia(-11),noSite:true,cafeId:'n4'},
+        {id:'ig4',img:'/img/benni-lata.jpg',legenda:'Nº 1 · Clássicos. Para o espresso de todo dia.',curtidas:139,comentarios:12,data:dia(-17),noSite:true,cafeId:'n1'}
       ]};
   }
   return DD;
