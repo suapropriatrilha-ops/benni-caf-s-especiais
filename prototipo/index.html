@@ -625,7 +625,13 @@ label.campo{display:flex;flex-direction:column;gap:6px;font-family:var(--f-mono)
 .linha-corpo li{position:relative;padding:10px 0 10px 30px;border-bottom:1px solid var(--linha);font-size:1.02rem}
 .linha-corpo li:last-child{border-bottom:0}
 .linha-corpo li::before{content:"";position:absolute;left:4px;top:15px;width:12px;height:7px;border-left:2px solid var(--ck);border-bottom:2px solid var(--ck);transform:rotate(-45deg)}
-.guia-preparo{display:grid;grid-template-columns:1.2fr 1fr;gap:40px;align-items:end}
+.guia-preparo{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:40px;align-items:end}
+.gp-cta{display:flex;flex-direction:column;gap:8px;align-items:flex-start;text-decoration:none;color:inherit;border-left:1px solid var(--tinta);padding-left:24px}
+.gp-cta b{font-family:var(--f-tit);font-style:italic;font-weight:400;font-size:1.6rem;line-height:1.15;color:var(--oliva2)}
+.gp-cta small{font-size:.98rem;color:#5b4a3a;line-height:1.5}
+.gp-cta .btn{margin-top:6px}.gp-cta:hover .btn{background:var(--oliva)}
+@media (max-width:960px){.guia-preparo{grid-template-columns:1fr 1fr}.guia-preparo>div{grid-column:1/-1}}
+@media (max-width:620px){.guia-preparo{grid-template-columns:1fr}}
 .guia-preparo h2{font-size:clamp(2rem,4vw,3rem);font-style:italic;font-weight:340;margin-top:10px}
 .guia-preparo p{margin:0;font-size:1.12rem;color:#5b4a3a;border-left:1px solid var(--tinta);padding-left:18px}
 @media (max-width:760px){.linhas-mini{grid-template-columns:1fr 1fr}.linhas-mini span:nth-child(2){border-right:0}.linhas-mini span:nth-child(-n+2){border-bottom:1px solid var(--tinta)}.guia-indice{top:0;position:static}.guia-indice .wrap{grid-template-columns:1fr 1fr;padding:0}.linha{grid-template-columns:1fr}.linha-cab{border-right:0;border-bottom:1px solid var(--linha)}.guia-preparo{grid-template-columns:1fr;gap:16px}}
@@ -1541,6 +1547,7 @@ function pgSabores(){
   <section class="secao kraft"><div class="wrap guia-preparo">
     <div><span class="rot" style="color:var(--oliva2)">Preparo</span><h2>Para sentir as notas do café, é essencial um bom preparo.</h2></div>
     <p>A forma como o café é preparado influencia diretamente nos aromas, sabores, corpo e doçura que chegam à xícara.</p>
+    <a class="gp-cta" href="#/preparo"><span class="rot" style="color:var(--oliva2)">Como preparar</span><b>Quer aprender a preparar os cafés Benni?</b><small>Descubra receitas em diferentes métodos de preparo: V60, Origami, V60 Switch e prensa francesa.</small><span class="btn btn-cafe btn-pq">Ver como preparar →</span></a>
   </div></section>
   <div class="fita" aria-hidden="true"><div class="fita-in">${(()=>{const t=['Café de qualidade','Sabores únicos','Um mundo de possibilidades'].map(x=>`${x}<i>✦</i>`).join('');return t+t+t+t})()}</div></div>
   <section class="secao"><div class="wrap" style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center;text-align:center;flex-direction:column;align-items:center">
