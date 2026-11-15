@@ -879,7 +879,7 @@ function dadosPadrao(){
       heroNota:'Cada numeração trabalha variações de intensidade e/ou de notas dentro do mesmo perfil de café.',
       heroFoto:'/img/benni-kraft.jpg',
       aviso:{on:true,texto:'Frete grátis acima de R$ 200 · Torra fresca toda segunda-feira'},
-      whatsapp:'(11) 96164-2708', email:'contato@bennicafe.com.br', instagram:'@bennicafe', cnpj:'70.124.797/0001-14', cidade:'',
+      whatsapp:'(11) 96194-2708', email:'contato@bennicafe.com.br', instagram:'@bennicafe', cnpj:'70.124.797/0001-14', cidade:'',
       depoimentos:[
         {texto:'Nunca imaginei que café pudesse ter gosto de fruta. O Nº 4 virou o meu preferido.',nome:'Camila R., São Paulo'},
         {texto:'Comprei o kit degustação para provar as quatro linhas e descobri que o meu é o dos Frutados.',nome:'Eduardo M., Belo Horizonte'},
@@ -1013,7 +1013,9 @@ if(D.site&&D.site.heroFoto==='/img/benni-lata.jpg')D.site.heroFoto='/img/benni-k
 /* 14/11: topo passa a explicar as linhas de sabor */
 if(D.site&&D.site.heroTitulo==='Café é vida, <em>é futuro.</em>'){D.site.heroTitulo='Como entender os sabores dos cafés <em>Benni</em>';D.site.heroSub='Nossos cafés são organizados em linhas sensoriais, identificadas por números.'}
 if(D.site&&D.site.aviso&&['Frete grátis acima de R$ 150 · Torra fresca toda segunda-feira','Frete grátis acima de R$ 300 · Torra fresca toda segunda-feira'].includes(D.site.aviso.texto))D.site.aviso.texto='Frete grátis acima de R$ 200 · Torra fresca toda segunda-feira';
-if(D.site&&D.site.whatsapp==='(11) 12345-6789')Object.assign(D.site,{whatsapp:'(11) 96164-2708',email:'contato@bennicafe.com.br',instagram:'@bennicafe'});
+/* 15/11: o número certo é 96194 (estava 96164) — corrige quem já tinha o errado guardado no aparelho */
+if(D.site&&D.site.whatsapp==='(11) 96164-2708')D.site.whatsapp='(11) 96194-2708';
+if(D.site&&D.site.whatsapp==='(11) 12345-6789')Object.assign(D.site,{whatsapp:'(11) 96194-2708',email:'contato@bennicafe.com.br',instagram:'@bennicafe'});
 if(D.site&&D.site.cidade==='São Paulo · SP')D.site.cidade='';
 if(D.site&&D.site.cnpj===undefined)D.site.cnpj='70.124.797/0001-14';
 if(D.sessao&&!(D.clientes||[]).some(c=>c.id===D.sessao&&c.doAparelho))D.sessao=null; /* 14/11: Minha conta só com conta criada neste aparelho */
@@ -1694,7 +1696,7 @@ function pgPreparoBasico(ancora){
     ${modoPreparo('basico')}
     <span class="rot" style="color:var(--ouro)">Como preparar · Básico</span>
     <h1>O essencial para um bom café</h1>
-    <p class="lead">Quatro cuidados e uma receita. É o mínimo para sentir as notas que estão no rótulo.</p>
+    <p class="lead">Uma receita simples: o mínimo para uma boa xícara de café.</p>
   </div></section>
   <section class="secao"><div class="wrap pb">
     ${passo('1','proporcao','Pese café e água','<p>Comece com <b>1 g de café para 15 g de água</b>. Exemplo: 20 g de café e 300 g de água.</p>'+propCalc())}

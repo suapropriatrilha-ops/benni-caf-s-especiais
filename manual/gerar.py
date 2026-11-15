@@ -130,7 +130,7 @@ P.append(f'''<section class="pg fim">{TOPO}
     <p>Experimente, compare e ajuste. O café perfeito para você vem da prática, da curiosidade e da atenção aos detalhes.</p>
     <p class="assina"><em>Mais do que preparar café, queremos despertar a curiosidade de quem o aprecia.</em></p></div>
   <div class="fim-logo">{LOGO}</div>
-  <p class="fim-pe">@bennicafe · contato@bennicafe.com.br · (11) 96164-2708</p>
+  <p class="fim-pe">@bennicafe · contato@bennicafe.com.br · (11) 96194-2708</p>
 </section>''')
 
 CSS = open(os.path.join(D, 'manual.css')).read()
