@@ -926,12 +926,140 @@ label.campo{display:flex;flex-direction:column;gap:6px;font-family:var(--f-mono)
 @media (max-width:980px){.m2-hero .wrap{grid-template-columns:1fr;gap:34px}.m2-vitrine{grid-template-columns:repeat(2,1fr)}}
 @media (max-width:760px){.m2-linhas{grid-template-columns:1fr}.m2-linha+.m2-linha{border-left:0;border-top:1px solid var(--tinta)}.m2-kit{grid-template-columns:1fr}.m2-kit .m2-t{padding:26px 20px}}
 @media (max-width:560px){.m2-dest{grid-template-columns:1fr}.m2-dest .m2-foto{border-right:0;border-bottom:1px solid var(--tinta)}.m2-card .m2-pe{flex-direction:column;align-items:stretch}.m2-card .btn{width:100%}.m2-provas{gap:18px}}
+
+/* ===== Modelo 3 da inicial (16/11): vitrine que vende — escolha pelo sabor, caixa de 4 e gaveta do carrinho ===== */
+.m3-palco{--lc:#F7F3EA;--lt:#1C1814;background:color-mix(in srgb,var(--lc) 22%,var(--papel));border-bottom:1px solid var(--tinta);transition:background .5s ease}
+.m3-palco .wrap{display:grid;grid-template-columns:.95fr 1.05fr;gap:56px;align-items:center;padding-block:48px 56px}
+.m3-pergunta{font-family:var(--f-tit);font-weight:330;font-size:clamp(2.5rem,5.2vw,4.6rem);line-height:.98;letter-spacing:-.015em;margin:0 0 26px}
+.m3-sabores{display:flex;flex-direction:column;gap:10px;max-width:470px}
+.m3-sabor{display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:16px;width:100%;text-align:left;background:var(--papel);border:1px solid var(--tinta);padding:14px 18px 14px 14px;cursor:pointer;font:inherit;color:var(--tinta);transition:transform .2s,box-shadow .2s,background .2s}
+.m3-sabor:hover{transform:translateX(4px)}
+.m3-sabor:focus-visible{outline:3px solid var(--ouro);outline-offset:3px}
+.m3-sabor .m3-bola{width:44px;height:44px;border-radius:50%;background:var(--c);border:1px solid var(--tinta);display:flex;align-items:center;justify-content:center;font-family:var(--f-mono);font-size:.62rem;color:var(--ck,#1C1814)}
+.m3-sabor b{display:block;font-family:var(--f-tit);font-weight:400;font-size:1.32rem;line-height:1.1}
+.m3-sabor small{color:var(--suave);font-size:.84rem}
+.m3-sabor .m3-seta{font-size:1.1rem;opacity:.35;transition:opacity .2s}
+.m3-sabor[aria-pressed="true"]{background:var(--tinta);color:var(--papel);box-shadow:6px 6px 0 var(--c);transform:translateX(6px)}
+.m3-sabor[aria-pressed="true"] small{color:#e9e0cebb}.m3-sabor[aria-pressed="true"] .m3-seta{opacity:1}
+.m3-quiz{margin-top:18px;font-size:.92rem;color:var(--suave)}.m3-quiz a{color:var(--tinta);font-weight:600}
+.m3-cena{background:var(--papel);border:1px solid var(--tinta);box-shadow:14px 14px 0 var(--c);display:grid;grid-template-columns:1fr 1fr;transition:box-shadow .5s}
+.m3-cena .m3-foto{position:relative;border-right:1px solid var(--tinta);background:#EFEAE2;display:block;min-height:320px}
+.m3-cena .m3-foto img{width:100%;height:100%;min-height:100%;aspect-ratio:auto;object-fit:cover;display:block}
+.m3-cena .m3-pts{position:absolute;top:12px;left:12px;background:var(--tinta);color:var(--papel);padding:7px 10px;font-family:var(--f-mono);font-size:.7rem}
+.m3-cena .m3-pts b{font-family:var(--f-tit);font-size:1.15rem;font-weight:400;margin-right:4px}
+.m3-cena .m3-info{padding:20px 22px;display:flex;flex-direction:column;gap:12px}
+.m3-nums{display:flex;gap:6px}
+.m3-nums button{font:inherit;font-family:var(--f-mono);font-size:.82rem;width:38px;height:38px;border:1px solid var(--tinta);background:transparent;color:var(--tinta);cursor:pointer;position:relative}
+.m3-nums button[aria-pressed="true"]{background:var(--tinta);color:var(--papel)}
+.m3-nums button:disabled{opacity:.35;cursor:not-allowed;text-decoration:line-through}
+.m3-cena h2{font-family:var(--f-tit);font-style:italic;font-weight:360;font-size:1.9rem;line-height:1.05;margin:0}
+.m3-notas{font-family:var(--f-tit);font-size:1.12rem;line-height:1.3}
+.m3-origem{font-size:.84rem;color:var(--suave);line-height:1.45}
+.m3-barras{display:grid;gap:7px}
+.m3-barras div{display:grid;grid-template-columns:82px 1fr;align-items:center;gap:10px;font-size:.78rem;color:var(--suave)}
+.m3-barras i{height:8px;border:1px solid var(--tinta);background:#fff;display:block;position:relative;overflow:hidden}
+.m3-barras i b{position:absolute;inset:0 auto 0 0;background:var(--tinta);width:0;animation:m3barra .9s cubic-bezier(.2,.7,.2,1) forwards}
+@keyframes m3barra{to{width:var(--w)}}
+.m3-moagem{display:flex;gap:6px}
+.m3-moagem button{flex:1;font:inherit;font-size:.86rem;padding:9px 6px;border:1px solid var(--tinta);background:transparent;cursor:pointer;color:var(--tinta)}
+.m3-moagem button[aria-pressed="true"]{background:var(--tinta);color:var(--papel)}
+.m3-compra{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid var(--linha);padding-top:12px;margin-top:auto}
+.m3-preco{font-family:var(--f-mono);font-size:1.5rem;font-weight:600}.m3-preco small{display:block;font-size:.72rem;font-weight:400;color:var(--suave)}
+.m3-btn{white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--tinta);color:var(--papel);border:0;padding:15px 20px;font:inherit;font-weight:600;font-size:.95rem;cursor:pointer;text-decoration:none}
+.m3-btn:hover{background:#000}.m3-btn:focus-visible{outline:3px solid var(--ouro);outline-offset:2px}
+.m3-btn.claro{background:var(--papel);color:var(--tinta);border:1px solid var(--tinta)}
+.m3-ultimos{font-size:.82rem;color:#7B2D26;font-weight:600}
+/* caixa */
+.m3-caixa{border-bottom:1px solid var(--tinta);background:var(--papel)}
+.m3-caixa .wrap{display:grid;grid-template-columns:1fr auto;gap:28px;align-items:center;padding-block:26px}
+.m3-cx-txt b{font-family:var(--f-tit);font-weight:400;font-size:1.45rem;display:block;line-height:1.15}
+.m3-cx-txt p{margin:4px 0 0;color:var(--suave);font-size:.92rem}
+.m3-slots{display:flex;gap:10px;margin-top:14px}
+.m3-slot{width:64px;height:64px;border:1.5px dashed var(--fraco);display:flex;align-items:center;justify-content:center;color:var(--fraco);font-size:1.4rem;background:#FBF7EE;position:relative;overflow:hidden}
+.m3-slot.cheio{border:1px solid var(--tinta);border-bottom:5px solid var(--c)}
+.m3-slot.cheio img{width:100%;height:100%;object-fit:cover}
+.m3-slot.mais{border-style:solid;border-color:var(--tinta);font-family:var(--f-mono);font-size:.8rem;color:var(--tinta)}
+.m3-cx-lado{text-align:right;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+.m3-cx-lado .m3-preco{font-size:1.3rem}
+/* fatos */
+.m3-fatos{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--tinta)}
+.m3-fatos div{padding:18px 20px;border-right:1px solid var(--linha);font-size:.88rem;color:var(--suave)}
+.m3-fatos div:last-child{border-right:0}
+.m3-fatos b{display:block;color:var(--tinta);font-family:var(--f-tit);font-weight:400;font-size:1.08rem}
+/* prateleira */
+.m3-sec{padding-block:64px}
+.m3-sec h2{font-family:var(--f-tit);font-weight:340;font-size:clamp(2rem,4vw,3rem);margin:0 0 6px;line-height:1.05}
+.m3-sec .m3-lead{color:var(--suave);margin:0 0 26px;max-width:40em}
+.m3-prat{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px}
+.m3-item{background:#FBF7EE;border:1px solid var(--tinta);display:flex;flex-direction:column}
+.m3-item a.m3-im{display:block;position:relative;border-bottom:1px solid var(--tinta);background:#EFEAE2}
+.m3-item a.m3-im img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+.m3-item a.m3-im::after{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;background:var(--c)}
+.m3-item .m3-ic{padding:14px 14px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
+.m3-item h3{font-family:var(--f-tit);font-style:italic;font-weight:380;font-size:1.25rem;margin:0}
+.m3-item .m3-n{font-size:.84rem;color:var(--suave);flex:1}
+.m3-item .m3-l{display:flex;justify-content:space-between;align-items:baseline}
+.m3-item .m3-preco{font-size:1.1rem}
+.m3-item .m3-pt{font-family:var(--f-mono);font-size:.74rem;color:var(--suave)}
+.m3-duo{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+.m3-duo button{font:inherit;font-size:.82rem;font-weight:600;padding:10px 4px;border:1px solid var(--tinta);background:var(--tinta);color:var(--papel);cursor:pointer}
+.m3-duo button+button{background:transparent;color:var(--tinta)}
+.m3-duo button:hover{filter:brightness(1.15)}
+.m3-esgot{margin-top:26px;font-size:.9rem;color:var(--suave)}
+.m3-esgot a{color:var(--tinta)}
+/* kit e depoimentos */
+.m3-kit{display:grid;grid-template-columns:1fr 1.1fr;border:1px solid var(--tinta);background:var(--tinta);color:var(--papel)}
+.m3-kit img{width:100%;height:100%;object-fit:cover;display:block;background:#F8EADD}
+.m3-kit .m3-kt{padding:40px;display:flex;flex-direction:column;gap:14px;justify-content:center}
+.m3-kit h2{color:var(--papel)}.m3-kit p{color:#e9e0cebb;margin:0}
+.m3-kit .m3-btn{background:var(--papel);color:var(--tinta);align-self:flex-start}
+.m3-depos{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.m3-depos figure{margin:0;border-top:3px solid var(--tinta);padding-top:16px}
+.m3-depos blockquote{margin:0 0 10px;font-family:var(--f-tit);font-size:1.15rem;line-height:1.4}
+.m3-depos cite{font-style:normal;font-size:.84rem;color:var(--suave)}
+/* gaveta do carrinho */
+.m3-veu{position:fixed;inset:0;background:rgba(28,24,20,.45);z-index:80;animation:m3veu .25s ease}
+@keyframes m3veu{from{opacity:0}}
+.m3-gaveta{position:fixed;top:0;right:0;bottom:0;width:min(420px,100%);background:var(--papel);z-index:81;display:flex;flex-direction:column;border-left:1px solid var(--tinta);animation:m3gav .32s cubic-bezier(.2,.7,.2,1);box-shadow:-20px 0 50px -20px rgba(0,0,0,.4)}
+@keyframes m3gav{from{transform:translateX(100%)}}
+.m3-gav-topo{display:flex;justify-content:space-between;align-items:center;padding:18px 20px;border-bottom:1px solid var(--tinta)}
+.m3-gav-topo b{font-family:var(--f-tit);font-weight:400;font-size:1.35rem}
+.m3-gav-topo button{background:none;border:0;font-size:1.6rem;cursor:pointer;line-height:1;color:var(--tinta);padding:4px 8px}
+.m3-gav-corpo{flex:1;overflow:auto;padding:18px 20px;display:flex;flex-direction:column;gap:18px}
+.m3-ok{background:#E6EED9;border:1px solid #6E9E2F;padding:10px 12px;font-size:.9rem}
+.m3-meta{border:1px solid var(--tinta);padding:12px 14px;background:#FBF7EE}
+.m3-meta p{margin:0 0 8px;font-size:.92rem}
+.m3-trilho{height:8px;border:1px solid var(--tinta);background:#fff;position:relative}
+.m3-trilho i{position:absolute;inset:0 auto 0 0;background:#6E9E2F;transition:width .5s}
+.m3-lista{display:flex;flex-direction:column;border-top:1px solid var(--linha)}
+.m3-lista div{display:grid;grid-template-columns:52px 1fr auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--linha);font-size:.88rem}
+.m3-lista img{width:52px;height:52px;object-fit:cover;border:1px solid var(--linha)}
+.m3-lista b{display:block;font-weight:600}.m3-lista small{color:var(--suave)}
+.m3-sug{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.m3-sug article{border:1px solid var(--tinta);background:#FBF7EE;display:flex;flex-direction:column}
+.m3-sug img{width:100%;aspect-ratio:1;object-fit:cover;border-bottom:1px solid var(--linha)}
+.m3-sug .m3-sc{padding:8px 10px 10px;display:flex;flex-direction:column;gap:4px;font-size:.84rem}
+.m3-sug button{font:inherit;font-size:.8rem;font-weight:600;border:1px solid var(--tinta);background:var(--tinta);color:var(--papel);padding:8px;cursor:pointer;margin-top:4px}
+.m3-cupom{font-size:.88rem;border:1px dashed var(--tinta);padding:10px 12px}
+.m3-gav-pe{border-top:1px solid var(--tinta);padding:16px 20px;display:flex;flex-direction:column;gap:8px}
+.m3-gav-pe .m3-tot{display:flex;justify-content:space-between;font-size:1rem}.m3-gav-pe .m3-tot b{font-family:var(--f-mono)}
+/* barra fixa */
+.m3-barra{position:fixed;left:0;right:0;bottom:0;z-index:70;background:var(--tinta);color:var(--papel);display:flex;align-items:center;gap:14px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -8px 24px -12px rgba(0,0,0,.4)}
+.m3-barra .m3-bt{flex:1;min-width:0;font-size:.84rem}
+.m3-barra .m3-bt b{display:block;font-size:.92rem}
+.m3-barra .m3-trilho{margin-top:6px;height:6px;border-color:#f2ebdd66;background:#3a332d}
+.m3-barra .m3-btn{background:var(--papel);color:var(--tinta);padding:11px 14px;font-size:.86rem;white-space:nowrap}
+body:has(.m3-barra) .whats{bottom:92px}
+@media (max-width:980px){.m3-palco .wrap{grid-template-columns:1fr;gap:30px}.m3-fatos{grid-template-columns:1fr 1fr}.m3-fatos div:nth-child(2){border-right:0}.m3-fatos div:nth-child(-n+2){border-bottom:1px solid var(--linha)}}
+@media (max-width:760px){.m3-caixa .wrap{grid-template-columns:1fr}.m3-cx-lado{align-items:stretch;text-align:left}.m3-kit{grid-template-columns:1fr}.m3-kit .m3-kt{padding:24px 20px}.m3-depos{grid-template-columns:1fr}}
+@media (max-width:600px){.m3-cena{grid-template-columns:1fr;box-shadow:8px 8px 0 var(--c)}.m3-cena .m3-foto{border-right:0;border-bottom:1px solid var(--tinta)}.m3-sabor b{font-size:1.15rem}.m3-slot{width:54px;height:54px}.m3-prat{grid-template-columns:1fr 1fr;gap:10px}.m3-item .m3-ic{padding:10px}.m3-duo{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.m3-barras i b{animation:none;width:var(--w)}.m3-gaveta,.m3-veu{animation:none}.m3-palco,.m3-cena{transition:none}}
 </style>
 </head>
 <body>
 <div class="proto"><div class="wrap">
   <a class="tag" href="#/">Protótipo<span>dados de exemplo</span></a>
-  <div class="modelos" role="group" aria-label="Modelo da página inicial"><a href="javascript:void 0" data-mod="1" onclick="trocaModelo(1)">Modelo 1</a><a href="javascript:void 0" data-mod="2" onclick="trocaModelo(2)">Modelo 2</a></div>
+  <div class="modelos" role="group" aria-label="Modelo da página inicial"><a href="javascript:void 0" data-mod="1" onclick="trocaModelo(1)">Modelo 1</a><a href="javascript:void 0" data-mod="2" onclick="trocaModelo(2)">Modelo 2</a><a href="javascript:void 0" data-mod="3" onclick="trocaModelo(3)">Modelo 3</a></div>
   <nav aria-label="Partes do protótipo">
     <a href="#/" data-area="site">Site</a>
     <a href="#/conta" data-area="conta">Minha conta</a>
@@ -1398,6 +1526,103 @@ function pgInicio2(){
   </div></section>
   ${faixaInstagram()}
   `);
+}
+
+/* ===== Modelo 3 da inicial (16/11): escolha pelo sabor, caixa de 4 e gaveta do carrinho ===== */
+let M3={linha:null,cafe:null,moagem:'Em grão',gaveta:false,ultimo:null};
+const M3_FRASE={classicos:['Chocolate e castanhas','Redondo, doce, de todo dia'],frutados:['Frutas e acidez','Vivo, fresco, que acorda'],fermentados:['Intenso e licoroso','Complexo, para tomar com calma']};
+function m3Venda(){return disponiveis().filter(c=>!ehKit(c))}
+function m3Linha(){const v=m3Venda();if(!M3.linha){const d=v.filter(c=>c.estoque>0).sort((a,b)=>(b.sca||0)-(a.sca||0))[0];M3.linha=d?d.perfil:LINHAS[0].id}return LINHAS.find(l=>l.id===M3.linha)}
+function m3Cafe(){const l=m3Linha(),cs=m3Venda().filter(c=>c.perfil===l.id);let c=cs.find(x=>x.id===M3.cafe&&x.estoque>0);if(!c)c=cs.filter(x=>x.estoque>0).sort((a,b)=>(b.sca||0)-(a.sca||0))[0]||cs[0];M3.cafe=c&&c.id;return c}
+function m3Sabor(id){M3.linha=id;M3.cafe=null;atualizar()}
+function m3Num(id){M3.cafe=id;atualizar()}
+function m3Add(id,moagem){
+  const c=cafeP(id);if(!c||c.estoque<=0)return;
+  const antes=qtdCarrinho();ESC={qtd:1,moagem:moagem||M3.moagem};
+  const t=toast;toast=()=>{};try{addCarrinho(id)}finally{toast=t}
+  if(qtdCarrinho()>antes){M3.gaveta=true;M3.ultimo={id,moagem:moagem||M3.moagem}}else toast(`Temos só ${c.estoque} pacotes desse café agora.`);
+  atualizar();setTimeout(()=>{const b=document.querySelector('.m3-gav-topo button');b&&b.focus()},50);
+}
+function m3Fecha(){M3.gaveta=false;atualizar()}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&M3.gaveta){m3Fecha()}});
+function m3ProxTorra(){const d=new Date();const add=(8-d.getDay())%7||7;d.setDate(d.getDate()+add);return d.toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'2-digit'})}
+function m3Cupom1(){return D.cupons.find(c=>c.primeira&&c.ativo&&diasAte(c.validade)>=0&&c.usos<c.limite)}
+function m3Conta(){const sub=D.carrinho.reduce((s,i)=>s+(cafeP(i.cafeId)?.preco||0)*i.qtd,0);const falta=Math.max(0,FRETE_GRATIS-sub);const barato=Math.min(...m3Venda().filter(c=>c.estoque>0).map(c=>c.preco));return{sub,falta,pacotes:falta?Math.ceil(falta/barato):0,pct:Math.min(100,sub/FRETE_GRATIS*100)}}
+function m3Meta(k){return k.falta?`Faltam <b>${fmt(k.falta)}</b> para o frete grátis${k.pacotes?`: mais ${k.pacotes} ${k.pacotes>1?'pacotes':'pacote'}`:''}.`:'<b>Frete grátis garantido.</b> Sua caixa vai sem custo de entrega.'}
+function m3Gaveta(){
+  if(!M3.gaveta)return '';
+  const k=m3Conta(), u=M3.ultimo&&cafeP(M3.ultimo.id), cup=m3Cupom1();
+  const no=new Set(D.carrinho.map(i=>i.cafeId));
+  const sug=m3Venda().filter(c=>c.estoque>0&&!no.has(c.id));const linhasNa=new Set(D.carrinho.map(i=>cafeP(i.cafeId)?.perfil));sug.sort((a,b)=>linhasNa.has(a.perfil)-linhasNa.has(b.perfil)||(b.sca||0)-(a.sca||0));sug.splice(2);
+  return `<div class="m3-veu" onclick="m3Fecha()"></div>
+  <aside class="m3-gaveta" role="dialog" aria-modal="true" aria-label="Sua caixa">
+    <div class="m3-gav-topo"><b>Sua caixa</b><button type="button" aria-label="Fechar" onclick="m3Fecha()">×</button></div>
+    <div class="m3-gav-corpo">
+      ${u?`<div class="m3-ok">${esc(u.nome)} (${esc(M3.ultimo.moagem.toLowerCase())}) entrou na caixa.</div>`:''}
+      <div class="m3-meta"><p>${m3Meta(k)}</p><div class="m3-trilho"><i style="width:${k.pct}%"></i></div></div>
+      <div class="m3-lista">${D.carrinho.map(i=>{const c=cafeP(i.cafeId);return c?`<div><img src="${c.foto}" alt=""><span><b>${esc(c.nome)}</b><small>${esc(i.moagem)} · ${i.qtd} × ${fmt(c.preco)}</small></span><span class="num">${fmt(c.preco*i.qtd)}</span></div>`:''}).join('')}</div>
+      ${sug.length&&k.falta?`<div><p style="margin:0 0 10px;font-weight:600">Complete a caixa com outra linha</p><div class="m3-sug">${sug.map(c=>{const l=LINHAS.find(x=>x.id===c.perfil);return `<article style="${varsLinha(l)}"><img src="${c.foto}" alt=""><div class="m3-sc"><b>${esc(c.nome)}</b><span>${esc(c.notas.slice(0,2).join(' · '))}</span><span class="num">${fmt(c.preco)}</span><button type="button" onclick="m3Add('${c.id}','Em grão')">Adicionar em grão</button></div></article>`}).join('')}</div></div>`:''}
+      ${cup?`<div class="m3-cupom">Primeira compra? Use o cupom <b>${esc(cup.codigo)}</b> no carrinho e ganhe ${cup.tipo==='%'?cup.valor+'%':fmt(cup.valor)} de desconto.</div>`:''}
+    </div>
+    <div class="m3-gav-pe"><div class="m3-tot"><span>Produtos</span><b>${fmt(k.sub)}</b></div>
+      <a class="m3-btn" href="#/carrinho" onclick="M3.gaveta=false">Fechar pedido</a>
+      <button type="button" class="m3-btn claro" onclick="m3Fecha()">Continuar escolhendo</button></div>
+  </aside>`;
+}
+function pgInicio3(){
+  const s=D.site, v=m3Venda(), l=m3Linha(), c=m3Cafe(), cs=v.filter(x=>x.perfil===l.id);
+  const kit=disponiveis().find(ehKit), cup=m3Cupom1(), k=m3Conta(), n=qtdCarrinho();
+  const fd=c&&fichaDe(c), pf=fd&&!fd.modelo?(fd.f.perfil||{}):null;
+  const venda=v.filter(x=>x.estoque>0), esg=v.filter(x=>x.estoque<=0);
+  const slots=[];D.carrinho.forEach(i=>{for(let q=0;q<i.qtd;q++)slots.push(cafeP(i.cafeId))});
+  const card=x=>{const lx=LINHAS.find(y=>y.id===x.perfil);return `<article class="m3-item" style="${varsLinha(lx)}"><a class="m3-im" href="#/cafe/${x.id}"><img src="${x.foto}" alt="${esc(x.nome)}" loading="lazy"></a><div class="m3-ic"><h3>${esc(x.nome)}</h3><div class="m3-n">${esc(x.notas.join(', '))}</div><div class="m3-l"><span class="m3-preco num">${fmt(x.preco)}</span>${x.sca?`<span class="m3-pt">${x.sca} pts</span>`:''}</div><div class="m3-duo"><button type="button" onclick="m3Add('${x.id}','Em grão')">Em grão</button><button type="button" onclick="m3Add('${x.id}','Moído')">Moído</button></div></div></article>`};
+  return layoutSite('',`
+  <section class="m3-palco" style="--lc:${l.cor==='#FFFFFF'?'#FFFFFF':l.cor};--c:${l.cor==='#FFFFFF'?'#D9CCB3':l.cor}"><div class="wrap">
+    <div>
+      <h1 class="m3-pergunta">Qual café você quer sentir hoje?</h1>
+      <div class="m3-sabores" role="group" aria-label="Escolha pelo sabor">${LINHAS.map(x=>`<button type="button" class="m3-sabor" style="${varsLinha(x)}" aria-pressed="${x.id===l.id}" onclick="m3Sabor('${x.id}')"><span class="m3-bola">${x.nums.join('·')}</span><span><b>${M3_FRASE[x.id]?M3_FRASE[x.id][0]:esc(x.nome)}</b><small>${esc(x.nome)}: ${M3_FRASE[x.id]?M3_FRASE[x.id][1]:esc(x.resumo)}</small></span><span class="m3-seta" aria-hidden="true">●</span></button>`).join('')}</div>
+      <p class="m3-quiz">Ainda em dúvida? <a href="#/quiz">Responda 5 perguntas</a> e a gente indica.</p>
+    </div>
+    ${c?`<article class="m3-cena" aria-live="polite">
+      <a class="m3-foto" href="#/cafe/${c.id}"><img src="${c.foto}" alt="${esc(c.nome)}">${c.sca?`<span class="m3-pts"><b>${c.sca}</b>pontos</span>`:''}</a>
+      <div class="m3-info">
+        <div class="m3-nums" role="group" aria-label="Cafés da linha ${esc(l.nome)}">${cs.map(x=>`<button type="button" aria-pressed="${x.id===c.id}" ${x.estoque<=0?'disabled title="Esgotado nesta torra"':''} onclick="m3Num('${x.id}')">${(x.nome.match(/Nº\s*(\d+)/)||[])[1]||''}</button>`).join('')}</div>
+        <h2>${esc(c.nome)}</h2>
+        <div class="m3-notas">${esc(c.notas.join(', '))}</div>
+        ${c.regiao||c.variedade?`<div class="m3-origem">${[c.variedade,c.processo,[c.regiao,c.altitude].filter(Boolean).join(', ')].filter(Boolean).map(esc).join('<br>')}</div>`:''}
+        ${pf?`<div class="m3-barras">${[['Corpo',pf.corpo],['Acidez',pf.acidez],['Doçura',pf.docura],['Intensidade',pf.intensidade]].filter(b=>b[1]!=null).map(([t,w])=>`<div><span>${t}</span><i><b style="--w:${w}%"></b></i></div>`).join('')}</div>`:''}
+        ${c.estoque>0?`<div class="m3-moagem" role="group" aria-label="Moagem">${MOAGENS.map(m=>`<button type="button" aria-pressed="${M3.moagem===m}" onclick="M3.moagem='${m}';atualizar()">${m}</button>`).join('')}</div>`:''}
+        <div class="m3-compra"><span class="m3-preco num">${fmt(c.preco)}<small>pacote de 250 g</small></span>${c.estoque>0?`<button type="button" class="m3-btn" onclick="m3Add('${c.id}')">Pôr na caixa</button>`:`<a class="m3-btn" href="#/cafe/${c.id}">Avise-me</a>`}</div>
+        ${c.estoque>0&&c.estoque<=5?`<span class="m3-ultimos">Últimos ${c.estoque} pacotes desta torra.</span>`:''}
+      </div>
+    </article>`:''}
+  </div></section>
+  <section class="m3-caixa" aria-label="Sua caixa"><div class="wrap">
+    <div class="m3-cx-txt"><b>${k.falta?`Monte uma caixa de ${n+k.pacotes} pacotes e o frete sai grátis`:'Sua caixa já tem frete grátis'}</b><p>${k.falta?`Compras acima de ${fmt(FRETE_GRATIS)} não pagam entrega, para todo o Brasil.`:'Pode completar com mais cafés ou fechar o pedido.'}${cup?` Primeira compra tem mais ${cup.tipo==='%'?cup.valor+'%':fmt(cup.valor)} com o cupom ${esc(cup.codigo)}.`:''}</p>
+      <div class="m3-slots">${Array.from({length:Math.max(slots.length+(k.falta?k.pacotes:0),4)},(_,i)=>{const x=slots[i];if(i>=6&&slots.length>6)return i===6?`<span class="m3-slot mais">+${slots.length-6}</span>`:'';if(!x)return '<span class="m3-slot" aria-hidden="true">+</span>';const lx=LINHAS.find(y=>y.id===x.perfil)||{cor:'#C9A46A'};return `<span class="m3-slot cheio" style="${varsLinha(lx)}"><img src="${x.foto}" alt="${esc(x.nome)}"></span>`}).join('')}</div></div>
+    <div class="m3-cx-lado">${n?`<span class="m3-preco num">${fmt(k.sub)}</span><a class="m3-btn" href="#/carrinho">Fechar pedido</a>`:`<a class="m3-btn claro" href="#m3-prat" onclick="event.preventDefault();document.getElementById('m3-prat').scrollIntoView({behavior:'smooth'})">Ver todos os cafés</a>`}</div>
+  </div></section>
+  <div class="m3-fatos"><div><b>Torra toda segunda</b>Próxima: ${esc(m3ProxTorra())}</div><div><b>Frete grátis acima de ${fmt(FRETE_GRATIS)}</b>Entrega para todo o Brasil</div><div><b>Pix ou cartão</b>Pagamento pelo Mercado Pago</div><div><b>Sem criar conta</b>Compra em poucos passos</div></div>
+  <section class="m3-sec" id="m3-prat"><div class="wrap">
+    <h2>Todos os cafés à venda</h2><p class="m3-lead">Escolha em grão ou moído e o pacote vai direto para a sua caixa.</p>
+    <div class="m3-prat">${venda.map(card).join('')}</div>
+    ${esg.length?`<div class="m3-esgot">Esgotados nesta torra: ${esg.map(x=>`<a href="#/cafe/${x.id}">${esc(x.nome)}</a>`).join(', ')}. Abra o café e peça para avisarmos quando voltar.</div>`:''}
+  </div></section>
+  ${kit?`<section class="m3-sec" style="padding-top:0"><div class="wrap"><div class="m3-kit"><img src="${kit.foto}" alt="${esc(kit.nome)}" loading="lazy"><div class="m3-kt"><h2>Não sabe por onde começar?</h2><p>O ${esc(kit.nome.toLowerCase())} traz ${esc(kit.unidade||'')}: três de cada linha. Você prova tudo sem moedor nem filtro e descobre a sua.</p><span class="m3-preco num">${fmt(kit.preco)}</span><button type="button" class="m3-btn" onclick="m3Add('${kit.id}','Sachês prontos')">Pôr o kit na caixa</button></div></div></div></section>`:''}
+  <section class="m3-sec" style="padding-top:0"><div class="wrap">
+    <h2>Quem já provou</h2><p class="m3-lead">O que os clientes contam depois da primeira caixa.</p>
+    <div class="m3-depos">${s.depoimentos.slice(0,3).map(d=>`<figure><blockquote>“${esc(d.texto)}”</blockquote><cite>${esc(d.nome)}</cite></figure>`).join('')}</div>
+  </div></section>
+  <section class="secao" style="padding-top:0"><div class="wrap">
+    <div class="teaser-hist">
+      <figure><img src="/img/benni-kraft.jpg" alt="Pacotes de café Benni numerados" loading="lazy"></figure>
+      <div><h2>Quando o café voltou à nossa família</h2>
+        <p>Em 1975, a geada negra levou o cafezal das famílias Servilieri e Barizon, no Paraná. Mais de cinquenta anos depois, o Gerson trouxe o café de volta para a família. Assim nasceu a Benni.</p>
+        <a class="btn btn-linha" style="color:var(--cafe)" href="#/historia">Ler a história</a></div>
+    </div>
+  </div></section>
+  ${n&&!M3.gaveta?`<div class="m3-barra"><div class="m3-bt"><b>${n} ${n>1?'pacotes':'pacote'} · ${fmt(k.sub)}</b>${k.falta?`Faltam ${fmt(k.falta)} para o frete grátis`:'Frete grátis garantido'}<div class="m3-trilho"><i style="width:${k.pct}%"></i></div></div><button type="button" class="m3-btn" onclick="M3.gaveta=true;atualizar()">Ver caixa</button></div>`:''}
+  ${m3Gaveta()}`);
 }
 function blocoFazenda(){
   const p=D.produtores[0]; if(!p) return '';
@@ -2749,13 +2974,13 @@ function faixaInstagram(){
 
 /* ============ roteador ============ */
 /* 16/11: seletor Modelo 1 (inicial atual) × Modelo 2 (focada em venda) na barra do protótipo */
-let MODELO=1;try{MODELO=+localStorage.getItem('benni_modelo')===2?2:1}catch(e){}
-function trocaModelo(n){MODELO=n;try{localStorage.setItem('benni_modelo',String(n))}catch(e){}if(location.hash===''||location.hash==='#/'||location.hash==='#/m2'){location.hash='#/';render()}else location.hash='#/'}
+let MODELO=1;try{const m=+localStorage.getItem('benni_modelo');MODELO=[1,2,3].includes(m)?m:1}catch(e){}
+function trocaModelo(n){MODELO=n;try{localStorage.setItem('benni_modelo',String(n))}catch(e){}if(location.hash===''||location.hash==='#/'||location.hash==='#/m2'||location.hash==='#/m3'){location.hash='#/';render()}else location.hash='#/'}
 function render(){
   const {partes,chave,q}=rota(),a=partes[0]||'';
   const area=a==='admin'?'admin':a==='conta'?'conta':'site';
   document.querySelectorAll('.proto nav a').forEach(x=>x.setAttribute('aria-current',x.dataset.area===area));
-  document.querySelectorAll('.proto .modelos a').forEach(x=>x.setAttribute('aria-current',+x.dataset.mod===(a==='m2'?2:MODELO)));
+  document.querySelectorAll('.proto .modelos a').forEach(x=>x.setAttribute('aria-current',+x.dataset.mod===(a==='m2'?2:a==='m3'?3:MODELO)));
   let h;
   if(a==='admin'){
     if(!ADM_LOGADO)h=pgEntrar();
@@ -2776,7 +3001,8 @@ function render(){
   else if(a==='preparo')h=(partes[1]==='avancado'||partes[1]==='avancado2')?pgPreparoAvancado():pgPreparoBasico(partes[1]);
   else if(a==='legal')h=pgLegal(partes[1]);
   else if(a==='m2'){MODELO=2;try{localStorage.setItem('benni_modelo','2')}catch(e){}h=pgInicio2()} /* link direto do modelo 2 */
-  else h=MODELO===2?pgInicio2():pgInicio();
+  else if(a==='m3'){MODELO=3;try{localStorage.setItem('benni_modelo','3')}catch(e){}h=pgInicio3()}
+  else h=MODELO===3?pgInicio3():MODELO===2?pgInicio2():pgInicio();
   if(h==='')return;
   $('#app').innerHTML=h;
   const titulos={cafes:'Nossos cafés',cafe:cafeP(partes[1])?.nome,quiz:'Qual café é a sua cara?',clube:CLUBE_ON?'Clube Benni':'Nossos cafés',historia:'Nossa história',sabores:'Guia de sabores',c:'Seu café',pagar:'Pagar seu café',preparo:'Como preparar',carrinho:'Carrinho',checkout:'Finalizar compra',conta:'Minha conta',admin:'Painel do dono'};
