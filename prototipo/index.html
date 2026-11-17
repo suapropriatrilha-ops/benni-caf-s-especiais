@@ -770,6 +770,25 @@ label.campo{display:flex;flex-direction:column;gap:6px;font-family:var(--f-mono)
 .linha-nums{display:flex;gap:8px}
 .linha-nums span{width:46px;height:46px;border-radius:50%;border:1.5px solid var(--tinta);display:flex;align-items:center;justify-content:center;font-family:var(--f-tit);font-size:1.25rem;background:var(--papel)}
 .linha-res{margin:14px 0 0;font-family:var(--f-mono);font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--suave)}
+.gs-topo{display:grid;grid-template-columns:1fr 1.1fr;gap:48px;align-items:start}
+.gs-sub{font-family:var(--f-tit);font-style:italic;font-size:1.5rem;color:var(--suave);margin:0}
+.gs-texto p{font-size:1.06rem;line-height:1.65;margin:0 0 14px;max-width:38em}
+.gs-texto .nota-guia{margin-top:22px}
+.linha-dif{grid-column:1/-1;border-top:1px solid var(--tinta);padding:28px 28px 30px 40px;box-shadow:inset 10px 0 0 var(--c),inset 11px 0 0 rgba(28,24,20,.28)}
+.linha-dif h3{font-family:var(--f-tit);font-weight:400;font-size:1.7rem;margin:0 0 6px}
+.ld-txt{color:var(--suave);margin:0 0 20px;max-width:46em}
+.ld-cafes{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.ld-cafe{display:flex;flex-direction:column;border:1px solid var(--tinta);background:#FBF7EE;text-decoration:none;color:var(--tinta);transition:transform .2s}
+.ld-cafe:hover{transform:translateY(-3px)}
+.ld-cafe img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;border-bottom:1px solid var(--tinta)}
+.ld-cafe>div{padding:16px 18px 18px;display:flex;flex-direction:column;gap:6px;flex:1}
+.ld-n{font-size:.78rem;letter-spacing:.1em;color:var(--suave)}
+.ld-cafe b{font-family:var(--f-tit);font-weight:400;font-style:italic;font-size:1.45rem;line-height:1.1}
+.ld-cafe p{margin:0;font-size:.94rem;line-height:1.5}
+.ld-cafe em{font-family:var(--f-tit);font-size:1.02rem;color:var(--suave);flex:1}
+.ld-vago{border-style:dashed;background:transparent}.ld-vago:hover{transform:none}.ld-vg-ic{aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;border-bottom:1px dashed var(--tinta);font-family:var(--f-tit);font-size:4rem;color:var(--fraco)}
+.ld-pe{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--linha);padding-top:10px;margin-top:6px;font-weight:600;font-size:.9rem}
+@media (max-width:860px){.gs-topo{grid-template-columns:1fr;gap:20px}.ld-cafes{grid-template-columns:1fr}.linha-dif{padding:22px 18px 24px 26px}}
 .linha-corpo{padding:30px 28px;display:flex;flex-direction:column;justify-content:center}
 .linha-corpo ul{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column}
 .linha-corpo li{position:relative;padding:10px 0 10px 30px;border-bottom:1px solid var(--linha);font-size:1.02rem}
@@ -1208,7 +1227,12 @@ const MESES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','
 let FIN_MES=0, FILTRO_CLI='todos', VENDA=null, IG_ABA='posts';
 /* linhas sensoriais (guia de sabores enviado pelo cliente, 14/11) */
 const LINHAS=[
-  {id:'classicos',nome:'Clássicos',nums:[1,2,3],cor:'#FFFFFF',fundo:'#F7F3EA',ck:'#1C1814',resumo:'Tradicionais e equilibrados',itens:['Cafés mais tradicionais e equilibrados.','Acidez baixa ou ausente.','Notas de chocolate, caramelo, amêndoas e castanhas.','Variações de intensidade, corpo e equilíbrio.']},
+  {id:'classicos',nome:'Clássicos',nums:[1,2,3],cor:'#FFFFFF',fundo:'#F7F3EA',ck:'#1C1814',resumo:'Tradicionais e equilibrados',itens:['Cafés com sabores familiares ao paladar brasileiro.','Acidez suave e equilibrada.','Notas de chocolate, caramelo, amêndoas, castanhas e madeira.','Variações de intensidade, corpo, doçura e finalização.'],
+   /* texto do cliente (Gerson, 17/11) */
+   dif:{titulo:'O que diferencia os cafés 1, 2 e 3?',texto:'Nesta linha, as principais diferenças estão na intensidade, no corpo, na doçura e no sabor que permanece na boca após o gole (retrogosto).',cafes:[
+     {id:'n1',titulo:'Intenso e encorpado',desc:'Sabor marcante, notas amadeiradas e finalização persistente.',frase:'O tradicional cafezão brasileiro.'},
+     {id:'n2',titulo:'Doce e equilibrado',desc:'Menos intenso, com maior percepção de doçura, corpo equilibrado e finalização agradável.',frase:'Equilíbrio e doçura no dia a dia.'},
+     {id:'n3',titulo:'Intenso e achocolatado',desc:'Torra média-escura, notas de chocolate meio amargo, caramelo e um discreto toque frutado e cítrico.',frase:'Para quem aprecia cafés fortes e ricos em sabor.'}]}},
   {id:'frutados',nome:'Frutados',nums:[4,5,6],cor:'#E07B2C',resumo:'Vibrantes, com acidez presente',itens:['Cafés vibrantes, com acidez presente e equilibrada.','Doçura e notas de frutas variadas (cítricas, vermelhas, tropicais, entre outras).','Explora diferentes frutas, intensidade e equilíbrio.']},
   {id:'fermentados',nome:'Fermentados',nums:[7,8,9],cor:'#6E9E2F',resumo:'Intensos, complexos e licorosos',itens:['Cafés mais intensos e complexos.','Acidez presente e marcante.','Muito aromáticos, com corpo licoroso.','Variações nas notas de frutas (cítricas, vermelhas, tropicais, vinho, entre outras).']}
 ];
@@ -2331,18 +2355,25 @@ function fraseLinhas(){
   </div></section>`;
 }
 function pgSabores(){
-  return layoutSite('sabores',`<section class="hero guia-topo"><div class="wrap" style="grid-template-columns:1fr">
-    <div style="max-width:860px">
+  return layoutSite('sabores',`<section class="hero guia-topo"><div class="wrap gs-topo">
+    <div>
       <span class="rot">Guia de sabores</span>
-      <h1 class="h1-guia">${D.site.heroTitulo}</h1>
-      <p class="lead">${esc(D.site.heroSub)}</p>
-      ${D.site.heroNota?`<p class="nota-guia"><span class="rot">Como ler o número</span>${esc(D.site.heroNota)}</p>`:''}
+      <h1 class="h1-guia">Descubra seu perfil de café</h1>
+      <p class="gs-sub">O fascinante universo dos cafés especiais</p>
+    </div>
+    <div class="gs-texto">
+      <p>O café é um fruto e, como todo produto da natureza, está em constante transformação. O clima, o solo, a altitude, a safra e os processos pós-colheita influenciam diretamente seus aromas e sabores.</p>
+      <p>Um mesmo café, cultivado pelo mesmo produtor, pode apresentar características diferentes a cada safra. E é justamente isso que torna o universo dos cafés especiais tão fascinante.</p>
+      <p>Na BENNI, nossa numeração representa perfis sensoriais, e não produtores ou lotes específicos. A cada chegada de novos grãos, buscamos preservar a identidade sensorial de cada número, mas algumas características e notas de sabor podem mudar.</p>
+      <p class="nota-guia"><span class="rot">Ao escolher seu café</span>Consulte sempre as notas sensoriais do lote disponível. Permita-se descobrir novos sabores.</p>
     </div></div></section>
   <nav class="guia-indice" aria-label="Linhas de sabor"><div class="wrap">${LINHAS.map(l=>`<a href="javascript:void 0" onclick="document.getElementById('linha-${l.id}').scrollIntoView({behavior:'smooth',block:'start'})" style="${varsLinha(l)}"><b class="num">${l.nums.join(' · ')}</b>${esc(l.nome)}</a>`).join('')}</div></nav>
   <section class="secao"><div class="wrap"><div class="linhas">
     ${LINHAS.map((l,i)=>`<article class="linha" id="linha-${l.id}" style="${varsLinha(l)}">
       <div class="linha-cab"><span class="rot">Linha ${String(i+1).padStart(2,'0')}</span><h2>${esc(l.nome)}</h2><div class="linha-nums">${l.nums.map(n=>`<span class="num">${n}</span>`).join('')}</div><p class="linha-res">${esc(l.resumo)}</p></div>
       <div class="linha-corpo"><span class="rot" style="color:var(--suave)">Perfil da linha</span><ul>${l.itens.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>
+      ${l.dif?`<div class="linha-dif"><h3>${esc(l.dif.titulo)}</h3><p class="ld-txt">${esc(l.dif.texto)}</p>
+        <div class="ld-cafes">${l.dif.cafes.map(d=>{if(d.vago)return `<div class="ld-cafe ld-vago"><div class="ld-vg-ic" aria-hidden="true">?</div><div><span class="ld-n num">${d.num?'Nº '+d.num:'Em breve'}</span><b>${esc(d.titulo||'Perfil em busca')}</b>${d.desc?`<p>${esc(d.desc)}</p>`:''}<em>Estamos à procura do café certo para integrar esta linha.</em></div></div>`;const c=cafeP(d.id);const n=(c&&c.nome.match(/Nº\s*(\d+)/)||[])[1]||'';return `<a class="ld-cafe" href="#/cafe/${d.id}">${c&&c.foto?`<img src="${c.foto}" alt="" loading="lazy">`:''}<div><span class="ld-n num">Nº ${n}</span><b>${esc(d.titulo)}</b><p>${esc(d.desc)}</p><em>${esc(d.frase)}</em>${c?`<span class="ld-pe"><span class="num">${fmt(c.preco)}</span><span>${c.estoque>0?'Ver café':'Esgotado · avise-me'}</span></span>`:''}</div></a>`}).join('')}</div></div>`:''}
     </article>`).join('')}
   </div>
   </div></section>
