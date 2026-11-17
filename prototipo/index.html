@@ -774,6 +774,12 @@ label.campo{display:flex;flex-direction:column;gap:6px;font-family:var(--f-mono)
 .gs-sub{font-family:var(--f-tit);font-style:italic;font-size:1.5rem;color:var(--suave);margin:0}
 .gs-texto p{font-size:1.06rem;line-height:1.65;margin:0 0 14px;max-width:38em}
 .gs-texto .nota-guia{margin-top:22px}
+.gs-busca{display:grid;grid-template-columns:1fr 1.3fr;gap:48px;margin-top:64px;padding-top:40px;border-top:1px solid var(--tinta)}
+.gs-busca h2{font-family:var(--f-tit);font-weight:340;font-size:clamp(2rem,4vw,3rem);line-height:1.05;margin:0}
+.gs-busca p{font-size:1.06rem;line-height:1.65;margin:0 0 14px;max-width:38em}
+.gs-busca .gs-frase{font-family:var(--f-tit);font-style:italic;font-size:1.45rem;line-height:1.35;margin-top:22px}
+.gs-busca .gs-ass{font-family:var(--f-tit);font-size:1.05rem;color:var(--suave);margin:0}
+@media (max-width:860px){.gs-busca{grid-template-columns:1fr;gap:16px;margin-top:44px}}
 .linha-dif{grid-column:1/-1;border-top:1px solid var(--tinta);padding:28px 28px 30px 40px;box-shadow:inset 10px 0 0 var(--c),inset 11px 0 0 rgba(28,24,20,.28)}
 .linha-dif h3{font-family:var(--f-tit);font-weight:400;font-size:1.7rem;margin:0 0 6px}
 .ld-txt{color:var(--suave);margin:0 0 20px;max-width:46em}
@@ -1239,7 +1245,12 @@ const LINHAS=[
      {id:'n4',titulo:'Frutas amarelas e cítricas',desc:'Notas de toranja, pêssego e rapadura, com doçura elevada e acidez cítrica refrescante.',frase:'Doce, vibrante e refrescante.'},
      {id:'n5',titulo:'Frutas vermelhas maduras',desc:'Notas de morango e cereja, com doçura elevada que remete às frutas bem maduras.',frase:'Doce, aromático e envolvente.'},
      {vago:true,num:6,tag:'Em seleção',titulo:'Uma nova descoberta',desc:'Estamos em busca de um novo perfil sensorial para completar nossa linha de frutados.',frase:'Novos sabores estão por vir.'}]}},
-  {id:'fermentados',nome:'Fermentados',nums:[7,8,9],cor:'#6E9E2F',resumo:'Intensos, complexos e licorosos',itens:['Cafés mais intensos e complexos.','Acidez presente e marcante.','Muito aromáticos, com corpo licoroso.','Variações nas notas de frutas (cítricas, vermelhas, tropicais, vinho, entre outras).']}
+  {id:'fermentados',nome:'Fermentados',nums:[7,8,9],cor:'#6E9E2F',resumo:'Intensos, complexos e licorosos',itens:['Cafés submetidos a processos de fermentação que favorecem o desenvolvimento de aromas e sabores diferenciados.','Alta complexidade sensorial, com acidez que pode ser marcante.','Aromas intensos, com possibilidade de corpo licoroso e finalização persistente.','Notas de frutas brancas, vermelhas, cítricas, tropicais e até mesmo notas que remetem a vinhos e licores.'],
+   /* texto do cliente (Gerson, 17/11) */
+   dif:{titulo:'O que diferencia os cafés 7, 8 e 9?',texto:'Nesta linha, as principais diferenças estão nos processos de fermentação e nas características sensoriais que eles ajudam a desenvolver. Cada processo pode proporcionar uma experiência diferente de aromas, sabores, corpo e acidez.',cafes:[
+     {id:'n7',tag:'Fermentação anaeróbica',titulo:'Intenso e licoroso',desc:'Notas de cacau e frutas brancas, com sabor intenso, corpo licoroso e grande complexidade sensorial.',frase:'Intensidade e complexidade a cada gole.'},
+     {id:'n8',tag:'Fermentação aeróbica',titulo:'Frutado e vinoso',desc:'Notas de uvas e características que remetem ao vinho tinto. Um café aromático, complexo e com perfil vinoso marcante.',frase:'Uma experiência que remete ao universo dos vinhos.'},
+     {vago:true,num:9,tag:'Em seleção',titulo:'Uma nova descoberta',desc:'Estamos estudando novos cafés e processos de fermentação em busca de uma nova experiência sensorial para esta linha.',frase:'Novos sabores estão por vir.'}]}}
 ];
 const varsLinha=l=>`--c:${l.cor};--ck:${l.ck||l.cor};${l.fundo?`--f:${l.fundo};`:''}`;
 const soDig=t=>String(t||'').replace(/\D/g,'');
@@ -2378,8 +2389,17 @@ function pgSabores(){
       <div class="linha-cab"><span class="rot">Linha ${String(i+1).padStart(2,'0')}</span><h2>${esc(l.nome)}</h2><div class="linha-nums">${l.nums.map(n=>`<span class="num">${n}</span>`).join('')}</div><p class="linha-res">${esc(l.resumo)}</p></div>
       <div class="linha-corpo"><span class="rot" style="color:var(--suave)">Perfil da linha</span><ul>${l.itens.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>
       ${l.dif?`<div class="linha-dif"><h3>${esc(l.dif.titulo)}</h3><p class="ld-txt">${esc(l.dif.texto)}</p>
-        <div class="ld-cafes">${l.dif.cafes.map(d=>{if(d.vago)return `<div class="ld-cafe ld-vago"><div class="ld-vg-ic" aria-hidden="true">?</div><div><span class="ld-n num">${d.num?'Nº '+d.num:''}${d.tag?' · '+esc(d.tag):''}</span><b>${esc(d.titulo||'Perfil em busca')}</b>${d.desc?`<p>${esc(d.desc)}</p>`:''}<em>${esc(d.frase||'Estamos à procura do café certo para integrar esta linha.')}</em></div></div>`;const c=cafeP(d.id);const n=(c&&c.nome.match(/Nº\s*(\d+)/)||[])[1]||'';return `<a class="ld-cafe" href="#/cafe/${d.id}">${c&&c.foto?`<img src="${c.foto}" alt="" loading="lazy">`:''}<div><span class="ld-n num">Nº ${n}</span><b>${esc(d.titulo)}</b><p>${esc(d.desc)}</p><em>${esc(d.frase)}</em>${c?`<span class="ld-pe"><span class="num">${fmt(c.preco)}</span><span>${c.estoque>0?'Ver café':'Esgotado · avise-me'}</span></span>`:''}</div></a>`}).join('')}</div></div>`:''}
+        <div class="ld-cafes">${l.dif.cafes.map(d=>{if(d.vago)return `<div class="ld-cafe ld-vago"><div class="ld-vg-ic" aria-hidden="true">?</div><div><span class="ld-n num">${d.num?'Nº '+d.num:''}${d.tag?' · '+esc(d.tag):''}</span><b>${esc(d.titulo||'Perfil em busca')}</b>${d.desc?`<p>${esc(d.desc)}</p>`:''}<em>${esc(d.frase||'Estamos à procura do café certo para integrar esta linha.')}</em></div></div>`;const c=cafeP(d.id);const n=(c&&c.nome.match(/Nº\s*(\d+)/)||[])[1]||'';return `<a class="ld-cafe" href="#/cafe/${d.id}">${c&&c.foto?`<img src="${c.foto}" alt="" loading="lazy">`:''}<div><span class="ld-n num">Nº ${n}${d.tag?' · '+esc(d.tag):''}</span><b>${esc(d.titulo)}</b><p>${esc(d.desc)}</p><em>${esc(d.frase)}</em>${c?`<span class="ld-pe"><span class="num">${fmt(c.preco)}</span><span>${c.estoque>0?'Ver café':'Esgotado · avise-me'}</span></span>`:''}</div></a>`}).join('')}</div></div>`:''}
     </article>`).join('')}
+  </div>
+  <div class="gs-busca">
+    <h2>Sempre em busca de novos sabores</h2>
+    <div>
+      <p>Acreditamos que cada café tem sua própria identidade. Por isso, estamos constantemente estudando, degustando e selecionando novos grãos.</p>
+      <p>Nosso catálogo está vivo, acompanha as safras e evolui com nossas descobertas.</p>
+      <p class="gs-frase">Não escolhemos cafés para preencher nosso catálogo. Escolhemos cafés que merecem fazer parte dele.</p>
+      <p class="gs-ass">BENNI · Cafés com afeto</p>
+    </div>
   </div>
   </div></section>
   <section class="secao kraft"><div class="wrap guia-preparo">
