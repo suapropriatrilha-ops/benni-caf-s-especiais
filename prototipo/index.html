@@ -855,6 +855,7 @@ label.campo{display:flex;flex-direction:column;gap:6px;font-family:var(--f-mono)
 .m2-provas{display:flex;gap:26px;margin-top:34px;padding-top:22px;border-top:1px solid #f2ebdd2e;flex-wrap:wrap}
 .m2-provas div{font-family:var(--f-mono);font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:#e9e0cebb}
 .m2-provas b{display:block;font-family:var(--f-tit);font-size:1.7rem;letter-spacing:0;text-transform:none;color:var(--papel);font-weight:340}
+.m2-provas .m2-off b{color:var(--ouro)}.m2-provas .m2-off span{color:var(--papel);border:1px dashed #f2ebdd77;padding:1px 6px;margin-left:2px}
 .m2-dest{background:var(--papel);color:var(--tinta);display:grid;grid-template-columns:1.1fr 1fr;border:1px solid #f2ebdd55;box-shadow:0 30px 60px -30px #000}
 .m2-dest .m2-foto{position:relative;background:#E9E0CE;border-right:1px solid var(--tinta);min-height:100%}
 .m2-dest .m2-foto{display:flex;align-items:center;background:#EFEAE2}
@@ -1027,7 +1028,7 @@ function dadosPadrao(){
       {id:'a8',clienteId:'c10',plano:'sempre',qtd:1,cafeId:'n5',moagem:'Moído para coado',situacao:'cancelada',proxima:null,desde:dia(-210)}
     ],
     cupons:[
-      {codigo:'BEMVINDO10',tipo:'%',valor:10,validade:dia(60),limite:200,usos:37,ativo:true},
+      {codigo:'BEMVINDO10',tipo:'%',valor:10,validade:dia(60),limite:200,usos:37,ativo:true,primeira:true},
       {codigo:'AMIGO5',tipo:'%',valor:5,validade:dia(90),limite:300,usos:4,ativo:true,embalagem:true},
       {codigo:'CLUBE15',tipo:'%',valor:15,validade:dia(25),limite:100,usos:12,ativo:true},
       {codigo:'CAFE20',tipo:'R$',valor:20,validade:dia(-5),limite:50,usos:50,ativo:false}
@@ -1098,6 +1099,7 @@ novosPadrao(D);
 {const d0=dadosPadrao();['n1','n2','n4','n5','n6','n7','n8','n9','kit-drip'].forEach(id=>{const v=D.cafes.find(c=>c.id===id),n=d0.cafes.find(c=>c.id===id);if(v&&n&&String(v.foto).indexOf('-real')<0&&String(v.foto).indexOf('-fv')<0){['foto','ficha','notas','descricao','regiao','variedade','processo','torra','altitude','sca','unidade'].forEach(k=>v[k]=n[k])}else if(v&&n&&v.foto!==n.foto&&/benni-0[1-9](-real)?\.jpg$/.test(v.foto)){v.foto=n.foto;v.ficha=n.ficha}})}
 {const k=D.cafes.find(c=>c.id==='kit-drip'),k0=dadosPadrao().cafes.find(c=>c.id==='kit-drip');if(k&&k0&&(k.notas||[]).includes('Nº 1 · 5 · 8 · 11')){k.notas=k0.notas;k.descricao=k0.descricao}}
 if(D.cupons&&!D.cupons.some(c=>c.embalagem))D.cupons.splice(1,0,{codigo:'AMIGO5',tipo:'%',valor:5,validade:new Date(Date.now()+90*864e5).toISOString(),limite:300,usos:4,ativo:true,embalagem:true});
+{const b=(D.cupons||[]).find(c=>c.codigo==='BEMVINDO10');if(b&&b.primeira==null)b.primeira=true} /* 16/11: BEMVINDO10 só na 1ª compra */
 if(D.site&&D.site.heroFoto==='/img/benni-lata.jpg')D.site.heroFoto='/img/benni-kraft.jpg';
 /* 14/11: topo passa a explicar as linhas de sabor */
 if(D.site&&D.site.heroTitulo==='Café é vida, <em>é futuro.</em>'){D.site.heroTitulo='Como entender os sabores dos cafés <em>Benni</em>';D.site.heroSub='Nossos cafés são organizados em linhas sensoriais, identificadas por números.'}
@@ -1344,7 +1346,7 @@ function pgInicio2(){
       <h1>Do clássico<br><em>ao complexo</em></h1>
       <p class="lead">Nove cafés especiais em três linhas de sabor, numerados para você escolher sem erro. Torrados na semana e entregues em todo o Brasil.</p>
       <div class="cta"><a class="btn btn-claro" href="#/cafes">Comprar café</a><a class="btn btn-vazado" href="#/quiz">Qual é o meu?</a></div>
-      <div class="m2-provas">${pts.length?`<div><b>${Math.min(...pts)}–${Math.max(...pts)}</b>pontos SCA</div>`:''}<div><b>3</b>linhas de sabor</div><div><b>R$ ${FRETE_GRATIS}</b>frete grátis acima</div></div>
+      <div class="m2-provas">${pts.length?`<div><b>${Math.min(...pts)}–${Math.max(...pts)}</b>pontos SCA</div>`:''}${(()=>{const b=D.cupons.find(c=>c.primeira&&c.ativo&&diasAte(c.validade)>=0&&c.usos<c.limite);return b?`<div class="m2-off"><b>${b.tipo==='%'?b.valor+'% off':fmt(b.valor)+' off'}</b>na 1ª compra · cupom <span>${esc(b.codigo)}</span></div>`:'<div><b>3</b>linhas de sabor</div>'})()}<div><b>R$ ${FRETE_GRATIS}</b>frete grátis acima</div></div>
     </div>
     <article class="m2-dest" style="${varsLinha(ld)}">
       <a class="m2-foto" href="#/cafe/${dest.id}"><img src="${dest.foto}" alt="${esc(dest.nome)}"><span class="m2-selo">Destaque da semana</span>${m2Pts(dest)}</a>
@@ -1666,6 +1668,7 @@ function pagar(f,botao){
   const n=f.cpf.value.replace(/\D/g,'');
   CHK.dados={nome:f.nome.value,email:f.email.value,cpf:f.cpf.value,cidade:f.cidade.value,rua:f.rua.value};
   if(n.length!==11){CHK.erro='O CPF precisa ter 11 números.';atualizar();return}
+  {const cv=cupomValido(CHK.cupom,0);if(cv.cupom&&cv.cupom.primeira){const em=String(CHK.dados.email).trim().toLowerCase(),cli=D.clientes.find(c=>String(c.email).toLowerCase()===em),ped=cli&&D.pedidos.find(p=>p.clienteId===cli.id);if(ped){CHK.cupom='';CHK.erroCupom=`O cupom ${cv.cupom.codigo} vale só na primeira compra, e este e-mail já comprou com a gente em ${fData(ped.data)}. Tiramos o desconto do pedido.`;CHK.erro=CHK.erroCupom;atualizar();return}}}
   const acao=botao&&botao.value;
   if(CHK.pagamento==='pix'){CHK.erro='';CHK.etapa='pix';atualizar();return}
   if(acao==='recusa'){CHK.erro='O banco recusou o cartão: saldo ou limite insuficiente. Tente outro cartão ou pague com Pix, que é aprovado na hora.';atualizar();return}
@@ -2376,13 +2379,14 @@ function lerFoto(input,cb){
 function admCupons(){
   return layoutAdm('cupons',`<div class="tit"><div><h1>Cupons</h1><p>Teste no site: aplique um cupom no carrinho.</p></div></div>
     <div class="duas"><section class="painel"><div class="rola"><table class="tab"><thead><tr><th>Código</th><th>Desconto</th><th>Embalagem</th><th>Validade</th><th>Usos</th><th>Situação</th><th></th></tr></thead><tbody>
-    ${D.cupons.map((c,i)=>{const venc=diasAte(c.validade)<0,esgot=c.usos>=c.limite;return `<tr><td><b>${esc(c.codigo)}</b></td><td>${c.tipo==='%'?c.valor+'%':fmt(c.valor)}</td><td>${c.embalagem?'<span class="st ok">vale</span>':'<span class="sub" style="font-size:.85rem">não</span>'}</td><td>${fData(c.validade)}</td><td class="num">${c.usos} de ${c.limite}</td><td>${!c.ativo?'<span class="st cinza">desativado</span>':venc?'<span class="st alerta">vencido</span>':esgot?'<span class="st ouro">esgotado</span>':'<span class="st ok">valendo</span>'}</td><td style="white-space:nowrap"><button class="btn-txt" onclick="D.cupons[${i}].ativo=!D.cupons[${i}].ativo;salvar();atualizar()">${c.ativo?'Desativar':'Ativar'}</button> <button class="btn-txt" onclick="D.cupons.splice(${i},1);salvar();toast('Cupom removido.');atualizar()">Remover</button></td></tr>`}).join('')}
+    ${D.cupons.map((c,i)=>{const venc=diasAte(c.validade)<0,esgot=c.usos>=c.limite;return `<tr><td><b>${esc(c.codigo)}</b>${c.primeira?'<br><span class="sub" style="font-size:.78rem">só na 1ª compra</span>':''}</td><td>${c.tipo==='%'?c.valor+'%':fmt(c.valor)}</td><td>${c.embalagem?'<span class="st ok">vale</span>':'<span class="sub" style="font-size:.85rem">não</span>'}</td><td>${fData(c.validade)}</td><td class="num">${c.usos} de ${c.limite}</td><td>${!c.ativo?'<span class="st cinza">desativado</span>':venc?'<span class="st alerta">vencido</span>':esgot?'<span class="st ouro">esgotado</span>':'<span class="st ok">valendo</span>'}</td><td style="white-space:nowrap"><button class="btn-txt" onclick="D.cupons[${i}].ativo=!D.cupons[${i}].ativo;salvar();atualizar()">${c.ativo?'Desativar':'Ativar'}</button> <button class="btn-txt" onclick="D.cupons.splice(${i},1);salvar();toast('Cupom removido.');atualizar()">Remover</button></td></tr>`}).join('')}
     </tbody></table></div></section>
     <form class="painel" onsubmit="event.preventDefault();novoCupom(this)" style="display:flex;flex-direction:column;gap:14px"><h2>Novo cupom</h2>
       <label class="campo">Código<input name="codigo" required placeholder="Ex.: PRIMEIRACOMPRA" style="text-transform:uppercase"></label>
       <div class="grade-campos" style="grid-template-columns:1fr 1fr"><label class="campo">Tipo<select name="tipo"><option value="%">Porcentagem</option><option value="R$">Valor fixo (R$)</option></select></label><label class="campo">Valor<input name="valor" type="number" min="1" step="0.01" required value="10"></label>
       <label class="campo">Válido até<input name="validade" type="date" required value="${dia(30).slice(0,10)}"></label><label class="campo">Limite de usos<input name="limite" type="number" min="1" required value="100"></label></div>
       <label style="display:flex;gap:10px;align-items:flex-start;font-size:.92rem"><input type="checkbox" name="embalagem" style="margin-top:4px"><span><b>Vale no QR da embalagem</b><br><span class="sub">Quem recebeu o café para pagar depois pode usar este cupom. Deixe desmarcado para o preço combinado não cair.</span></span></label>
+      <label style="display:flex;gap:10px;align-items:flex-start;font-size:.92rem"><input type="checkbox" name="primeira" style="margin-top:4px"><span><b>Só na primeira compra</b><br><span class="sub">Quem já comprou com o mesmo e-mail não consegue usar. Um cupom assim, ativo, aparece no topo do Modelo 2 da inicial.</span></span></label>
       <p id="erro-cupom"></p>
       <button class="btn btn-cafe">Criar cupom</button></form></div>`);
 }
@@ -2390,7 +2394,7 @@ function novoCupom(f){
   const cod=f.codigo.value.trim().toUpperCase().replace(/\s+/g,'');
   if(D.cupons.some(c=>c.codigo===cod)){$('#erro-cupom').outerHTML=`<div class="erro" id="erro-cupom">Já existe um cupom ${esc(cod)}. Escolha outro código.</div>`;return}
   const v=+f.valor.value;if(f.tipo.value==='%'&&v>100){$('#erro-cupom').outerHTML=`<div class="erro" id="erro-cupom">Desconto em porcentagem vai até 100%.</div>`;return}
-  D.cupons.unshift({codigo:cod,tipo:f.tipo.value,valor:v,validade:new Date(f.validade.value+'T23:59:59').toISOString(),limite:+f.limite.value,usos:0,ativo:true,embalagem:f.embalagem.checked});
+  D.cupons.unshift({codigo:cod,tipo:f.tipo.value,valor:v,validade:new Date(f.validade.value+'T23:59:59').toISOString(),limite:+f.limite.value,usos:0,ativo:true,embalagem:f.embalagem.checked,primeira:f.primeira.checked});
   salvar();toast(`Cupom ${cod} criado. Já funciona no carrinho.`);atualizar();
 }
 
