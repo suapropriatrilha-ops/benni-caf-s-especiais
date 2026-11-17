@@ -1057,9 +1057,24 @@ label.campo{display:flex;flex-direction:column;gap:6px;font-family:var(--f-mono)
 .m3-trilho{height:8px;border:1px solid var(--tinta);background:#fff;position:relative}
 .m3-trilho i{position:absolute;inset:0 auto 0 0;background:#6E9E2F;transition:width .5s}
 .m3-lista{display:flex;flex-direction:column;border-top:1px solid var(--linha)}
-.m3-lista div{display:grid;grid-template-columns:52px 1fr auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--linha);font-size:.88rem}
-.m3-lista img{width:52px;height:52px;object-fit:cover;border:1px solid var(--linha)}
-.m3-lista b{display:block;font-weight:600}.m3-lista small{color:var(--suave)}
+.m3-lista>div{display:grid;grid-template-columns:96px 1fr auto;gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid var(--linha);font-size:.92rem}
+.m3-lista img{width:96px;height:96px;object-fit:cover;border:1px solid var(--tinta);border-bottom:5px solid var(--c,#C9A46A)}
+.m3-lista b{display:block;font-family:var(--f-tit);font-weight:400;font-size:1.25rem;line-height:1.15}.m3-lista small{display:block;color:var(--suave);margin:3px 0 8px}
+.m3-lista .m3-sub{font-family:var(--f-mono);font-weight:600;font-size:1rem;align-self:start;padding-top:4px}
+.m3-na-cx{display:flex;align-items:center;gap:10px;font-weight:600;font-size:1rem;margin-bottom:-10px}
+.m3-v{width:26px;height:26px;border-radius:50%;background:#6E9E2F;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:.9rem}
+.m3-lista{border-top:2px solid #6E9E2F!important}
+.m3-lista img{position:relative}
+.m3-qtd{display:inline-flex;align-items:center;border:1px solid var(--tinta)}
+.m3-qtd button{width:34px;height:32px;border:0;background:transparent;font-size:1.1rem;cursor:pointer;color:var(--tinta)}
+.m3-qtd button:hover{background:var(--tinta);color:var(--papel)}
+.m3-qtd span{min-width:30px;text-align:center;font-weight:600}
+.m3-sugs p{margin:0 0 6px;font-size:.84rem;color:var(--suave)}
+.m3-sug-l{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;padding:8px 0;border-top:1px dashed var(--linha);font-size:.82rem}
+.m3-sug-l img{width:44px;height:44px;object-fit:cover;opacity:.9}
+.m3-sug-l b{display:block;font-weight:600}.m3-sug-l small{color:var(--suave)}
+.m3-sug-l button{font:inherit;font-size:.8rem;font-weight:600;border:1px solid var(--tinta);background:transparent;color:var(--tinta);padding:7px 10px;cursor:pointer;white-space:nowrap}
+.m3-sug-l button:hover{background:var(--tinta);color:var(--papel)}
 .m3-sug{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .m3-sug article{border:1px solid var(--tinta);background:#FBF7EE;display:flex;flex-direction:column}
 .m3-sug img{width:100%;aspect-ratio:1;object-fit:cover;border-bottom:1px solid var(--linha)}
@@ -1591,6 +1606,7 @@ function m3Conta(){const sub=D.carrinho.reduce((s,i)=>s+(cafeP(i.cafeId)?.preco|
 function m3Meta(k){return k.falta?`Faltam <b>${fmt(k.falta)}</b> para o frete grátis${k.pacotes?`: mais ${k.pacotes} ${k.pacotes>1?'pacotes':'pacote'}`:''}.`:'<b>Frete grátis garantido.</b> Sua caixa vai sem custo de entrega.'}
 function m3Gaveta(){
   if(!M3.gaveta)return '';
+  if(!D.carrinho.length){M3.gaveta=false;return ''}
   const k=m3Conta(), u=M3.ultimo&&cafeP(M3.ultimo.id), cup=m3Cupom1();
   const no=new Set(D.carrinho.map(i=>i.cafeId));
   const sug=m3Venda().filter(c=>c.estoque>0&&!no.has(c.id));const linhasNa=new Set(D.carrinho.map(i=>cafeP(i.cafeId)?.perfil));sug.sort((a,b)=>linhasNa.has(a.perfil)-linhasNa.has(b.perfil)||(b.sca||0)-(a.sca||0));sug.splice(2);
@@ -1599,9 +1615,10 @@ function m3Gaveta(){
     <div class="m3-gav-topo"><b>Sua caixa</b><button type="button" aria-label="Fechar" onclick="m3Fecha()">×</button></div>
     <div class="m3-gav-corpo">
       ${u?`<div class="m3-ok">${esc(u.nome)} (${esc(M3.ultimo.moagem.toLowerCase())}) entrou na caixa.</div>`:''}
+      <div class="m3-na-cx"><span class="m3-v" aria-hidden="true">✓</span>Já na sua caixa · ${qtdCarrinho()} ${qtdCarrinho()>1?'pacotes':'pacote'}</div>
+      <div class="m3-lista">${D.carrinho.map((i,ix)=>{const c=cafeP(i.cafeId);const lx=c&&LINHAS.find(y=>y.id===c.perfil);return c?`<div style="${lx?varsLinha(lx):''}"><img src="${c.foto}" alt=""><span><b>${esc(c.nome)}</b><small>${esc(i.moagem)} · ${fmt(c.preco)} cada</small><span class="m3-qtd" role="group" aria-label="Quantidade"><button type="button" aria-label="Tirar um" onclick="mudaQtd(${ix},-1)">−</button><span class="num">${i.qtd}</span><button type="button" aria-label="Pôr mais um" onclick="mudaQtd(${ix},1)">+</button></span></span><span class="num m3-sub">${fmt(c.preco*i.qtd)}</span></div>`:''}).join('')}</div>
       <div class="m3-meta"><p>${m3Meta(k)}</p><div class="m3-trilho"><i style="width:${k.pct}%"></i></div></div>
-      <div class="m3-lista">${D.carrinho.map(i=>{const c=cafeP(i.cafeId);return c?`<div><img src="${c.foto}" alt=""><span><b>${esc(c.nome)}</b><small>${esc(i.moagem)} · ${i.qtd} × ${fmt(c.preco)}</small></span><span class="num">${fmt(c.preco*i.qtd)}</span></div>`:''}).join('')}</div>
-      ${sug.length&&k.falta?`<div><p style="margin:0 0 10px;font-weight:600">Complete a caixa com outra linha</p><div class="m3-sug">${sug.map(c=>{const l=LINHAS.find(x=>x.id===c.perfil);return `<article style="${varsLinha(l)}"><img src="${c.foto}" alt=""><div class="m3-sc"><b>${esc(c.nome)}</b><span>${esc(c.notas.slice(0,2).join(' · '))}</span><span class="num">${fmt(c.preco)}</span><button type="button" onclick="m3Add('${c.id}','Em grão')">Adicionar em grão</button></div></article>`}).join('')}</div></div>`:''}
+      ${sug.length&&k.falta?`<div class="m3-sugs"><p>Que tal provar outra linha?</p>${sug.map(c=>`<div class="m3-sug-l"><img src="${c.foto}" alt=""><span><b>${esc(c.nome)}</b><small>${esc(c.notas.slice(0,2).join(', '))} · ${fmt(c.preco)}</small></span><button type="button" onclick="m3Add('${c.id}','Em grão')" aria-label="Pôr ${esc(c.nome)} na caixa">+ Pôr</button></div>`).join('')}</div>`:''}
       ${cup?`<div class="m3-cupom">Primeira compra? Use o cupom <b>${esc(cup.codigo)}</b> no carrinho e ganhe ${cup.tipo==='%'?cup.valor+'%':fmt(cup.valor)} de desconto.</div>`:''}
     </div>
     <div class="m3-gav-pe"><div class="m3-tot"><span>Produtos</span><b>${fmt(k.sub)}</b></div>
