@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Benni · Café especial</title>
-<meta name="description" content="Benni Café Especial: do clássico ao complexo, um café para cada momento. Quatro linhas de sabor, entregues em todo o Brasil.">
+<meta name="description" content="Benni Café Especial: do clássico ao complexo, um café para cada momento. Três linhas de sabor, entregues em todo o Brasil.">
 <meta name="theme-color" content="#1C1814">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231C1814'/%3E%3Cpath d='M7 8.5h18L16 25Z' fill='none' stroke='%23F2EBDD' stroke-width='2' stroke-linejoin='miter'/%3E%3Cpath d='M6.5 17.5h19' stroke='%23F2EBDD' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -745,14 +745,14 @@ label.campo{display:flex;flex-direction:column;gap:6px;font-family:var(--f-mono)
 .hero p.lead{margin-bottom:18px}
 .nota-guia{margin:0 0 22px;max-width:32em;background:#FBF6EC;border:1px solid var(--tinta);outline:1px solid var(--tinta);outline-offset:3px;padding:14px 18px;font-family:var(--f-tit);font-style:italic;font-size:1.15rem;line-height:1.35;color:var(--tinta)}
 .nota-guia .rot{display:block;font-style:normal;margin-bottom:6px}
-.linhas-mini{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--tinta);margin:0 0 26px;max-width:34em;text-decoration:none;color:var(--tinta)}
+.linhas-mini{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--tinta);margin:0 0 26px;max-width:34em;text-decoration:none;color:var(--tinta)}
 .linhas-mini span{display:flex;flex-direction:column;gap:2px;padding:15px 12px 9px;border-right:1px solid var(--tinta);box-shadow:inset 0 5px 0 var(--c),inset 0 6px 0 rgba(28,24,20,.28);font-size:.86rem;transition:background .2s}
 .linhas-mini span:last-child{border-right:0}
 .linhas-mini:hover span{background:#FBF6EC}
 .linhas-mini b{font-family:var(--f-mono);font-size:.8rem;letter-spacing:.06em;color:var(--suave);font-weight:600}
 .guia-topo .wrap{padding-block:56px 48px}
 .guia-indice{position:sticky;top:72px;z-index:20;background:var(--papel);border-bottom:1px solid var(--tinta)}
-.guia-indice .wrap{display:grid;grid-template-columns:repeat(4,1fr)}
+.guia-indice .wrap{display:grid;grid-template-columns:repeat(3,1fr)}
 .guia-indice a{display:flex;flex-direction:column;padding:16px 14px 12px;border-right:1px solid var(--linha);box-shadow:inset 0 4px 0 var(--c),inset 0 5px 0 rgba(28,24,20,.28);text-decoration:none;color:var(--tinta);font-family:var(--f-tit);font-size:1.2rem}
 .guia-indice a:first-child{border-left:1px solid var(--linha)}
 .guia-indice a:hover{background:#FBF6EC}
@@ -782,14 +782,14 @@ label.campo{display:flex;flex-direction:column;gap:6px;font-family:var(--f-mono)
 @media (max-width:620px){.guia-preparo{grid-template-columns:1fr}}
 .guia-preparo h2{font-size:clamp(2rem,4vw,3rem);font-style:italic;font-weight:340;margin-top:10px}
 .guia-preparo p{margin:0;font-size:1.12rem;color:#5b4a3a;border-left:1px solid var(--tinta);padding-left:18px}
-@media (max-width:760px){.linhas-mini{grid-template-columns:1fr 1fr}.linhas-mini span:nth-child(2){border-right:0}.linhas-mini span:nth-child(-n+2){border-bottom:1px solid var(--tinta)}.guia-indice{top:0;position:static}.guia-indice .wrap{grid-template-columns:1fr 1fr;padding:0}.linha{grid-template-columns:1fr}.linha-cab{border-right:0;border-bottom:1px solid var(--linha)}.guia-preparo{grid-template-columns:1fr;gap:16px}}
+@media (max-width:760px){.guia-indice{top:0;position:static}.guia-indice .wrap{padding:0}.linha{grid-template-columns:1fr}.linha-cab{border-right:0;border-bottom:1px solid var(--linha)}.guia-preparo{grid-template-columns:1fr;gap:16px}}
 
 .frase{background:var(--tinta);color:var(--papel);border-bottom:1px solid var(--tinta)}
 .frase .wrap{padding-block:72px 64px;text-align:center}
 .frase-txt{margin:0 auto;max-width:18em;font-family:var(--f-tit);font-weight:320;font-size:clamp(2.2rem,5.4vw,4.4rem);line-height:1.05}
 .frase-txt em{color:var(--ouro);font-style:italic}
-.frase-trilha{display:grid;grid-template-columns:repeat(4,1fr);margin:44px auto 0;max-width:820px;text-decoration:none;color:var(--papel);position:relative}
-.frase-trilha::before{content:"";position:absolute;left:12.5%;right:12.5%;top:9px;height:2px;background:linear-gradient(90deg,#FFFFFF,#E07B2C,#6E9E2F,#4F8FC9);opacity:.9}
+.frase-trilha{display:grid;grid-template-columns:repeat(3,1fr);margin:44px auto 0;max-width:820px;text-decoration:none;color:var(--papel);position:relative}
+.frase-trilha::before{content:"";position:absolute;left:16.67%;right:16.67%;top:9px;height:2px;background:linear-gradient(90deg,#FFFFFF,#E07B2C,#6E9E2F);opacity:.9}
 .frase-trilha span{display:flex;flex-direction:column;align-items:center;gap:6px;position:relative}
 .frase-trilha i{width:20px;height:20px;border-radius:50%;background:var(--c);box-shadow:0 0 0 4px var(--tinta),0 0 0 5px rgba(242,235,221,.5);transition:transform .2s}
 .frase-trilha:hover i{transform:scale(1.15)}
@@ -852,7 +852,7 @@ label.campo{display:flex;flex-direction:column;gap:6px;font-family:var(--f-mono)
 
 <script>
 /* ============ utilidades ============ */
-const LS='benni_demo_b6'; /* b6 em 14/11: preços reais e esgotados */ /* b5 em 14/11: ficha do Nº 7, sem fazenda */ /* b4 em 14/11: ficha do Nº 1 */ /* b3 em 14/11: kit drip */ /* b2 em 14/11: os 12 cafés novos */
+const LS='benni_demo_b7'; /* b7 em 16/11: sai a linha Florais (Nº 10-12) */ /* b6 em 14/11: preços reais e esgotados */ /* b5 em 14/11: ficha do Nº 7, sem fazenda */ /* b4 em 14/11: ficha do Nº 1 */ /* b3 em 14/11: kit drip */ /* b2 em 14/11: os 12 cafés novos */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=v=>Number(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
@@ -868,7 +868,7 @@ function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('on');
 
 /* ============ dados de exemplo (tudo fictício, trocável pelo painel) ============ */
 const MOAGENS=['Em grão','Moído'];
-const PERFIS={classicos:'Clássicos',frutados:'Frutados',fermentados:'Fermentados',florais:'Florais'}; /* = as linhas (14/11) */
+const PERFIS={classicos:'Clássicos',frutados:'Frutados',fermentados:'Fermentados'}; /* = as linhas (14/11) */
 const TORRAS=['Clara','Média-clara','Média','Média-alta','Média-escura'];
 
 function dadosPadrao(){
@@ -882,7 +882,7 @@ function dadosPadrao(){
       whatsapp:'(11) 96194-2708', email:'contato@bennicafe.com.br', instagram:'@bennicafe', cnpj:'70.124.797/0001-14', cidade:'',
       depoimentos:[
         {texto:'Nunca imaginei que café pudesse ter gosto de fruta. O Nº 4 virou o meu preferido.',nome:'Camila R., São Paulo'},
-        {texto:'Comprei o kit degustação para provar as quatro linhas e descobri que o meu é o dos Frutados.',nome:'Eduardo M., Belo Horizonte'},
+        {texto:'Comprei o kit degustação para provar as três linhas e descobri que o meu é o dos Frutados.',nome:'Eduardo M., Belo Horizonte'},
         {texto:'Chega rápido, cheiroso, e o pacote ainda conta a história de quem plantou. Dá vontade de presentear.',nome:'Patrícia L., Curitiba'}
       ]
     },
@@ -908,10 +908,7 @@ function dadosPadrao(){
         ficha:{tipo:'Café especial · 88 pontos',subtitulo:'Intenso e licoroso',origens:[{pct:'100% Arábica',variedade:'Rubi e Catuaí Vermelho',processo:'Natural com fermentação anaeróbica',regiao:'Santana da Vargem · MG · 950 m'}],perfil:{corpo:69,acidez:40,docura:68,intensidade:81}}},
       {id:'n8',nome:'Nº 8 · Fermentados',produtor:'',regiao:'',altitude:'',variedade:'',processo:'',torra:'Média',sca:null,perfil:'fermentados',notas:['Frutas', 'Vinho', 'Corpo licoroso'],descricao:'Da linha Fermentados: café intenso e complexo, de acidez marcante, muito aromático e de corpo licoroso.',preco:53,estoque:0,ativo:true,destaque:false,cor:'#6E9E2F',foto:'/img/produtos/benni-08.jpg'},
       {id:'n9',nome:'Nº 9 · Fermentados',produtor:'',regiao:'',altitude:'',variedade:'',processo:'',torra:'Média',sca:null,perfil:'fermentados',notas:['Frutas', 'Vinho', 'Corpo licoroso'],descricao:'Da linha Fermentados: café intenso e complexo, de acidez marcante, muito aromático e de corpo licoroso.',preco:53,estoque:0,ativo:true,destaque:false,cor:'#6E9E2F',foto:'/img/produtos/benni-09.jpg'},
-      {id:'n10',nome:'Nº 10 · Florais',produtor:'',regiao:'',altitude:'',variedade:'',processo:'',torra:'Média',sca:null,perfil:'florais',notas:['Notas florais', 'Notas frutadas'],descricao:'Da linha Florais: café delicado e aromático, com notas florais e frutadas, acidez equilibrada e alta complexidade.',preco:53,estoque:0,ativo:true,destaque:true,cor:'#4F8FC9',foto:'/img/produtos/benni-10.jpg'},
-      {id:'n11',nome:'Nº 11 · Florais',produtor:'',regiao:'',altitude:'',variedade:'',processo:'',torra:'Média',sca:null,perfil:'florais',notas:['Notas florais', 'Notas frutadas'],descricao:'Da linha Florais: café delicado e aromático, com notas florais e frutadas, acidez equilibrada e alta complexidade.',preco:53,estoque:0,ativo:true,destaque:false,cor:'#4F8FC9',foto:'/img/produtos/benni-11.jpg'},
-      {id:'n12',nome:'Nº 12 · Florais',produtor:'',regiao:'',altitude:'',variedade:'',processo:'',torra:'Média',sca:null,perfil:'florais',notas:['Notas florais', 'Notas frutadas'],descricao:'Da linha Florais: café delicado e aromático, com notas florais e frutadas, acidez equilibrada e alta complexidade.',preco:53,estoque:0,ativo:true,destaque:false,cor:'#4F8FC9',foto:'/img/produtos/benni-12.jpg'},
-      {id:'kit-drip',nome:'Kit degustação · Drip Coffee',produtor:'',regiao:'',altitude:'',variedade:'',processo:'',torra:'',sca:null,perfil:'kit',unidade:'12 sachês de drip coffee',notas:['12 sachês','3 de cada linha','4 linhas'],descricao:'3 sachês de cada linha: Clássicos, Frutados, Fermentados e Florais, 12 sachês no total. Os cafés de cada linha variam conforme a torra da semana. Para provar as quatro linhas e descobrir a sua preferida. É só abrir o sachê, apoiar na xícara e despejar a água. Imagem ilustrativa.',preco:69.9,estoque:25,ativo:true,destaque:true,cor:'#C9A46A',foto:'/img/produtos/benni-kit-drip-fv.jpg'}
+      {id:'kit-drip',nome:'Kit degustação · Drip Coffee',produtor:'',regiao:'',altitude:'',variedade:'',processo:'',torra:'',sca:null,perfil:'kit',unidade:'9 sachês de drip coffee',notas:['9 sachês','3 de cada linha','3 linhas'],descricao:'3 sachês de cada linha: Clássicos, Frutados e Fermentados, 9 sachês no total. Os cafés de cada linha variam conforme a torra da semana. Para provar as três linhas e descobrir a sua preferida. É só abrir o sachê, apoiar na xícara e despejar a água. Imagem ilustrativa.',preco:69.9,estoque:25,ativo:true,destaque:true,cor:'#C9A46A',foto:'/img/produtos/benni-kit-drip-fv.jpg'}
     ],
     cafeDoMes:'n4',
     clientes:[
@@ -942,7 +939,7 @@ function dadosPadrao(){
       {codigo:'CLUBE15',tipo:'%',valor:15,validade:dia(25),limite:100,usos:12,ativo:true},
       {codigo:'CAFE20',tipo:'R$',valor:20,validade:dia(-5),limite:50,usos:50,ativo:false}
     ],
-    pedidos:[], aviseMe:[{cafeId:'n12',email:'leitor@exemplo.com'},{cafeId:'n12',email:'gabi@exemplo.com'}],
+    pedidos:[], aviseMe:[{cafeId:'n9',email:'leitor@exemplo.com'},{cafeId:'n9',email:'gabi@exemplo.com'}],
     carrinho:[], sessao:null, proxPedido:1014
   };
   const P=(id,cli,d,itens,status,pag,origem,ras,cupom)=>{
@@ -954,7 +951,7 @@ function dadosPadrao(){
   P(1002,'c7',12,[I('n4',1,'Moído para espresso')],'entregue','Pix','avulso','QB482917721BR');
   P(1003,'c1',11,[I('n4',1,'Moído para coado')],'entregue','Cartão','clube','QB482920118BR');
   P(1004,'c3',9,[I('n4',2)],'enviado','Cartão','clube','QB483001245BR');
-  P(1005,'c5',7,[I('n5',2,'Moído para coado'),I('n12',1)],'enviado','Pix','avulso','QB483010987BR');
+  P(1005,'c5',7,[I('n5',2,'Moído para coado'),I('n9',1)],'enviado','Pix','avulso','QB483010987BR');
   P(1006,'c4',5,[I('n4',1,'Moído para coado')],'enviado','Cartão','clube','QB483022310BR');
   P(1007,'c9',3,[I('n1',3,'Moído para espresso')],'torrando','Cartão','avulso');
   P(1008,'c6',2,[I('n2',1,'Moído para prensa francesa')],'torrando','Pix','avulso');
@@ -991,8 +988,7 @@ let FIN_MES=0, FILTRO_CLI='todos', VENDA=null, IG_ABA='posts';
 const LINHAS=[
   {id:'classicos',nome:'Clássicos',nums:[1,2,3],cor:'#FFFFFF',fundo:'#F7F3EA',ck:'#1C1814',resumo:'Tradicionais e equilibrados',itens:['Cafés mais tradicionais e equilibrados.','Acidez baixa ou ausente.','Notas de chocolate, caramelo, amêndoas e castanhas.','Variações de intensidade, corpo e equilíbrio.']},
   {id:'frutados',nome:'Frutados',nums:[4,5,6],cor:'#E07B2C',resumo:'Vibrantes, com acidez presente',itens:['Cafés vibrantes, com acidez presente e equilibrada.','Doçura e notas de frutas variadas (cítricas, vermelhas, tropicais, entre outras).','Explora diferentes frutas, intensidade e equilíbrio.']},
-  {id:'fermentados',nome:'Fermentados',nums:[7,8,9],cor:'#6E9E2F',resumo:'Intensos, complexos e licorosos',itens:['Cafés mais intensos e complexos.','Acidez presente e marcante.','Muito aromáticos, com corpo licoroso.','Variações nas notas de frutas (cítricas, vermelhas, tropicais, vinho, entre outras).']},
-  {id:'florais',nome:'Florais',nums:[10,11,12],cor:'#4F8FC9',resumo:'Delicados e aromáticos',itens:['Cafés delicados e aromáticos.','Com notas florais e frutadas.','Acidez equilibrada e alta complexidade.','Revela nuances florais e frutadas, para uma experiência única.']}
+  {id:'fermentados',nome:'Fermentados',nums:[7,8,9],cor:'#6E9E2F',resumo:'Intensos, complexos e licorosos',itens:['Cafés mais intensos e complexos.','Acidez presente e marcante.','Muito aromáticos, com corpo licoroso.','Variações nas notas de frutas (cítricas, vermelhas, tropicais, vinho, entre outras).']}
 ];
 const varsLinha=l=>`--c:${l.cor};--ck:${l.ck||l.cor};${l.fundo?`--f:${l.fundo};`:''}`;
 const soDig=t=>String(t||'').replace(/\D/g,'');
@@ -1005,7 +1001,7 @@ try{D=JSON.parse(localStorage.getItem(LS))}catch(e){D=null}
 if(!D||D.v!==1)D=dadosPadrao();
 novosPadrao(D);
 /* 14/11: foto do topo trocada; quem tinha a antiga guardada passa para a nova */
-(D.instagram&&D.instagram.posts||[]).forEach(x=>{if(x.img==='/img/benni-linha.jpg')x.img='/img/benni-drips.jpg';if(x.img==='/img/benni-tres.jpg'){x.img='/img/historia-n7.jpg';x.cafeId='n7'}if(x.img==='/img/benni-lata.jpg'){x.img='/img/produtos/benni-kit-drip.jpg';x.cafeId='kit-drip'}if(x.legenda==='Kit degustação: um café de cada linha, 3 sachês de cada.')x.legenda='Kit degustação: 3 sachês de cada linha, 12 no total.';if(x.img==='/img/produtos/benni-kit-drip.jpg'){x.img='/img/produtos/benni-kit-drip-fv.jpg';x.legenda='Kit degustação: 3 sachês de cada linha, 12 no total.'}});
+(D.instagram&&D.instagram.posts||[]).forEach(x=>{if(x.img==='/img/benni-linha.jpg')x.img='/img/benni-drips.jpg';if(x.img==='/img/benni-tres.jpg'){x.img='/img/historia-n7.jpg';x.cafeId='n7'}if(x.img==='/img/benni-lata.jpg'){x.img='/img/produtos/benni-kit-drip.jpg';x.cafeId='kit-drip'}if(x.legenda==='Kit degustação: um café de cada linha, 3 sachês de cada.')x.legenda='Kit degustação: 3 sachês de cada linha, 9 no total.';if(x.img==='/img/produtos/benni-kit-drip.jpg'){x.img='/img/produtos/benni-kit-drip-fv.jpg';x.legenda='Kit degustação: 3 sachês de cada linha, 9 no total.'}});
 {const d0=dadosPadrao();['n1','n2','n4','n5','n7','kit-drip'].forEach(id=>{const v=D.cafes.find(c=>c.id===id),n=d0.cafes.find(c=>c.id===id);if(v&&n&&String(v.foto).indexOf('-real')<0&&String(v.foto).indexOf('-fv')<0){['foto','ficha','notas','descricao','regiao','variedade','processo','torra','altitude','sca','unidade'].forEach(k=>v[k]=n[k])}else if(v&&n&&v.foto!==n.foto&&/benni-0[1-9](-real)?\.jpg$/.test(v.foto)){v.foto=n.foto;v.ficha=n.ficha}})}
 {const k=D.cafes.find(c=>c.id==='kit-drip'),k0=dadosPadrao().cafes.find(c=>c.id==='kit-drip');if(k&&k0&&(k.notas||[]).includes('Nº 1 · 5 · 8 · 11')){k.notas=k0.notas;k.descricao=k0.descricao}}
 if(D.cupons&&!D.cupons.some(c=>c.embalagem))D.cupons.splice(1,0,{codigo:'AMIGO5',tipo:'%',valor:5,validade:new Date(Date.now()+90*864e5).toISOString(),limite:300,usos:4,ativo:true,embalagem:true});
@@ -1172,7 +1168,7 @@ function cartaoCafe(c){
       <h3>${esc(c.nome)}</h3>
       <div class="origem">${[prodP(c.produtor)?.fazenda,c.regiao].filter(Boolean).map(esc).join(' · ')}</div>
       <div class="notas">${c.notas.map(n=>`<span class="nota">${esc(n)}</span>`).join('')}</div>
-      <div class="rodape"><span class="preco num">${fmt(c.preco)} <small>${ehKit(c)?'12 sachês':'250 g'}</small></span><span class="btn btn-cafe btn-pq">${esg?'Avise-me':'Ver café'}</span></div>
+      <div class="rodape"><span class="preco num">${fmt(c.preco)} <small>${ehKit(c)?'9 sachês':'250 g'}</small></span><span class="btn btn-cafe btn-pq">${esg?'Avise-me':'Ver café'}</span></div>
     </div></a>`;
 }
 
@@ -1188,19 +1184,19 @@ function pgInicio(){
       <h1 class="h1-guia">${s.heroTitulo}</h1>
       <p class="lead">${esc(s.heroSub)}</p>
       ${s.heroNota?`<p class="nota-guia"><span class="rot">Como ler o número</span>${esc(s.heroNota)}</p>`:''}
-      <a class="linhas-mini" href="#/sabores" aria-label="Ver as quatro linhas de sabor">${LINHAS.map(l=>`<span style="${varsLinha(l)}"><b class="num">${l.nums.join('·')}</b>${esc(l.nome)}</span>`).join('')}</a>
+      <a class="linhas-mini" href="#/sabores" aria-label="Ver as três linhas de sabor">${LINHAS.map(l=>`<span style="${varsLinha(l)}"><b class="num">${l.nums.join('·')}</b>${esc(l.nome)}</span>`).join('')}</a>
       <div class="cta"><a class="btn btn-ouro" href="#/sabores">Saiba mais</a><a class="btn btn-linha" href="#/cafes">Conhecer os cafés</a></div>
     </div>
     <div class="arte">${SELO}${s.heroFoto?`<img class="foto-hero" src="${s.heroFoto}" alt="">`:`<div class="sacos">${ordem.map(saco).join('')}</div>`}</div>
   </div></section>
   <div class="pilares"><div class="wrap">
-    <a class="pilar" href="#/sabores" style="text-decoration:none;color:inherit">${ICO.folha}<div>Quatro linhas de sabor<small>Do clássico ao complexo</small></div></a>
+    <a class="pilar" href="#/sabores" style="text-decoration:none;color:inherit">${ICO.folha}<div>Três linhas de sabor<small>Do clássico ao complexo</small></div></a>
     <div class="pilar">${ICO.fogo}<div>Torra toda semana<small>Seu café sai fresco, nunca de estoque velho</small></div></div>
     <div class="pilar">${ICO.caixa}<div>Entrega em todo o Brasil<small>Frete grátis acima de R$ ${FRETE_GRATIS}</small></div></div>
   </div></div>
   ${fraseLinhas()}
   <section class="secao"><div class="wrap">
-    <div class="cab"><div><span class="rot">Os cafés</span><h2>Doze cafés, quatro linhas</h2></div><a class="btn btn-linha" style="color:var(--cafe)" href="#/sabores">Entender as linhas</a></div>
+    <div class="cab"><div><span class="rot">Os cafés</span><h2>Nove cafés, três linhas</h2></div><a class="btn btn-linha" style="color:var(--cafe)" href="#/sabores">Entender as linhas</a></div>
     ${gradeLinhas(disponiveis())}
   </div></section>
   ${CLUBE_ON?`  <section class="secao kraft"><div class="wrap">
@@ -1252,7 +1248,7 @@ function pgCafes(){
   const lista=disponiveis().filter(c=>FILTRO==='todos'||c.perfil===FILTRO);
   const ch=(k,t)=>`<a class="chip" href="javascript:void 0" onclick="FILTRO='${k}';atualizar()" ${FILTRO===k?'aria-current="true"':''}>${t}</a>`;
   return layoutSite('cafes',`<section class="secao" style="padding-top:44px"><div class="wrap">
-    <div class="cab"><div><span class="rot">Nossos cafés</span><h2>Do clássico ao complexo</h2><p class="sub">Doze cafés em quatro linhas, numerados de 1 a 12. Escolha pela linha, ou deixe o quiz escolher por você.</p></div>
+    <div class="cab"><div><span class="rot">Nossos cafés</span><h2>Do clássico ao complexo</h2><p class="sub">Nove cafés em três linhas, numerados de 1 a 9. Escolha pela linha, ou deixe o quiz escolher por você.</p></div>
     <div class="filtros">${ch('todos','Todas as linhas')}${Object.entries(PERFIS).map(([k,t])=>ch(k,t)).join('')}${D.cafes.some(c=>ehKit(c)&&c.ativo)?ch('kit','Kits'):''}</div></div>
     ${lista.length?gradeLinhas(lista):`<div class="vazio"><h2>Nenhum café dessa linha agora</h2><p class="sub">Escolha outro filtro ou veja todos.</p></div>`}
   </div></section>`);
@@ -1304,33 +1300,27 @@ const PERGUNTAS=[
   {q:'Que sabor você mais gosta de sentir no café?',r:[
     ['🍫','Chocolate, caramelo e castanhas','Doce e conhecido','classicos'],
     ['🍊','Frutas: cítricas, vermelhas ou tropicais','Fresco e frutado','frutados'],
-    ['🍷','Algo que lembre vinho e frutas maduras','Profundo e marcante','fermentados'],
-    ['🌸','Flores, com um toque de fruta','Perfumado e leve','florais']]},
+    ['🍷','Algo que lembre vinho e frutas maduras','Profundo e marcante','fermentados']]},
   {q:'E a acidez, aquele toque que lembra fruta e dá vida ao café?',r:[
     ['🙅','Prefiro baixa, ou nenhuma','Café sem azedinho','classicos'],
     ['🍋','Gosto quando aparece, equilibrada','Presente, mas na medida','frutados'],
-    ['⚡','Quanto mais marcante, melhor','Acidez com personalidade','fermentados'],
-    ['🌿','Equilibrada e delicada','Suave, que acompanha o aroma','florais']]},
+    ['⚡','Quanto mais marcante, melhor','Acidez com personalidade','fermentados']]},
   {q:'Como você gosta do café na boca?',r:[
     ['☕','Equilibrado, do jeito tradicional','Redondo, sem exageros','classicos'],
     ['✨','Vibrante, que acorda o paladar','Leve e vivo','frutados'],
-    ['🥃','Intenso e licoroso','Encorpado, quase um licor','fermentados'],
-    ['🍵','Delicado, que dá para sentir o aroma','Leve e aromático','florais']]},
+    ['🥃','Intenso e licoroso','Encorpado, quase um licor','fermentados']]},
   {q:'Qual destas xícaras você pediria agora?',r:[
     ['🥐','A de todo dia, que nunca decepciona','Conforto','classicos'],
     ['🍓','Uma cheia de fruta, para variar','Frescor','frutados'],
-    ['🎁','Uma diferente, que impressiona','Ousadia','fermentados'],
-    ['🌼','Uma cheia de camadas, para tomar com calma','Delicadeza','florais']]},
+    ['🎁','Uma diferente, que impressiona','Ousadia','fermentados']]},
   {q:'No fim, que café combina mais com você?',r:[
     ['1·2·3','Tradicional e equilibrado','Clássicos','classicos'],
     ['4·5·6','Vibrante, com acidez presente','Frutados','frutados'],
-    ['7·8·9','Intenso, complexo e licoroso','Fermentados','fermentados'],
-    ['10·11·12','Delicado e aromático','Florais','florais']]}
+    ['7·8·9','Intenso, complexo e licoroso','Fermentados','fermentados']]}
 ];
 const FRASE_QUIZ={classicos:'Você é do conforto: café tradicional e equilibrado, de acidez baixa, com notas de chocolate, caramelo, amêndoas e castanhas.',
   frutados:'Você gosta de café vivo: acidez presente e equilibrada, doçura e notas de frutas cítricas, vermelhas e tropicais.',
-  fermentados:'Você gosta de intensidade: café complexo, de acidez marcante, muito aromático e de corpo licoroso.',
-  florais:'Você gosta de delicadeza: café aromático, com notas florais e frutadas, acidez equilibrada e muitas camadas.'};
+  fermentados:'Você gosta de intensidade: café complexo, de acidez marcante, muito aromático e de corpo licoroso.'};
 function resultadoQuiz(){
   const pts={};LINHAS.forEach(l=>pts[l.id]=0);
   QUIZ.forEach((k,i)=>pts[k]+=(i===0||i===PERGUNTAS.length-1)?1.5:1);
@@ -1838,7 +1828,7 @@ function pgSugestoes(c){
   const ok=x=>x.ativo&&x.estoque>0&&x.id!==c.id;
   const mesma=D.cafes.filter(x=>ok(x)&&!ehKit(x)&&x.perfil===c.perfil).map(x=>[x,'Da mesma linha']);
   const outras=D.cafes.filter(x=>ok(x)&&!ehKit(x)&&x.perfil!==c.perfil).map(x=>[x,'Para variar']);
-  const kit=D.cafes.filter(x=>ok(x)&&ehKit(x)).map(x=>[x,'Prove as 4 linhas']);
+  const kit=D.cafes.filter(x=>ok(x)&&ehKit(x)).map(x=>[x,'Prove as 3 linhas']);
   return [...mesma.slice(0,2),...kit,...outras].slice(0,4);
 }
 function pgContas(c){
@@ -2324,7 +2314,7 @@ function novosPadrao(DD){
         {id:'ig1',img:'/img/benni-kraft.jpg',legenda:'A linha completa, pronta para sair. Qual é o seu número?',curtidas:248,comentarios:31,data:dia(-2),noSite:true,cafeId:''},
         {id:'ig2',img:'/img/benni-drips.jpg',legenda:'Os pacotes e os drip coffee, lado a lado.',curtidas:191,comentarios:18,data:dia(-6),noSite:true,cafeId:''},
         {id:'ig3',img:'/img/historia-n7.jpg',legenda:'Nº 7 · Fermentados. Intenso e licoroso.',curtidas:166,comentarios:22,data:dia(-11),noSite:true,cafeId:'n7'},
-        {id:'ig4',img:'/img/produtos/benni-kit-drip-fv.jpg',legenda:'Kit degustação: 3 sachês de cada linha, 12 no total.',curtidas:139,comentarios:12,data:dia(-17),noSite:true,cafeId:'kit-drip'}
+        {id:'ig4',img:'/img/produtos/benni-kit-drip-fv.jpg',legenda:'Kit degustação: 3 sachês de cada linha, 9 no total.',curtidas:139,comentarios:12,data:dia(-17),noSite:true,cafeId:'kit-drip'}
       ]};
   }
   return DD;
