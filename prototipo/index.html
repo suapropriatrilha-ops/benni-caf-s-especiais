@@ -46,6 +46,11 @@ h1 em,h2 em{font-style:italic;color:var(--oliva);font-weight:340}
 .proto .wrap{display:flex;align-items:center;gap:10px;min-height:42px;flex-wrap:wrap;padding-block:5px}
 .proto .tag{letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:var(--ouro);font-size:.7rem;text-decoration:none;font-family:var(--f-mono)}
 .proto .tag span{color:#bfae97;letter-spacing:.02em;text-transform:none;font-weight:500;margin-left:6px}
+.proto .modelos{display:flex;gap:3px;background:rgba(255,255,255,.07);padding:3px;border-radius:999px;margin-left:8px}
+.proto .modelos a{text-decoration:none;font-weight:600;padding:4px 12px;border-radius:999px;color:#d9c9b1;font-size:.78rem}
+.proto .modelos a[aria-current="true"]{background:var(--creme);color:var(--cafe2)}
+.proto .modelos a,.proto nav a{white-space:nowrap}
+@media (max-width:620px){.proto .tag{display:none}.proto .modelos{margin-left:0}.proto .modelos a,.proto nav a{padding:4px 9px;font-size:.74rem}}
 .proto nav{display:flex;gap:3px;margin-left:auto;background:rgba(255,255,255,.07);padding:3px;border-radius:999px}
 .proto nav a{text-decoration:none;font-weight:600;padding:4px 13px;border-radius:999px;color:#d9c9b1}
 .proto nav a[aria-current="true"]{background:var(--ouro);color:var(--cafe2)}
@@ -925,6 +930,7 @@ label.campo{display:flex;flex-direction:column;gap:6px;font-family:var(--f-mono)
 <body>
 <div class="proto"><div class="wrap">
   <a class="tag" href="#/">Protótipo<span>dados de exemplo</span></a>
+  <div class="modelos" role="group" aria-label="Modelo da página inicial"><a href="javascript:void 0" data-mod="1" onclick="trocaModelo(1)">Modelo 1</a><a href="javascript:void 0" data-mod="2" onclick="trocaModelo(2)">Modelo 2</a></div>
   <nav aria-label="Partes do protótipo">
     <a href="#/" data-area="site">Site</a>
     <a href="#/conta" data-area="conta">Minha conta</a>
@@ -2738,10 +2744,14 @@ function faixaInstagram(){
 }
 
 /* ============ roteador ============ */
+/* 16/11: seletor Modelo 1 (inicial atual) × Modelo 2 (focada em venda) na barra do protótipo */
+let MODELO=1;try{MODELO=+localStorage.getItem('benni_modelo')===2?2:1}catch(e){}
+function trocaModelo(n){MODELO=n;try{localStorage.setItem('benni_modelo',String(n))}catch(e){}if(location.hash===''||location.hash==='#/'||location.hash==='#/m2'){location.hash='#/';render()}else location.hash='#/'}
 function render(){
   const {partes,chave,q}=rota(),a=partes[0]||'';
   const area=a==='admin'?'admin':a==='conta'?'conta':'site';
   document.querySelectorAll('.proto nav a').forEach(x=>x.setAttribute('aria-current',x.dataset.area===area));
+  document.querySelectorAll('.proto .modelos a').forEach(x=>x.setAttribute('aria-current',+x.dataset.mod===(a==='m2'?2:MODELO)));
   let h;
   if(a==='admin'){
     if(!ADM_LOGADO)h=pgEntrar();
@@ -2761,8 +2771,8 @@ function render(){
   else if(a==='pagar')h=pgPagarQr(partes[1]);
   else if(a==='preparo')h=(partes[1]==='avancado'||partes[1]==='avancado2')?pgPreparoAvancado():pgPreparoBasico(partes[1]);
   else if(a==='legal')h=pgLegal(partes[1]);
-  else if(a==='m2')h=pgInicio2(); /* prévia do modelo 2 da inicial (16/11) */
-  else h=pgInicio();
+  else if(a==='m2'){MODELO=2;try{localStorage.setItem('benni_modelo','2')}catch(e){}h=pgInicio2()} /* link direto do modelo 2 */
+  else h=MODELO===2?pgInicio2():pgInicio();
   if(h==='')return;
   $('#app').innerHTML=h;
   const titulos={cafes:'Nossos cafés',cafe:cafeP(partes[1])?.nome,quiz:'Qual café é a sua cara?',clube:CLUBE_ON?'Clube Benni':'Nossos cafés',historia:'Nossa história',sabores:'Guia de sabores',c:'Seu café',pagar:'Pagar seu café',preparo:'Como preparar',carrinho:'Carrinho',checkout:'Finalizar compra',conta:'Minha conta',admin:'Painel do dono'};
