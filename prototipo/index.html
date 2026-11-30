@@ -1100,6 +1100,33 @@ body:has(.m3-barra) .whats{bottom:92px}
 @media (max-width:980px){.m3-palco .wrap{grid-template-columns:1fr;gap:30px}.m3-fatos{grid-template-columns:1fr 1fr}.m3-fatos div:nth-child(2){border-right:0}.m3-fatos div:nth-child(-n+2){border-bottom:1px solid var(--linha)}}
 @media (max-width:760px){.m3-caixa .wrap{grid-template-columns:1fr}.m3-cx-lado{align-items:stretch;text-align:left}.m3-kit{grid-template-columns:1fr}.m3-kit .m3-kt{padding:24px 20px}.m3-depos{grid-template-columns:1fr}}
 @media (max-width:600px){.m3-cena{grid-template-columns:1fr;box-shadow:8px 8px 0 var(--c)}.m3-cena .m3-foto{border-right:0;border-bottom:1px solid var(--tinta)}.m3-sabor b{font-size:1.15rem}.m3-slot{width:54px;height:54px}.m3-prat{grid-template-columns:1fr 1fr;gap:10px}.m3-item .m3-ic{padding:10px}.m3-duo{grid-template-columns:1fr}}
+/* 30/11: topo em uma coluna (pergunta, sabores em linha, card largo) e coluna de perfil no card */
+.m3-palco .wrap{display:flex;flex-direction:column;align-items:stretch;gap:24px;padding-block:40px 56px}
+.m3-intro{display:flex;justify-content:space-between;align-items:flex-end;gap:12px 28px;flex-wrap:wrap}
+.m3-intro .m3-pergunta{font-size:clamp(2.2rem,4.4vw,3.7rem);margin:0}
+.m3-intro .m3-quiz{margin:0 0 6px}
+.m3-palco .m3-sabores{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-width:none}
+.m3-palco .m3-sabor:hover{transform:translateY(-2px)}
+.m3-palco .m3-sabor[aria-pressed="true"]{transform:translateY(-3px)}
+.m3-pilha{display:grid;margin-top:6px}.m3-pilha>.m3-cena{grid-area:1/1}.m3-pilha>.m3-oculta{visibility:hidden}
+.m3-pilha .m3-cena{grid-template-columns:.92fr 1fr 1fr}
+.m3-perfil{border-left:1px solid var(--tinta);background:color-mix(in srgb,var(--c) 14%,var(--papel2));padding:20px 22px;display:flex;flex-direction:column;align-items:flex-start;gap:11px}
+.m3-pf-faixa{background:var(--tinta);color:var(--papel);font-family:var(--f-mono);font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;font-weight:600;padding:8px 12px}
+.m3-pf-comp{font-family:var(--f-mono);font-size:.74rem;color:var(--suave);line-height:1.5}
+.m3-pf-tag{margin:4px 0 0;font-family:var(--f-tit);font-style:italic;font-weight:360;font-size:1.6rem;line-height:1.1}
+.m3-pf-tag span{background:linear-gradient(transparent 60%,color-mix(in srgb,var(--ouro) 40%,transparent) 60%);padding:0 3px}
+.m3-pf-desc{margin:0;font-size:.92rem;line-height:1.5}
+.m3-pf-rot{align-self:stretch;display:flex;align-items:center;gap:10px;margin-top:4px;font-family:var(--f-mono);font-size:.66rem;letter-spacing:.18em;text-transform:uppercase;font-weight:600;color:var(--oliva)}
+.m3-pf-rot::before{content:"";width:14px;height:1px;background:var(--oliva)}.m3-pf-rot::after{content:"";flex:1;height:1px;background:var(--linha)}
+.m3-pf-lista{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:.88rem;line-height:1.4}
+.m3-pf-lista li{position:relative;padding-left:22px}
+.m3-pf-lista li::before{content:"";position:absolute;left:1px;top:.22em;width:10px;height:13px;border-radius:50%;background:var(--tinta);transform:rotate(-28deg)}
+.m3-pf-lista li::after{content:"";position:absolute;left:5.5px;top:.36em;width:1.5px;height:9px;border-radius:2px;background:var(--papel2);transform:rotate(-28deg)}
+.m3-pf-frase{margin:auto 0 0;align-self:stretch;font-family:var(--f-tit);font-style:italic;font-size:1.08rem;line-height:1.35;color:var(--suave);border-top:1px solid var(--linha);padding-top:12px}
+@media (max-width:980px){.m3-pilha .m3-cena{grid-template-columns:1fr 1fr}.m3-perfil{grid-column:1/-1;border-left:0;border-top:1px solid var(--tinta)}}
+@media (max-width:760px){.m3-palco .m3-sabores{grid-template-columns:1fr}}
+@media (max-width:600px){.m3-pilha .m3-cena{grid-template-columns:1fr}}
+.m3-perfil.vazio{display:none}
 @media (prefers-reduced-motion:reduce){.m3-barras i b{animation:none;width:var(--w)}.m3-gaveta,.m3-veu{animation:none}.m3-palco,.m3-cena{transition:none}}
 </style>
 </head>
@@ -1608,7 +1635,7 @@ function pgInicio2(){
 
 /* ===== Modelo 3 da inicial (16/11): escolha pelo sabor, caixa de 4 e gaveta do carrinho ===== */
 let M3={linha:null,cafe:null,moagem:'Em grão',peso:PESO_INI,gaveta:false,ultimo:null};
-const M3_FRASE={classicos:['Do intenso ao suave','Robusta, blend ou arábica, de todo dia'],frutados:['Frutas e acidez','Vivo, fresco, que acorda'],fermentados:['Intenso e licoroso','Complexo, para tomar com calma']};
+const M3_FRASE={classicos:['Clássicos Brasileiros','Robusta, blend ou arábica, de todo dia'],frutados:['Frutas e acidez','Vivo, fresco, que acorda'],fermentados:['Intenso e licoroso','Complexo, para tomar com calma']};
 function m3Venda(){return disponiveis().filter(c=>!ehKit(c))}
 function m3Linha(){const v=m3Venda();if(!M3.linha){const d=v.filter(c=>c.estoque>0).sort((a,b)=>(b.sca||0)-(a.sca||0))[0];M3.linha=d?d.perfil:LINHAS[0].id}return LINHAS.find(l=>l.id===M3.linha)}
 function m3Cafe(){const l=m3Linha(),cs=m3Venda().filter(c=>c.perfil===l.id);let c=cs.find(x=>x.id===M3.cafe&&x.estoque>0);if(!c)c=cs.filter(x=>x.estoque>0).sort((a,b)=>(b.sca||0)-(a.sca||0))[0]||cs[0];M3.cafe=c&&c.id;return c}
@@ -1649,21 +1676,36 @@ function m3Gaveta(){
       <button type="button" class="m3-btn claro" onclick="m3Fecha()">Continuar escolhendo</button></div>
   </aside>`;
 }
-function pgInicio3(){
-  const s=D.site, v=m3Venda(), l=m3Linha(), c=m3Cafe(), cs=v.filter(x=>x.perfil===l.id);
-  const kit=disponiveis().find(soKit), drip=disponiveis().find(c=>ehDrip(c)&&c.estoque>0), cup=m3Cupom1(), k=m3Conta(), n=qtdCarrinho();
-  const fd=c&&fichaDe(c), pf=fd&&!fd.modelo?(fd.f.perfil||{}):null;
-  const venda=v.filter(x=>x.estoque>0), esg=v.filter(x=>x.estoque<=0);
-  const slots=[];D.carrinho.forEach(i=>{for(let q=0;q<i.qtd;q++)slots.push(cafeP(i.cafeId))});
-  const card=x=>{const lx=LINHAS.find(y=>y.id===x.perfil);return `<article class="m3-item" style="${varsLinha(lx)}"><a class="m3-im" href="#/cafe/${x.id}"><img src="${fotoSrc(x)}" alt="${esc(x.nome)}" loading="lazy"></a><div class="m3-ic"><h3>${esc(x.nome)}</h3><div class="m3-n">${esc(x.notas.join(', '))}</div><div class="m3-l"><span class="m3-preco num">${fmt(x.preco)}<small>250 g</small></span>${x.sca?`<span class="m3-pt">${x.sca} pts</span>`:''}</div><div class="m3-duo"><button type="button" onclick="m3Add('${x.id}','Em grão')">Em grão</button><button type="button" onclick="m3Add('${x.id}','Moído')">Moído</button></div></div></article>`};
-  return layoutSite('',`
-  <section class="m3-palco" style="--lc:${l.cor==='#FFFFFF'?'#FFFFFF':l.cor};--c:${l.cor==='#FFFFFF'?'#D9CCB3':l.cor}"><div class="wrap">
-    <div>
-      <h1 class="m3-pergunta">Qual café você quer sentir hoje?</h1>
-      <div class="m3-sabores" role="group" aria-label="Escolha pelo sabor">${LINHAS.map(x=>`<button type="button" class="m3-sabor" style="${varsLinha(x)}" aria-pressed="${x.id===l.id}" onclick="m3Sabor('${x.id}')"><span class="m3-bola">${x.nums.join('·')}</span><span><b>${M3_FRASE[x.id]?M3_FRASE[x.id][0]:esc(x.nome)}</b><small>${esc(x.nome)}: ${M3_FRASE[x.id]?M3_FRASE[x.id][1]:esc(x.resumo)}</small></span><span class="m3-seta" aria-hidden="true">●</span></button>`).join('')}</div>
-      <p class="m3-quiz">Ainda em dúvida? <a href="#/quiz">Responda 5 perguntas</a> e a gente indica.</p>
-    </div>
-    ${c?`<article class="m3-cena" aria-live="polite">
+/* 30/11: coluna de perfil no card da inicial. Texto do cliente (imagem "Clássicos Brasileiros", 30/11) para os cafés 1, 2 e 3;
+   os demais usam o texto do Gerson que já está em LINHAS[].dif (17/11). */
+const M3_PERFIL={
+  n1:{faixa:'Robusta Amazônico',comp:'100% Robusta Amazônico',tag:'Mais intenso',desc:'Um café de personalidade marcante, com até o dobro de cafeína em relação ao arábica.',itens:['Corpo muito intenso e encorpado.','Notas de especiarias, frutas bem maduras e ameixa seca.','Toques amadeirados.','Baixa acidez.']},
+  n2:{faixa:'Blend Especial',comp:'25% Robusta Amazônico + 75% Arábica Catuaí Vermelho',tag:'Intenso e equilibrado',desc:'Um blend encorpado e naturalmente doce, que combina a intensidade do Robusta Amazônico com a delicadeza e a complexidade do arábica.',itens:['Corpo encorpado e textura agradável.','Doçura presente.','Acidez um pouco mais perceptível.','Notas de chocolate, amêndoas e especiarias.']},
+  n3:{faixa:'Catuaí Amarelo',comp:'100% Arábica · Catuaí Amarelo',tag:'Mais doce e suave',desc:'Um café de doçura marcante, com perfil acolhedor e agradável, ideal para quem aprecia sabores mais suaves.',itens:['Doçura muito pronunciada.','Notas de caramelo e chocolate.','Corpo agradável e equilibrado.','Finalização doce e persistente.']}
+};
+function m3PerfilDe(c,l){
+  if(M3_PERFIL[c.id])return M3_PERFIL[c.id];
+  const d=l.dif&&l.dif.cafes.find(y=>y.id===c.id);if(!d)return null;
+  const o=(c.ficha&&c.ficha.origens)||[];
+  return{faixa:d.tag||l.nome,comp:o.map(z=>[z.pct,z.variedade].filter(Boolean).join(' ')).join(' + '),tag:d.titulo,desc:d.desc,frase:d.frase};
+}
+function m3PerfilHtml(c,l){
+  const p=m3PerfilDe(c,l);if(!p)return '<aside class="m3-perfil vazio"></aside>';
+  return `<aside class="m3-perfil" aria-label="Perfil do ${esc(c.nome)}">
+        <span class="m3-pf-faixa">${esc(p.faixa)}</span>
+        ${p.comp?`<span class="m3-pf-comp">${esc(p.comp)}</span>`:''}
+        <p class="m3-pf-tag"><span>${esc(p.tag)}</span></p>
+        <p class="m3-pf-desc">${esc(p.desc)}</p>
+        ${p.itens?`<div class="m3-pf-rot">Perfil sensorial</div><ul class="m3-pf-lista">${p.itens.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}
+        ${p.frase?`<p class="m3-pf-frase">${esc(p.frase)}</p>`:''}
+      </aside>`;
+}
+/* 30/11: todos os cafés à venda são desenhados empilhados no mesmo lugar e só o escolhido aparece;
+   assim o card fica sempre do tamanho do maior e não pula ao trocar de café ou de linha. */
+function m3CenaHtml(c,ativo){
+  const l=LINHAS.find(y=>y.id===c.perfil)||LINHAS[0], cs=m3Venda().filter(x=>x.perfil===l.id);
+  const fd=fichaDe(c), pf=fd&&!fd.modelo?(fd.f.perfil||{}):null;
+  return `<article class="m3-cena${ativo?'':' m3-oculta'}" ${ativo?'':'aria-hidden="true" inert'}>
       <a class="m3-foto" href="#/cafe/${c.id}"><img src="${fotoSrc(c)}" alt="${esc(c.nome)}">${c.sca?`<span class="m3-pts"><b>${c.sca}</b>pontos</span>`:''}</a>
       <div class="m3-info">
         <div class="m3-nums" role="group" aria-label="Cafés da linha ${esc(l.nome)}">${cs.map(x=>`<button type="button" aria-pressed="${x.id===c.id}" ${x.estoque<=0?'disabled title="Esgotado nesta torra"':''} onclick="m3Num('${x.id}')">${(x.nome.match(/Nº\s*(\d+)/)||[])[1]||''}</button>`).join('')}</div>
@@ -1676,7 +1718,24 @@ function pgInicio3(){
         <div class="m3-compra"><span class="m3-preco num">${fmt(precoDe(c,M3.peso))}<small>pacote de ${M3.peso||PESO_INI} g</small></span>${c.estoque>0?`<button type="button" class="m3-btn" onclick="m3Add('${c.id}')">Pôr na caixa</button>`:`<a class="m3-btn" href="#/cafe/${c.id}">Avise-me</a>`}</div>
         ${c.estoque>0&&c.estoque<=5?`<span class="m3-ultimos">Últimos ${c.estoque} pacotes desta torra.</span>`:''}
       </div>
-    </article>`:''}
+      ${m3PerfilHtml(c,l)}
+    </article>`;
+}
+function pgInicio3(){
+  const s=D.site, v=m3Venda(), l=m3Linha(), c=m3Cafe(), cs=v.filter(x=>x.perfil===l.id);
+  const kit=disponiveis().find(soKit), drip=disponiveis().find(c=>ehDrip(c)&&c.estoque>0), cup=m3Cupom1(), k=m3Conta(), n=qtdCarrinho();
+  const fd=c&&fichaDe(c), pf=fd&&!fd.modelo?(fd.f.perfil||{}):null;
+  const venda=v.filter(x=>x.estoque>0), esg=v.filter(x=>x.estoque<=0);
+  const slots=[];D.carrinho.forEach(i=>{for(let q=0;q<i.qtd;q++)slots.push(cafeP(i.cafeId))});
+  const card=x=>{const lx=LINHAS.find(y=>y.id===x.perfil);return `<article class="m3-item" style="${varsLinha(lx)}"><a class="m3-im" href="#/cafe/${x.id}"><img src="${fotoSrc(x)}" alt="${esc(x.nome)}" loading="lazy"></a><div class="m3-ic"><h3>${esc(x.nome)}</h3><div class="m3-n">${esc(x.notas.join(', '))}</div><div class="m3-l"><span class="m3-preco num">${fmt(x.preco)}<small>250 g</small></span>${x.sca?`<span class="m3-pt">${x.sca} pts</span>`:''}</div><div class="m3-duo"><button type="button" onclick="m3Add('${x.id}','Em grão')">Em grão</button><button type="button" onclick="m3Add('${x.id}','Moído')">Moído</button></div></div></article>`};
+  return layoutSite('',`
+  <section class="m3-palco" style="--lc:${l.cor==='#FFFFFF'?'#FFFFFF':l.cor};--c:${l.cor==='#FFFFFF'?'#D9CCB3':l.cor}"><div class="wrap">
+    <div class="m3-intro">
+      <h1 class="m3-pergunta">Qual café você quer sentir hoje?</h1>
+      <p class="m3-quiz">Ainda em dúvida? <a href="#/quiz">Responda 5 perguntas</a> e a gente indica.</p>
+    </div>
+    <div class="m3-sabores" role="group" aria-label="Escolha pelo sabor">${LINHAS.map(x=>`<button type="button" class="m3-sabor" style="${varsLinha(x)}" aria-pressed="${x.id===l.id}" onclick="m3Sabor('${x.id}')"><span class="m3-bola">${x.nums.join('·')}</span><span><b>${M3_FRASE[x.id]?M3_FRASE[x.id][0]:esc(x.nome)}</b><small>${esc(x.nome)}: ${M3_FRASE[x.id]?M3_FRASE[x.id][1]:esc(x.resumo)}</small></span><span class="m3-seta" aria-hidden="true">●</span></button>`).join('')}</div>
+    ${c?`<div class="m3-pilha">${m3Venda().filter(x=>x.estoque>0||x.id===c.id).map(x=>m3CenaHtml(x,x.id===c.id)).join('')}</div>`:''}
   </div></section>
   <section class="m3-caixa" aria-label="Sua caixa"><div class="wrap">
     <div class="m3-cx-txt"><b>${k.falta?`Monte uma caixa de ${n+k.pacotes} pacotes e o frete sai grátis`:'Sua caixa já tem frete grátis'}</b><p>${k.falta?`Compras acima de ${fmt(FRETE_GRATIS)} não pagam entrega, para todo o Brasil.`:'Pode completar com mais cafés ou fechar o pedido.'}${cup?` Primeira compra tem mais ${cup.tipo==='%'?cup.valor+'%':fmt(cup.valor)} com o cupom ${esc(cup.codigo)}.`:''}</p>
