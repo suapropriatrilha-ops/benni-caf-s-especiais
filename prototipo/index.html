@@ -984,6 +984,7 @@ label.campo{display:flex;flex-direction:column;gap:6px;font-family:var(--f-mono)
 .m3-barras div{display:grid;grid-template-columns:82px 1fr;align-items:center;gap:10px;font-size:.78rem;color:var(--suave)}
 .m3-barras i{height:8px;border:1px solid var(--tinta);background:#fff;display:block;position:relative;overflow:hidden}
 .m3-barras i b{position:absolute;inset:0 auto 0 0;background:var(--tinta);width:0;animation:m3barra .9s cubic-bezier(.2,.7,.2,1) forwards}
+.m3-barras .m3-escala{margin-top:-3px}.m3-escala em{display:flex;justify-content:space-between;font-style:normal;font-family:var(--f-mono);font-size:.6rem;letter-spacing:.08em;text-transform:uppercase;color:var(--fraco)}
 @keyframes m3barra{to{width:var(--w)}}
 .pesos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:4px 0 2px}
 .pesos button{position:relative;font:inherit;display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 4px 8px;border:1px solid var(--tinta);background:transparent;color:var(--tinta);cursor:pointer}
@@ -1738,7 +1739,7 @@ function m3CenaHtml(c,ativo){
         <h2>${esc(c.nome)}</h2>
         <div class="m3-notas">${esc(c.notas.join(', '))}</div>
         ${c.regiao||c.variedade?`<div class="m3-origem">${[c.variedade,c.processo,[c.regiao,c.altitude].filter(Boolean).join(', ')].filter(Boolean).map(esc).join('<br>')}</div>`:''}
-        ${pf?`<div class="m3-barras">${[['Corpo',pf.corpo],['Acidez',pf.acidez],['Doçura',pf.docura],['Intensidade',pf.intensidade]].filter(b=>b[1]!=null).map(([t,w])=>`<div><span>${t}</span><i><b style="--w:${w}%"></b></i></div>`).join('')}</div>`:''}
+        ${pf?`<div class="m3-barras">${[['Corpo',pf.corpo],['Acidez',pf.acidez],['Doçura',pf.docura],['Intensidade',pf.intensidade]].filter(b=>b[1]!=null).map(([t,w])=>`<div><span>${t}</span><i><b style="--w:${w}%"></b></i></div>`).join('')}<div class="m3-escala" aria-hidden="true"><span></span><em><span>Baixa</span><span>Média</span><span>Alta</span></em></div></div>`:''}
         ${c.estoque>0&&temPesos(c)?blocoPesos(c,M3.peso,'M3.peso'):''}
         ${c.estoque>0?`<div class="m3-moagem" role="group" aria-label="Moagem">${MOAGENS.map(m=>`<button type="button" aria-pressed="${M3.moagem===m}" onclick="M3.moagem='${m}';atualizar()">${m}</button>`).join('')}</div>`:''}
         <div class="m3-compra"><span class="m3-preco num">${fmt(precoDe(c,M3.peso))}<small>pacote de ${M3.peso||PESO_INI} g</small></span>${c.estoque>0?`<button type="button" class="m3-btn" onclick="m3Add('${c.id}')">Pôr na caixa</button>`:`<a class="m3-btn" href="#/cafe/${c.id}">Avise-me</a>`}</div>
