@@ -1635,6 +1635,19 @@ function pgInicio2(){
 
 /* ===== Modelo 3 da inicial (16/11): escolha pelo sabor, caixa de 4 e gaveta do carrinho ===== */
 let M3={linha:null,cafe:null,moagem:'Em grão',peso:PESO_INI,gaveta:false,ultimo:null};
+/* 30/11: título da inicial alterna a cada vez que a página é aberta (em ordem, não sorteado).
+   Escolhido uma vez por carregamento, para não trocar enquanto a pessoa clica. Lista em docs/ideias-titulo-inicial.md. */
+const M3_TITULOS=[
+  'Um sabor para cada momento. Um tamanho para cada xícara.',
+  'Muitos sabores para provar. Do sachê ao pacote grande.',
+  'Um sabor para cada momento, um tamanho para cada rotina.',
+  'Muitos sabores, muitos tamanhos. Um café do seu jeito.',
+  'Escolha o sabor, ajuste o tamanho. Um café do seu jeito.',
+  'Peça pouco para provar ou muito para não faltar.',
+  'Muitos sabores, e o tamanho do pedido quem decide é você.',
+  'Escolha o sabor. O tamanho do pedido fica por sua conta.'
+];
+const M3_TITULO=(()=>{let i=0;try{const v=parseInt(localStorage.getItem('benni_titulo'),10);i=Number.isNaN(v)?0:(v+1)%M3_TITULOS.length;localStorage.setItem('benni_titulo',String(i))}catch(e){i=Math.floor(Math.random()*M3_TITULOS.length)}return M3_TITULOS[i]})();
 const M3_FRASE={classicos:['Clássicos Brasileiros','Robusta, blend ou arábica, de todo dia'],frutados:['Frutados','Vivo, fresco, que acorda'],fermentados:['Intenso e licoroso','Complexo, para tomar com calma']};
 function m3Venda(){return disponiveis().filter(c=>!ehKit(c))}
 function m3Linha(){const v=m3Venda();if(!M3.linha){const d=v.filter(c=>c.estoque>0).sort((a,b)=>(b.sca||0)-(a.sca||0))[0];M3.linha=d?d.perfil:LINHAS[0].id}return LINHAS.find(l=>l.id===M3.linha)}
@@ -1735,7 +1748,7 @@ function pgInicio3(){
   return layoutSite('',`
   <section class="m3-palco" style="--lc:${l.cor==='#FFFFFF'?'#FFFFFF':l.cor};--c:${l.cor==='#FFFFFF'?'#D9CCB3':l.cor}"><div class="wrap">
     <div class="m3-intro">
-      <h1 class="m3-pergunta">Qual café você quer sentir hoje?</h1>
+      <h1 class="m3-pergunta">${esc(M3_TITULO)}</h1>
       <p class="m3-quiz">Ainda em dúvida? <a href="#/quiz">Responda 5 perguntas</a> e a gente indica.</p>
     </div>
     <div class="m3-sabores" role="group" aria-label="Escolha pelo sabor">${LINHAS.map(x=>`<button type="button" class="m3-sabor" style="${varsLinha(x)}" aria-pressed="${x.id===l.id}" onclick="m3Sabor('${x.id}')"><span class="m3-bola">${x.nums.join('·')}</span><span><b>${M3_FRASE[x.id]?M3_FRASE[x.id][0]:esc(x.nome)}</b><small>${M3_FRASE[x.id]&&M3_FRASE[x.id][0].startsWith(x.nome)?'':esc(x.nome)+': '}${M3_FRASE[x.id]?M3_FRASE[x.id][1]:esc(x.resumo)}</small></span><span class="m3-seta" aria-hidden="true">●</span></button>`).join('')}</div>

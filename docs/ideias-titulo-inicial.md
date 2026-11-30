@@ -3,6 +3,19 @@
 Hoje o título é "Qual café você quer sentir hoje?". Pedido de 30/11/2026: um texto curto
 que destaque a variedade de sabores e de tamanhos (50 g a 600 g, e o drip em sachê).
 
+## No ar desde 30/11 (alternam a cada vez que a página é aberta, nesta ordem)
+
+Lista em `M3_TITULOS`, no `prototipo/index.html`.
+
+1. Um sabor para cada momento. Um tamanho para cada xícara.
+2. Muitos sabores para provar. Do sachê ao pacote grande.
+3. Um sabor para cada momento, um tamanho para cada rotina.
+4. Muitos sabores, muitos tamanhos. Um café do seu jeito.
+5. Escolha o sabor, ajuste o tamanho. Um café do seu jeito.
+6. Peça pouco para provar ou muito para não faltar.
+7. Muitos sabores, e o tamanho do pedido quem decide é você.
+8. Escolha o sabor. O tamanho do pedido fica por sua conta.
+
 ## Salvas (escolhidas para seguir)
 
 - **Um sabor para cada momento. Um tamanho para cada xícara.**
