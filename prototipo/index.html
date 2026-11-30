@@ -1635,7 +1635,7 @@ function pgInicio2(){
 
 /* ===== Modelo 3 da inicial (16/11): escolha pelo sabor, caixa de 4 e gaveta do carrinho ===== */
 let M3={linha:null,cafe:null,moagem:'Em grão',peso:PESO_INI,gaveta:false,ultimo:null};
-const M3_FRASE={classicos:['Clássicos Brasileiros','Robusta, blend ou arábica, de todo dia'],frutados:['Frutas e acidez','Vivo, fresco, que acorda'],fermentados:['Intenso e licoroso','Complexo, para tomar com calma']};
+const M3_FRASE={classicos:['Clássicos Brasileiros','Robusta, blend ou arábica, de todo dia'],frutados:['Frutados','Vivo, fresco, que acorda'],fermentados:['Intenso e licoroso','Complexo, para tomar com calma']};
 function m3Venda(){return disponiveis().filter(c=>!ehKit(c))}
 function m3Linha(){const v=m3Venda();if(!M3.linha){const d=v.filter(c=>c.estoque>0).sort((a,b)=>(b.sca||0)-(a.sca||0))[0];M3.linha=d?d.perfil:LINHAS[0].id}return LINHAS.find(l=>l.id===M3.linha)}
 function m3Cafe(){const l=m3Linha(),cs=m3Venda().filter(c=>c.perfil===l.id);let c=cs.find(x=>x.id===M3.cafe&&x.estoque>0);if(!c)c=cs.filter(x=>x.estoque>0).sort((a,b)=>(b.sca||0)-(a.sca||0))[0]||cs[0];M3.cafe=c&&c.id;return c}
@@ -1681,7 +1681,11 @@ function m3Gaveta(){
 const M3_PERFIL={
   n1:{faixa:'Robusta Amazônico',comp:'100% Robusta Amazônico',tag:'Mais intenso',desc:'Um café de personalidade marcante, com até o dobro de cafeína em relação ao arábica.',itens:['Corpo muito intenso e encorpado.','Notas de especiarias, frutas bem maduras e ameixa seca.','Toques amadeirados.','Baixa acidez.']},
   n2:{faixa:'Blend Especial',comp:'25% Robusta Amazônico + 75% Arábica Catuaí Vermelho',tag:'Intenso e equilibrado',desc:'Um blend encorpado e naturalmente doce, que combina a intensidade do Robusta Amazônico com a delicadeza e a complexidade do arábica.',itens:['Corpo encorpado e textura agradável.','Doçura presente.','Acidez um pouco mais perceptível.','Notas de chocolate, amêndoas e especiarias.']},
-  n3:{faixa:'Catuaí Amarelo',comp:'100% Arábica · Catuaí Amarelo',tag:'Mais doce e suave',desc:'Um café de doçura marcante, com perfil acolhedor e agradável, ideal para quem aprecia sabores mais suaves.',itens:['Doçura muito pronunciada.','Notas de caramelo e chocolate.','Corpo agradável e equilibrado.','Finalização doce e persistente.']}
+  n3:{faixa:'Catuaí Amarelo',comp:'100% Arábica · Catuaí Amarelo',tag:'Mais doce e suave',desc:'Um café de doçura marcante, com perfil acolhedor e agradável, ideal para quem aprecia sabores mais suaves.',itens:['Doçura muito pronunciada.','Notas de caramelo e chocolate.','Corpo agradável e equilibrado.','Finalização doce e persistente.']},
+  /* imagem "Frutados" (30/11): sem composição nem frase de destaque */
+  n4:{faixa:'Frutas Amarelas',desc:'Um café vibrante, com notas de frutas amarelas, acidez agradável e doçura equilibrada.',itens:['Notas de pêssego, toranja e manga.','Acidez mais presente e refrescante.','Doçura natural.','Corpo leve a médio.']},
+  n5:{faixa:'Frutas Vermelhas',desc:'Um café expressivo, com notas de frutas vermelhas, acidez viva e doçura marcante.',itens:['Notas de frutas vermelhas (cereja, morango, framboesa).','Acidez presente e suculenta.','Doçura natural e equilibrada.','Corpo médio e textura agradável.']},
+  n6:{faixa:'Frutado em estudo',desc:'Um novo perfil frutado da BENNI, em fase de seleção e testes, buscando notas diferenciadas e uma experiência única.',itens:['Perfil em estudo.','Notas frutadas a serem definidas.','Acidez e doçura em avaliação.','Em breve, mais informações.']}
 };
 function m3PerfilDe(c,l){
   if(M3_PERFIL[c.id])return M3_PERFIL[c.id];
@@ -1694,7 +1698,7 @@ function m3PerfilHtml(c,l){
   return `<aside class="m3-perfil" aria-label="Perfil do ${esc(c.nome)}">
         <span class="m3-pf-faixa">${esc(p.faixa)}</span>
         ${p.comp?`<span class="m3-pf-comp">${esc(p.comp)}</span>`:''}
-        <p class="m3-pf-tag"><span>${esc(p.tag)}</span></p>
+        ${p.tag?`<p class="m3-pf-tag"><span>${esc(p.tag)}</span></p>`:''}
         <p class="m3-pf-desc">${esc(p.desc)}</p>
         ${p.itens?`<div class="m3-pf-rot">Perfil sensorial</div><ul class="m3-pf-lista">${p.itens.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}
         ${p.frase?`<p class="m3-pf-frase">${esc(p.frase)}</p>`:''}
@@ -1734,7 +1738,7 @@ function pgInicio3(){
       <h1 class="m3-pergunta">Qual café você quer sentir hoje?</h1>
       <p class="m3-quiz">Ainda em dúvida? <a href="#/quiz">Responda 5 perguntas</a> e a gente indica.</p>
     </div>
-    <div class="m3-sabores" role="group" aria-label="Escolha pelo sabor">${LINHAS.map(x=>`<button type="button" class="m3-sabor" style="${varsLinha(x)}" aria-pressed="${x.id===l.id}" onclick="m3Sabor('${x.id}')"><span class="m3-bola">${x.nums.join('·')}</span><span><b>${M3_FRASE[x.id]?M3_FRASE[x.id][0]:esc(x.nome)}</b><small>${esc(x.nome)}: ${M3_FRASE[x.id]?M3_FRASE[x.id][1]:esc(x.resumo)}</small></span><span class="m3-seta" aria-hidden="true">●</span></button>`).join('')}</div>
+    <div class="m3-sabores" role="group" aria-label="Escolha pelo sabor">${LINHAS.map(x=>`<button type="button" class="m3-sabor" style="${varsLinha(x)}" aria-pressed="${x.id===l.id}" onclick="m3Sabor('${x.id}')"><span class="m3-bola">${x.nums.join('·')}</span><span><b>${M3_FRASE[x.id]?M3_FRASE[x.id][0]:esc(x.nome)}</b><small>${M3_FRASE[x.id]&&M3_FRASE[x.id][0].startsWith(x.nome)?'':esc(x.nome)+': '}${M3_FRASE[x.id]?M3_FRASE[x.id][1]:esc(x.resumo)}</small></span><span class="m3-seta" aria-hidden="true">●</span></button>`).join('')}</div>
     ${c?`<div class="m3-pilha">${m3Venda().filter(x=>x.estoque>0||x.id===c.id).map(x=>m3CenaHtml(x,x.id===c.id)).join('')}</div>`:''}
   </div></section>
   <section class="m3-caixa" aria-label="Sua caixa"><div class="wrap">
