@@ -3,7 +3,7 @@
 Hoje o título é "Qual café você quer sentir hoje?". Pedido de 30/11/2026: um texto curto
 que destaque a variedade de sabores e de tamanhos (50 g a 600 g, e o drip em sachê).
 
-## No ar desde 30/11 (alternam a cada vez que a página é aberta, nesta ordem)
+## No ar desde 30/11 (uma sorteada a cada vez que a página é aberta, sem repetir a anterior)
 
 Lista em `M3_TITULOS`, no `prototipo/index.html`.
 

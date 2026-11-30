@@ -1105,6 +1105,14 @@ body:has(.m3-barra) .whats{bottom:92px}
 .m3-intro{display:flex;justify-content:space-between;align-items:flex-end;gap:12px 28px;flex-wrap:wrap}
 .m3-intro .m3-pergunta{font-size:clamp(2.2rem,4.4vw,3.7rem);margin:0}
 .m3-intro .m3-quiz{margin:0 0 6px}
+.m3-duvida{margin-top:34px;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:18px;padding:18px 22px;background:var(--tinta);color:var(--papel);text-decoration:none;box-shadow:8px 8px 0 var(--ouro);transition:transform .2s,box-shadow .2s}
+.m3-duvida:hover{transform:translate(-2px,-2px);box-shadow:10px 10px 0 var(--ouro)}
+.m3-duvida:focus-visible{outline:3px solid var(--ouro);outline-offset:4px}
+.m3-dv-ic{width:48px;height:48px;border-radius:50%;background:var(--ouro);color:var(--tinta);display:flex;align-items:center;justify-content:center;font-family:var(--f-tit);font-style:italic;font-size:1.6rem;font-weight:400}
+.m3-dv-tx b{display:block;font-family:var(--f-tit);font-style:italic;font-weight:360;font-size:1.65rem;line-height:1.1}
+.m3-dv-tx small{color:#e9e0cecc;font-size:.92rem}
+.m3-dv-bt{background:var(--papel);color:var(--tinta);font-family:var(--f-mono);font-weight:600;font-size:.76rem;letter-spacing:.12em;text-transform:uppercase;padding:14px 20px;white-space:nowrap}
+@media (max-width:640px){.m3-duvida{grid-template-columns:auto 1fr}.m3-dv-bt{grid-column:1/-1;text-align:center}}
 .m3-palco .m3-sabores{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-width:none}
 .m3-palco .m3-sabor:hover{transform:translateY(-2px)}
 .m3-palco .m3-sabor[aria-pressed="true"]{transform:translateY(-3px)}
@@ -1647,7 +1655,8 @@ const M3_TITULOS=[
   'Muitos sabores, e o tamanho do pedido quem decide é você.',
   'Escolha o sabor. O tamanho do pedido fica por sua conta.'
 ];
-const M3_TITULO=(()=>{let i=0;try{const v=parseInt(localStorage.getItem('benni_titulo'),10);i=Number.isNaN(v)?0:(v+1)%M3_TITULOS.length;localStorage.setItem('benni_titulo',String(i))}catch(e){i=Math.floor(Math.random()*M3_TITULOS.length)}return M3_TITULOS[i]})();
+/* sorteado a cada abertura, sem repetir o da vez anterior */
+const M3_TITULO=(()=>{const n=M3_TITULOS.length;let ant=-1;try{ant=parseInt(localStorage.getItem('benni_titulo'),10)}catch(e){}let i=Math.floor(Math.random()*n);if(n>1&&i===ant)i=(i+1+Math.floor(Math.random()*(n-1)))%n;try{localStorage.setItem('benni_titulo',String(i))}catch(e){}return M3_TITULOS[i]})();
 const M3_FRASE={classicos:['Clássicos Brasileiros','Robusta, blend ou arábica, de todo dia'],frutados:['Frutados','Vivo, fresco, que acorda'],fermentados:['Intenso e licoroso','Complexo, para tomar com calma']};
 function m3Venda(){return disponiveis().filter(c=>!ehKit(c))}
 function m3Linha(){const v=m3Venda();if(!M3.linha){const d=v.filter(c=>c.estoque>0).sort((a,b)=>(b.sca||0)-(a.sca||0))[0];M3.linha=d?d.perfil:LINHAS[0].id}return LINHAS.find(l=>l.id===M3.linha)}
@@ -1749,10 +1758,10 @@ function pgInicio3(){
   <section class="m3-palco" style="--lc:${l.cor==='#FFFFFF'?'#FFFFFF':l.cor};--c:${l.cor==='#FFFFFF'?'#D9CCB3':l.cor}"><div class="wrap">
     <div class="m3-intro">
       <h1 class="m3-pergunta">${esc(M3_TITULO)}</h1>
-      <p class="m3-quiz">Ainda em dúvida? <a href="#/quiz">Responda 5 perguntas</a> e a gente indica.</p>
     </div>
     <div class="m3-sabores" role="group" aria-label="Escolha pelo sabor">${LINHAS.map(x=>`<button type="button" class="m3-sabor" style="${varsLinha(x)}" aria-pressed="${x.id===l.id}" onclick="m3Sabor('${x.id}')"><span class="m3-bola">${x.nums.join('·')}</span><span><b>${M3_FRASE[x.id]?M3_FRASE[x.id][0]:esc(x.nome)}</b><small>${M3_FRASE[x.id]&&M3_FRASE[x.id][0].startsWith(x.nome)?'':esc(x.nome)+': '}${M3_FRASE[x.id]?M3_FRASE[x.id][1]:esc(x.resumo)}</small></span><span class="m3-seta" aria-hidden="true">●</span></button>`).join('')}</div>
     ${c?`<div class="m3-pilha">${m3Venda().filter(x=>x.estoque>0||x.id===c.id).map(x=>m3CenaHtml(x,x.id===c.id)).join('')}</div>`:''}
+    <a class="m3-duvida" href="#/quiz"><span class="m3-dv-ic" aria-hidden="true">?</span><span class="m3-dv-tx"><b>Ainda em dúvida?</b><small>Responda 5 perguntas rápidas e a gente indica o café certo para você.</small></span><span class="m3-dv-bt">Fazer o quiz <span aria-hidden="true">→</span></span></a>
   </div></section>
   <section class="m3-caixa" aria-label="Sua caixa"><div class="wrap">
     <div class="m3-cx-txt"><b>${k.falta?`Monte uma caixa de ${n+k.pacotes} pacotes e o frete sai grátis`:'Sua caixa já tem frete grátis'}</b><p>${k.falta?`Compras acima de ${fmt(FRETE_GRATIS)} não pagam entrega, para todo o Brasil.`:'Pode completar com mais cafés ou fechar o pedido.'}${cup?` Primeira compra tem mais ${cup.tipo==='%'?cup.valor+'%':fmt(cup.valor)} com o cupom ${esc(cup.codigo)}.`:''}</p>
