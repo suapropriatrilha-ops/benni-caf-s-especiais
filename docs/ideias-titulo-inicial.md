@@ -7,6 +7,19 @@ que destaque a variedade de sabores e de tamanhos (50 g a 600 g, e o drip em sac
 
 - **Um sabor para cada momento. Um tamanho para cada xícara.**
 - **Muitos sabores para provar. Do sachê ao pacote grande.**
+- **Um sabor para cada momento, um tamanho para cada rotina.**
+- **Muitos sabores, muitos tamanhos. Um café do seu jeito.**
+
+## Variações a partir das quatro salvas (30/11, segunda rodada)
+
+1. Um sabor para cada momento. Um café do seu jeito.
+2. Muitos sabores, um tamanho para cada rotina.
+3. Do seu sabor ao seu tamanho: um café do seu jeito.
+4. Sabores para cada momento, tamanhos para cada rotina.
+5. Escolha o sabor, ajuste o tamanho. Um café do seu jeito.
+6. Muitos sabores para provar, um tamanho para cada rotina.
+7. Seu momento, seu sabor, seu tamanho.
+8. Muitos sabores, muitos tamanhos, uma rotina mais gostosa.
 
 ## Variações a partir dessas duas (30/11)
 
