@@ -10,7 +10,7 @@ Lista em `M3_TITULOS`, no `prototipo/index.html`.
 1. Um sabor para cada momento. Um tamanho para cada xícara.
 2. Muitos sabores para provar. Do sachê ao pacote grande.
 3. Um sabor para cada momento, um tamanho para cada rotina.
-4. Muitos sabores, muitos tamanhos. Um café do seu jeito.
+4. Muitos sabores, muitos tamanhos. O café do seu jeito.
 5. Escolha o sabor, ajuste o tamanho. Um café do seu jeito.
 6. Peça pouco para provar ou muito para não faltar.
 7. Muitos sabores, e o tamanho do pedido quem decide é você.
@@ -21,7 +21,7 @@ Lista em `M3_TITULOS`, no `prototipo/index.html`.
 - **Um sabor para cada momento. Um tamanho para cada xícara.**
 - **Muitos sabores para provar. Do sachê ao pacote grande.**
 - **Um sabor para cada momento, um tamanho para cada rotina.**
-- **Muitos sabores, muitos tamanhos. Um café do seu jeito.**
+- **Muitos sabores, muitos tamanhos. O café do seu jeito.**
 
 ## Variações a partir das quatro salvas (30/11, segunda rodada)
 
