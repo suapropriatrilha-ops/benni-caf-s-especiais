@@ -1,7 +1,19 @@
 # Banco do Benni (Supabase)
 
-Projeto Supabase **separado** do Ranketes. As migrations estão prontas e testadas;
-falta só o projeto existir.
+Projeto Supabase **separado** do Ranketes: **`benni-cafes`** (ref `zzdwukfjpnrppuzfxafu`),
+org Digivora, São Paulo, criado em 01/12/2026. ⚠️ A org está no **plano grátis**: o projeto
+**pausa depois de 7 dias sem uso**. Antes de lançar de verdade, passar a org para o Pro.
+
+Já feito em 01/12: as 5 migrations aplicadas (`db push`), cadastro aberto desligado,
+senha mínima de 10, endereço do site e redirecionamento em `config.toml`
+(enviado com `supabase config push`). Conferido pela API pública: o visitante lê o
+catálogo e é barrado em clientes, em gravação no catálogo e nas funções do painel.
+Falta a partir do passo 3 abaixo.
+
+⚠️ **`supabase config push` manda o `config.toml` inteiro.** Valor que não está no arquivo
+volta ao padrão local, e esse padrão é mais frouxo que o do projeto (em 01/12 ele desligou
+o MFA e baixou o intervalo de e-mail para 1s, e foi corrigido no arquivo). Leia o diff
+que ele mostra antes de confirmar.
 
 ## O que tem
 
