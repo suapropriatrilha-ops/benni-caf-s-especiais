@@ -4,7 +4,7 @@
 // na API do Mercado Pago antes de mexer no pedido. Responde 200 para o que
 // já foi tratado ou não interessa; 500 só em falha passageira (o MP tenta de novo).
 import { createClient } from 'npm:@supabase/supabase-js@2';
-import { assinaturaValida, resposta } from '../_shared/loja.mjs';
+import { assinaturaValida, emailsEmSegundoPlano, resposta } from '../_shared/loja.mjs';
 
 const sb = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } });
 
@@ -43,6 +43,7 @@ Deno.serve(async (req) => {
       p_valor: pg.transaction_amount, p_metodo: pg.payment_method_id || '',
     });
     if (error) throw error;
+    if (pg.status === 'approved') emailsEmSegundoPlano(sb, (k) => Deno.env.get(k));   // "Pedido confirmado"
     return resposta(200, { ok: true, resultado: data });
   } catch (e) {
     console.error('[mp-webhook] falhou, o Mercado Pago vai tentar de novo:', e);

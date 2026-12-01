@@ -7,7 +7,7 @@
 //  4. registra a resposta (registrar_pagamento_mp): cartão aprovado já vira "pago";
 //     o Pix fica aguardando o aviso (mp-webhook).
 import { createClient } from 'npm:@supabase/supabase-js@2';
-import { corpoPagamento, cors, cotar, motivoMP, resposta, soDig } from '../_shared/loja.mjs';
+import { corpoPagamento, cors, cotar, emailsEmSegundoPlano, motivoMP, resposta, soDig } from '../_shared/loja.mjs';
 
 const URL_SB = Deno.env.get('SUPABASE_URL')!;
 const sb = createClient(URL_SB, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } });
@@ -78,6 +78,7 @@ Deno.serve(async (req) => {
       p_valor: pg.transaction_amount, p_metodo: pg.payment_method_id || pagamento,
     });
 
+    if (pg.status === 'approved') emailsEmSegundoPlano(sb, (k) => Deno.env.get(k));   // "Pedido confirmado" (cartão)
     const base = { pedido: { id: ped.id, chave: ped.chave, total: ped.total }, status: pg.status, resultado };
     if (pagamento === 'pix') {
       const t = pg.point_of_interaction?.transaction_data || {};

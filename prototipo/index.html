@@ -3150,6 +3150,7 @@ async function pedAcao(id,novo){
   if(Banco.ligado()){
     /* no banco, a função do servidor muda a situação e acerta o estoque numa tacada só */
     if(!await Banco.acao('mudar_status_pedido',{p_id:id,p_status:novo,p_rastreio:ras}))return;
+    if(novo==='pago'||novo==='enviado')Banco.funcao('enviar-emails',{}).catch(()=>{}); /* e-mail ao cliente na hora; se falhar, o servidor tenta de novo a cada 2 min */
     CONF=null;toast(novo==='enviado'?`Pedido #${id} enviado. Rastreio ${ras.toUpperCase()}.`:novo==='cancelado'?`Pedido #${id} cancelado. O estoque voltou.`:`Pedido #${id}: ${ST_PED[novo][0].toLowerCase()}.`);return;
   }
   if(novo==='enviado'){p.rastreio=ras.toUpperCase();toast(`E-mail com o rastreio enviado para ${c.email}.`)}

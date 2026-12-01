@@ -210,3 +210,70 @@ export async function enviarEmail(cfg, para, msg, buscar = fetch) {
     return 'Não conseguimos mandar o e-mail agora. Tente de novo em alguns minutos.';
   }
 }
+
+// ---------------------------------------------------------------------------
+// E-mails do pedido (fila privado.emails_fila). 01/12
+const brl = (v) => 'R$ ' + Number(v || 0).toFixed(2).replace('.', ',');
+const moldura = (miolo) => `<div style="font-family:Georgia,serif;max-width:520px;margin:0 auto;padding:28px;color:#3b2a20">${miolo}<p style="margin:26px 0 0">Benni Cafés</p></div>`;
+
+export function emailPedido(tipo, p, site = 'https://bennicafe.com.br') {
+  const ola = p.nome ? `Olá, ${p.nome}!` : 'Olá!';
+  const itens = (p.itens || []).map((i) => `${i.qtd}× ${i.nome}${i.peso ? ` ${i.peso} g` : ''}${i.moagem ? ` · ${i.moagem}` : ''}`);
+  const conta = `${site}/#/conta`;
+  if (tipo === 'enviado') {
+    const ras = String(p.rastreio || '');
+    const link = `https://www.melhorrastreio.com.br/rastreio/${encodeURIComponent(ras)}`;
+    return {
+      assunto: `Seu café saiu para entrega · pedido #${p.id}`,
+      texto: `${ola}\n\nSeu pedido #${p.id} foi enviado.\nCódigo de rastreio: ${ras}\nAcompanhe: ${link}\n\n${itens.join('\n')}\n\nSeus pedidos: ${conta}\n\nBenni Cafés`,
+      html: moldura(`<p style="font-size:17px;margin:0 0 14px">${escHtml(ola)}</p>
+<p style="margin:0 0 16px">Seu pedido <b>#${p.id}</b> foi enviado.</p>
+<p style="margin:0 0 6px;color:#6b5a4e">Código de rastreio</p>
+<p style="font-size:22px;font-weight:bold;letter-spacing:2px;margin:0 0 16px;font-family:monospace">${escHtml(ras)}</p>
+<p style="margin:0 0 20px"><a href="${escHtml(link)}" style="color:#3b2a20">Acompanhar a entrega</a></p>
+<p style="margin:0;color:#6b5a4e">${itens.map(escHtml).join('<br>')}</p>
+<p style="margin:20px 0 0"><a href="${escHtml(conta)}" style="color:#3b2a20">Ver meus pedidos</a></p>`),
+    };
+  }
+  const linhas = [`Subtotal: ${brl(p.subtotal)}`, ...(Number(p.desconto) > 0 ? [`Desconto: −${brl(p.desconto)}`] : []),
+    `Frete: ${Number(p.frete) > 0 ? brl(p.frete) : 'grátis'}`, `Total: ${brl(p.total)}`];
+  const e = p.entrega || {};
+  const end = [e.rua && `${e.rua}, ${e.numero || 's/n'}${e.complemento ? ' · ' + e.complemento : ''}`, [e.bairro, e.cidade, e.uf].filter(Boolean).join(' · '), e.cep].filter(Boolean);
+  return {
+    assunto: `Pedido #${p.id} confirmado · Benni Cafés`,
+    texto: `${ola}\n\nRecebemos o pagamento do seu pedido #${p.id}. Agora é com a gente: torramos, moemos (se você pediu moído) e mandamos o código de rastreio quando sair.\n\n${itens.join('\n')}\n\n${linhas.join('\n')}\n\nEntrega:\n${end.join('\n')}\n\nSeus pedidos: ${conta}\n\nBenni Cafés`,
+    html: moldura(`<p style="font-size:17px;margin:0 0 14px">${escHtml(ola)}</p>
+<p style="margin:0 0 18px">Recebemos o pagamento do seu pedido <b>#${p.id}</b>. Agora é com a gente: preparamos seu café e mandamos o código de rastreio quando ele sair.</p>
+<p style="margin:0 0 14px">${itens.map(escHtml).join('<br>')}</p>
+<p style="margin:0 0 14px;color:#6b5a4e">${linhas.slice(0, -1).map(escHtml).join('<br>')}<br><b style="color:#3b2a20">${escHtml(linhas[linhas.length - 1])}</b></p>
+${end.length ? `<p style="margin:0 0 6px;color:#6b5a4e">Entrega</p><p style="margin:0">${end.map(escHtml).join('<br>')}</p>` : ''}
+<p style="margin:20px 0 0"><a href="${escHtml(conta)}" style="color:#3b2a20">Ver meus pedidos</a></p>`),
+  };
+}
+
+// Esvazia a fila. sb = cliente com service_role. Sem a chave do Resend, não mexe na fila.
+export async function drenarEmails(sb, cfg, buscar = fetch) {
+  if (!cfg.chave) return { pulado: 'sem RESEND_API_KEY' };
+  const { data, error } = await sb.rpc('emails_pegar');
+  if (error) { console.error('[emails] não peguei a fila', error); return { erro: error.message }; }
+  let enviados = 0, falhas = 0;
+  for (const m of data || []) {
+    const falha = await enviarEmail(cfg, m.para, emailPedido(m.tipo, m.pedido, cfg.site), buscar);
+    await sb.rpc('email_resultado', { p_id: m.id, p_erro: falha || '' });
+    if (falha) falhas++; else enviados++;
+  }
+  return { enviados, falhas };
+}
+
+export const cfgEmail = (env) => ({
+  chave: env('RESEND_API_KEY'),
+  remetente: env('EMAIL_REMETENTE') || 'Benni Cafés <nao-responda@bennicafe.com.br>',
+  site: env('SITE_URL') || 'https://bennicafe.com.br',
+});
+// Manda os e-mails sem segurar a resposta (Supabase: EdgeRuntime.waitUntil).
+export function emailsEmSegundoPlano(sb, env) {
+  const tarefa = drenarEmails(sb, cfgEmail(env)).catch((e) => console.error('[emails]', e));
+  const er = globalThis.EdgeRuntime;
+  if (er && typeof er.waitUntil === 'function') er.waitUntil(tarefa);
+  return tarefa;
+}

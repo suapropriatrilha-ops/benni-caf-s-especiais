@@ -4,6 +4,7 @@
 (() => {
   const SEED = window.__SEED;              // injetado pelo teste
   const T = JSON.parse(JSON.stringify(SEED));
+  window.__T = T;                          // o teste põe linhas só durante um teste
   const log = window.__log = [];
   let sessao = null, seq = 100;
   const falhas = window.__falhas = {};     // ex.: {cupons:{insert:{code:'23505',message:'...cupons_pkey'}}}

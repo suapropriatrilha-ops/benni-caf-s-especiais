@@ -183,6 +183,27 @@ await espera('5 tentativas erradas: nem o código certo vale mais', () => AN(`se
 await S(`select conta_pedir_codigo('o2@x.com')`); await S(`select conta_pedir_codigo('o2@x.com')`);
 await espera('no máximo 3 códigos a cada 15 minutos', () => S(`select conta_pedir_codigo('o2@x.com') r`), r => /3 códigos/.test(r[0].r.erro || '') || JSON.stringify(r));
 
+console.log('Pix vencido e e-mails do pedido:');
+const novoPed = async (email, pag) => (await S(`select criar_pedido_site(${P1}, '', ${cli(email, {})}, ${ENT}, 19.9, '${pag}') r`))[0].r;
+const pv = await novoPed('pv@x.com', 'Pix'), pn = await novoPed('pn@x.com', 'Pix'), pc = await novoPed('pc@x.com', 'Cartão');
+await q(`update pedidos set criado_em = now() - interval '40 minutes' where id in (${pv.id}, ${pc.id})`);
+await q(`update pedidos set criado_em = now() - interval '20 minutes' where id = ${pn.id}`);
+await espera('Pix com mais de 35 min é cancelado; recente e cartão em análise ficam', async () => { await q('select privado.cancelar_pix_vencidos()'); return q(`select id, status from pedidos where id in (${pv.id}, ${pn.id}, ${pc.id}) order by id`); },
+  r => (r.find(x => x.id === pv.id).status === 'cancelado' && r.find(x => x.id === pn.id).status === 'aguardando' && r.find(x => x.id === pc.id).status === 'aguardando') || JSON.stringify(r));
+await espera('Pix cancelado não gera e-mail', () => q(`select count(*)::int n from privado.emails_fila where pedido_id = ${pv.id}`), r => r[0].n === 0 || r[0].n);
+await S(`select registrar_pagamento_mp(${pn.id}, 'mp-fila-1', 'approved', 'accredited', ${pn.total}, 'pix')`);
+await S(`select registrar_pagamento_mp(${pn.id}, 'mp-fila-1', 'approved', 'accredited', ${pn.total}, 'pix')`);
+await espera('pagou: entra "Pedido confirmado" uma vez só (aviso repetido não duplica)', () => q(`select tipo, para from privado.emails_fila where pedido_id = ${pn.id}`), r => (r.length === 1 && r[0].tipo === 'confirmado' && r[0].para === 'pn@x.com') || JSON.stringify(r));
+await D(`select mudar_status_pedido(${pn.id}, 'enviado', 'br999')`);
+await espera('enviado: entra "Pedido enviado"', () => q(`select tipo from privado.emails_fila where pedido_id = ${pn.id} order by id`), r => r.map(x => x.tipo).join(',') === 'confirmado,enviado' || JSON.stringify(r));
+await esperaErro('anon não pega a fila', () => AN('select emails_pegar()'), 'permission denied');
+await esperaErro('dono logado também não (só o servidor)', () => D('select emails_pegar()'), 'permission denied');
+const peg = (await S('select emails_pegar() r'))[0].r.filter(m => m.pedido.id === pn.id);
+await espera('servidor pega os e-mails com o pedido completo', async () => peg, r => (r.length === 2 && r[1].pedido.rastreio === 'BR999' && r[0].pedido.itens.length === 1 && r[0].pedido.nome === 'Teste') || JSON.stringify(r));
+await espera('quem já foi pego não sai de novo na mesma hora', async () => (await S('select emails_pegar() r'))[0].r.filter(m => m.pedido.id === pn.id), r => r.length === 0 || JSON.stringify(r));
+await S(`select email_resultado(${peg[0].id}, '')`); await S(`select email_resultado(${peg[1].id}, 'Resend fora do ar')`);
+await espera('falha volta para a fila; enviado não volta', async () => (await S('select emails_pegar() r'))[0].r.filter(m => m.pedido.id === pn.id).map(m => m.tipo), r => r.join(',') === 'enviado' || JSON.stringify(r));
+
 console.log('Permissões de função:');
 await espera('nenhuma função do public executável por anon', () => q(`select p.proname from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname in ('public','privado') and has_function_privilege('anon', p.oid, 'EXECUTE') and p.proname not in ('e_admin', 'status_pedido_site', 'conta_entrar', 'conta_dados', 'conta_sair')`), r => r.length === 0 || r.map(x => x.proname).join(','));
 await espera('RLS ligada em todas as tabelas do public', () => q(`select relname from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='public' and c.relkind='r' and not c.relrowsecurity`), r => r.length === 0 || r.map(x => x.relname).join(','));

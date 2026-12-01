@@ -222,6 +222,21 @@ console.log('Modo banco (Supabase falso):');
   confere('sem a faixa "modo apresentação"', !(await pg.$('.adm .demo')));
   confere('painel carregou os dados privados (avise-me)', await pg.evaluate(() => D.aviseMe.length === 1));
   confere('Início avisa pagamento com problema (cobrança em dobro)', (await pg.textContent('#app')).includes('Pagamento do pedido #1042 precisa de atenção'));
+  // marcar "enviado" no painel chama o e-mail do cliente na hora (pedido posto só durante este teste)
+  let chamouEmails = 0;
+  await pg.route('**/functions/v1/enviar-emails', r => { chamouEmails++; r.fulfill({ contentType: 'application/json', body: '{"pulado":"sem RESEND_API_KEY"}' }); });
+  await pg.evaluate(() => {
+    const cid = '11111111-1111-4111-8111-111111111111';
+    window.__T.pedidos.push({ id: 1042, cliente_id: cid, status: 'moendo', rastreio: '' });
+    D.clientes.push({ id: cid, nome: 'Bia Souza', email: 'bia@teste.com', cidade: 'São Paulo', uf: 'SP', origem: 'site' });
+    D.pedidos.push({ id: 1042, clienteId: cid, status: 'moendo', origem: 'avulso', pagamento: 'Pix', data: '2026-12-01T10:05:00Z', subtotal: 53.33, desconto: 0, frete: 21.4, total: 74.73, rastreio: '', itens: [{ cafeId: 'n4', qtd: 1, peso: 250, moagem: 'Moído', preco: 53.33 }] });
+    ir('#/admin/pedidos');
+  });
+  await pg.waitForSelector('#ras-1042');
+  await pg.fill('#ras-1042', 'br123'); await pg.evaluate(() => pedAcao(1042, 'enviado')); await espera(500);
+  confere('marcar enviado chama o e-mail do cliente na hora', chamouEmails === 1 && await pg.evaluate(() => window.__T.pedidos.find(p => p.id === 1042).status === 'enviado'), chamouEmails);
+  await pg.evaluate(() => { window.__T.pedidos = window.__T.pedidos.filter(p => p.id !== 1042); D.pedidos = D.pedidos.filter(p => p.id !== 1042); D.clientes = D.clientes.filter(c => c.email !== 'bia@teste.com'); ir('#/admin'); });
+  await espera(200);
 
   // saída no financeiro
   await pg.goto(BASE + '/#/admin/financeiro/saida');

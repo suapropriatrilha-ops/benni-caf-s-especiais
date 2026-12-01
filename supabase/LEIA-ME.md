@@ -29,6 +29,7 @@ que ele mostra antes de confirmar.
 | `migrations/…_loja_online.sql` | Loja: `orcar_carrinho`, `criar_pedido_site`, `registrar_pagamento_mp` (só o servidor chama), `status_pedido_site` (o cliente consulta com número + chave), registro `pagamentos_mp` e medidas das embalagens (**estimativas**) em `conteudo_site.embalagens` |
 | `migrations/…_origem_cliente.sql` | "Como conheceu a Benni?" na compra: origens `google` e `outro`, texto em `origem_detalhe`; não sobrescreve a origem anotada pelo dono |
 | `migrations/…_minha_conta_codigo.sql` | Minha conta sem senha: código de 6 números por e-mail (só hash, 10 min, 5 tentativas, 3 códigos/15 min), entrada de 30 dias guardada como hash. `conta_pedir_codigo` só o servidor; `conta_entrar`/`conta_dados`/`conta_sair` públicas |
+| `migrations/…_pix_vencido_e_emails.sql` | Pix "aguardando" com mais de 35 min cancela sozinho (pg_cron a cada 10 min; cartão em análise não). Fila `privado.emails_fila`: pago gera "Pedido confirmado", enviado gera "Pedido enviado" (uma vez por pedido); a Edge Function `enviar-emails` manda pelo Resend, chamada na hora e de reserva a cada 2 min |
 | `testes/testa.mjs` | 47 testes num Postgres em memória (sem Docker): `cd supabase/testes && npm install && npm test` |
 | `ferramentas/` | `extrai.js` + `gera_seed.js`: regeram os dados iniciais a partir do protótipo |
 
@@ -133,3 +134,12 @@ Para ligar:
    ```
 Sem a chave, a tela diz que o acesso ainda não foi ligado e mostra o WhatsApp. Plano grátis do Resend:
 3.000 e-mails/mês (100/dia). O mesmo serviço serve depois para "pedido confirmado" e "pedido enviado".
+
+## E-mails do pedido e Pix vencido — 01/12
+
+- **Pedido confirmado** (com itens, total e endereço) sai quando o pagamento é aprovado; **Pedido enviado**
+  (com rastreio e link do Melhor Rastreio) sai quando o dono marca "enviado" no painel.
+- Usam a mesma `RESEND_API_KEY` da Minha conta. Sem a chave, a fila espera; e-mail com mais de 3 dias
+  na fila não sai mais (para não chegar "pedido confirmado" de semana passada quando ligar).
+- Agendamentos (`select * from cron.job`): `benni-cancela-pix-vencido` (10 min) e `benni-emails-reserva`
+  (2 min, só chama a função se houver e-mail esperando). Ver falhas: `select * from privado.emails_fila where erro <> ''`.

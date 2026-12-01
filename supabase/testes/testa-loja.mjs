@@ -1,7 +1,7 @@
 // Testa as regras das Edge Functions (supabase/functions/_shared/loja.mjs) no Node,
 // com o Melhor Envio simulado. Uso: cd supabase/testes && npm test
 import crypto from 'node:crypto';
-import { aplicaGratis, assinaturaValida, corpoPagamento, cotar, expiraEm, freteTabela, montarProdutos, motivoMP, opcoesME, emailCodigo, enviarEmail } from '../functions/_shared/loja.mjs';
+import { aplicaGratis, assinaturaValida, corpoPagamento, cotar, expiraEm, freteTabela, montarProdutos, motivoMP, opcoesME, emailCodigo, enviarEmail, emailPedido, drenarEmails } from '../functions/_shared/loja.mjs';
 
 let ok = 0, falhas = 0;
 const confere = (n, c, info) => { if (c) { ok++; console.log('  ✓', n); } else { falhas++; console.log('  ✗', n, info !== undefined ? '→ ' + JSON.stringify(info).slice(0, 300) : ''); } };
@@ -72,6 +72,26 @@ const falso = (st, corpo) => async (url, o) => { envio = { url, o: JSON.parse(o.
 confere('manda pelo Resend com a chave', (await enviarEmail({ chave: 're_x', remetente: 'Benni <a@b.com>' }, 'bia@x.com', em, falso(200, {}))) === null && envio.aut === 'Bearer re_x' && envio.o.to[0] === 'bia@x.com');
 confere('domínio não confirmado: motivo claro', /não foi confirmado/.test(await enviarEmail({ chave: 'x', remetente: 'y' }, 'a@b.com', em, falso(403, { message: 'domain not verified' }))));
 confere('sem rede: motivo em português', /Não conseguimos/.test(await enviarEmail({ chave: 'x', remetente: 'y' }, 'a@b.com', em, async () => { throw new Error('rede'); })));
+
+console.log('E-mails do pedido:');
+const PED = { id: 1042, nome: 'Bia', subtotal: 106.66, desconto: 10, frete: 0, total: 96.66, rastreio: 'BR123456789BR',
+  entrega: { rua: 'Av. Paulista', numero: '1000', bairro: 'Bela Vista', cidade: 'São Paulo', uf: 'SP', cep: '01310-100' },
+  itens: [{ nome: 'Nº 4 · Frutas <Amarelas>', qtd: 2, peso: 250, moagem: 'Moído' }] };
+const conf = emailPedido('confirmado', PED);
+confere('confirmado: número, itens, total, frete grátis e endereço', conf.assunto.includes('#1042') && conf.texto.includes('2× Nº 4') && conf.texto.includes('R$ 96,66') && conf.texto.includes('Frete: grátis') && conf.texto.includes('Desconto: −R$ 10,00') && conf.texto.includes('Av. Paulista, 1000'));
+confere('confirmado: HTML escapado e link para Minha conta', conf.html.includes('&lt;Amarelas&gt;') && conf.html.includes('https://bennicafe.com.br/#/conta'));
+const env = emailPedido('enviado', PED, 'https://teste.com');
+confere('enviado: rastreio e link de acompanhar', env.assunto.includes('#1042') && env.html.includes('BR123456789BR') && env.html.includes('melhorrastreio.com.br/rastreio/BR123456789BR') && env.texto.includes('https://teste.com/#/conta'));
+const marcados = [];
+const sbFalso = (fila) => ({ rpc: async (nome, args) => nome === 'emails_pegar' ? { data: fila, error: null } : (marcados.push(args), { data: null, error: null }) });
+let chamadasResend = 0;
+const resendOk = async () => { chamadasResend++; return { ok: true, status: 200, json: async () => ({}) }; };
+confere('sem chave do Resend: não mexe na fila', (await drenarEmails(sbFalso([{ id: 1, tipo: 'confirmado', para: 'a@b.com', pedido: PED }]), { chave: '' }, resendOk)).pulado && chamadasResend === 0 && marcados.length === 0);
+const r1 = await drenarEmails(sbFalso([{ id: 1, tipo: 'confirmado', para: 'a@b.com', pedido: PED }, { id: 2, tipo: 'enviado', para: 'a@b.com', pedido: PED }]), { chave: 'k', remetente: 'r' }, resendOk);
+confere('manda cada e-mail e marca como enviado', r1.enviados === 2 && marcados.map(m => m.p_id + ':' + m.p_erro).join(',') === '1:,2:');
+marcados.length = 0;
+const r2 = await drenarEmails(sbFalso([{ id: 3, tipo: 'enviado', para: 'a@b.com', pedido: PED }]), { chave: 'k', remetente: 'r' }, async () => ({ ok: false, status: 500, json: async () => ({}) }));
+confere('falha fica marcada com o motivo (volta para a fila)', r2.falhas === 1 && marcados[0].p_id === 3 && /Não conseguimos/.test(marcados[0].p_erro));
 
 console.log(`\n${ok} ok · ${falhas} falha(s)`);
 process.exit(falhas ? 1 : 0);
