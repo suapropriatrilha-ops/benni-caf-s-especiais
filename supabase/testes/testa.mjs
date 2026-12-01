@@ -1,0 +1,116 @@
+// Aplica as migrations do Benni num Postgres em memória (PGlite) com um
+// "esqueleto" do Supabase (papéis, auth.uid(), storage) e testa permissões e regras.
+import { PGlite } from '@electric-sql/pglite';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+// Uso: cd supabase/testes && npm install && npm test
+const pasta = process.argv[2] || fileURLToPath(new URL('../migrations/', import.meta.url));
+const db = new PGlite();
+let ok = 0, falhas = 0;
+const passou = (n) => { ok++; console.log('  ✓', n); };
+const falhou = (n, e) => { falhas++; console.log('  ✗', n, '→', e); };
+
+async function espera(nome, fn, cond) {
+  try { const r = await fn(); const v = cond(r); v === true ? passou(nome) : falhou(nome, v); }
+  catch (e) { falhou(nome, 'erro: ' + e.message); }
+}
+async function esperaErro(nome, fn, trecho) {
+  try { await fn(); falhou(nome, 'não deu erro'); }
+  catch (e) { e.message.includes(trecho) ? passou(nome + '  [' + e.message + ']') : falhou(nome, e.message); }
+}
+const UID_DONO = '11111111-1111-1111-1111-111111111111';
+const UID_CLIENTE = '22222222-2222-2222-2222-222222222222';
+async function como(papel, uid, fn) {
+  await db.exec(`reset role; select set_config('request.jwt.claim.sub', '${uid || ''}', false); set role ${papel};`);
+  try { return await fn(); } finally { await db.exec('reset role;'); }
+}
+const q = async (sql, p) => (await db.query(sql, p)).rows;
+
+// ---- esqueleto do Supabase ----
+await db.exec(`
+  create role anon nologin; create role authenticated nologin; create role service_role nologin bypassrls;
+  create schema auth; create schema storage; create schema extensions;
+  create table auth.users (id uuid primary key, email text);
+  create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
+  grant usage on schema auth to anon, authenticated; grant execute on function auth.uid() to anon, authenticated;
+  create table storage.buckets (id text primary key, name text, public boolean, file_size_limit bigint, allowed_mime_types text[]);
+  create table storage.objects (id uuid primary key default gen_random_uuid(), bucket_id text, name text);
+  alter table storage.objects enable row level security;
+  grant usage on schema public to anon, authenticated;
+  alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
+  alter default privileges in schema public grant all on sequences to anon, authenticated, service_role;
+  alter default privileges in schema public grant execute on functions to anon, authenticated, service_role;
+  insert into auth.users values ('${UID_DONO}', 'dono@benni'), ('${UID_CLIENTE}', 'cli@x');
+`);
+
+console.log('Migrations:');
+for (const f of fs.readdirSync(pasta).filter(f => f.endsWith('.sql')).sort()) {
+  try { await db.exec(fs.readFileSync(path.join(pasta, f), 'utf8')); passou(f); }
+  catch (e) { falhou(f, e.message); process.exit(1); }
+}
+await db.exec(`insert into public.admins values ('${UID_DONO}', 'Dono')`);
+
+console.log('Dados iniciais:');
+await espera('11 cafés, todos com estoque 0', () => q('select count(*)::int n, sum(estoque)::int s from cafes'), r => r[0].n === 11 && r[0].s === 0 || JSON.stringify(r));
+await espera('preço 250 g do Nº 4 = 53,33 e tabela por peso', () => q(`select preco, precos->>'500' p500 from cafes where id='n4'`), r => r[0].preco === '53.33' && r[0].p500 === '100' || JSON.stringify(r));
+await espera('site com WhatsApp e frete grátis 200', () => q(`select dados->>'whatsapp' w, frete_gratis from conteudo_site`), r => r[0].w === '(11) 96194-2708' && r[0].frete_gratis === '200.00' || JSON.stringify(r));
+await espera('café do mês = n4', () => q('select cafe_id from cafe_do_mes'), r => r[0]?.cafe_id === 'n4' || JSON.stringify(r));
+await espera('2 cupons, 4 posts, 2 planos, 1 produtor', () => q('select (select count(*) from cupons)::int c,(select count(*) from instagram_posts)::int p,(select count(*) from planos)::int pl,(select count(*) from produtores)::int pr'), r => (r[0].c === 2 && r[0].p === 4 && r[0].pl === 2 && r[0].pr === 1) || JSON.stringify(r));
+
+console.log('Visitante (anon):');
+await espera('vê os cafés publicados', () => como('anon', null, () => q('select count(*)::int n from cafes')), r => r[0].n === 11 || JSON.stringify(r));
+await espera('vê os textos do site', () => como('anon', null, () => q('select count(*)::int n from conteudo_site')), r => r[0].n === 1 || JSON.stringify(r));
+await esperaErro('não lê clientes', () => como('anon', null, () => q('select * from clientes')), 'permission denied');
+await esperaErro('não lê pedidos', () => como('anon', null, () => q('select * from pedidos')), 'permission denied');
+await esperaErro('não lê cupons', () => como('anon', null, () => q('select * from cupons')), 'permission denied');
+await esperaErro('não lê financeiro', () => como('anon', null, () => q('select * from lancamentos')), 'permission denied');
+await esperaErro('não altera café', () => como('anon', null, () => q(`update cafes set preco=1 where id='n4'`)), 'permission denied');
+await espera('se inscreve no avise-me', () => como('anon', null, () => q(`insert into avise_me (cafe_id, email) values ('n9','a@b.com')`)), () => true);
+await esperaErro('avise-me não aceita e-mail torto', () => como('anon', null, () => q(`insert into avise_me (cafe_id, email) values ('n9','sem-arroba')`)), 'check constraint');
+await esperaErro('não lê a lista do avise-me', () => como('anon', null, () => q('select * from avise_me')), 'permission denied');
+await esperaErro('não chama ação do painel', () => como('anon', null, () => q(`select registrar_venda('feira','[{"cafe_id":"n4","qtd":1}]','Pix')`)), 'permission denied');
+
+console.log('Cliente logado que não é dono:');
+await espera('não vê clientes (0 linhas)', () => como('authenticated', UID_CLIENTE, () => q('select count(*)::int n from clientes')), r => r[0].n === 0 || JSON.stringify(r));
+await espera('sou_admin() = false', () => como('authenticated', UID_CLIENTE, () => q('select sou_admin() v')), r => r[0].v === false || JSON.stringify(r));
+await esperaErro('não registra venda', () => como('authenticated', UID_CLIENTE, () => q(`select registrar_venda('feira','[{"cafe_id":"n4","qtd":1}]','Pix')`)), 'Só a equipe Benni');
+await esperaErro('não altera café', () => como('authenticated', UID_CLIENTE, () => q(`update cafes set preco=1 where id='n4' returning id`).then(r => { if (!r.length) throw new Error('permission denied (0 linhas)'); })), 'permission denied');
+await esperaErro('não se promove a dono', () => como('authenticated', UID_CLIENTE, () => q(`insert into admins values ('${UID_CLIENTE}','eu')`)), 'permission denied');
+
+console.log('Dono:');
+const D = (sql) => como('authenticated', UID_DONO, () => q(sql));
+await espera('sou_admin() = true', () => D('select sou_admin() v'), r => r[0].v === true || JSON.stringify(r));
+await espera('vê o avise-me', () => D('select count(*)::int n from avise_me'), r => r[0].n === 1 || JSON.stringify(r));
+await espera('lança torra: +10 do Nº 4', async () => { await D(`insert into estoque_movimentos (cafe_id,qtd,motivo,ref) values ('n4',10,'Torra','Lote 1')`); return D(`select estoque from cafes where id='n4'`); }, r => r[0].estoque === 10 || JSON.stringify(r));
+await esperaErro('não muda o estoque direto', () => D(`update cafes set estoque=99 where id='n4'`), 'Estoque › Entrada ou Ajuste');
+await espera('edita o preço normalmente', () => D(`update cafes set descricao=descricao||'' where id='n4' returning id`), r => r.length === 1 || JSON.stringify(r));
+let venda;
+await espera('venda na feira: 3 × Nº 4 = R$ 159,99 com preço do servidor', async () => { venda = (await D(`select registrar_venda('feira','[{"cafe_id":"n4","qtd":2},{"cafe_id":"n4","qtd":1}]','Dinheiro') id`))[0].id; return D(`select l.valor, c.estoque from lancamentos l, cafes c where l.id='${venda}' and c.id='n4'`); }, r => (r[0].valor === '159.99' && r[0].estoque === 7) || JSON.stringify(r));
+await esperaErro('venda sem saldo é barrada com o motivo', () => D(`select registrar_venda('feira','[{"cafe_id":"n4","qtd":50}]','Pix')`), 'tem só 7 pacote');
+await espera('apagar a venda devolve os 3 pacotes', async () => { await D(`select apagar_lancamento('${venda}')`); return D(`select estoque from cafes where id='n4'`); }, r => r[0].estoque === 10 || JSON.stringify(r));
+let ped;
+await espera('cria cliente e pedido (2 × Nº 4) aguardando', async () => {
+  const c = (await D(`insert into clientes (nome,email) values ('Ana','ana@x.com') returning id`))[0].id;
+  ped = (await D(`insert into pedidos (cliente_id, subtotal, total) values ('${c}', 106.66, 106.66) returning id`))[0].id;
+  await D(`insert into pedido_itens (pedido_id,cafe_id,qtd,peso,moagem,preco_unit) values (${ped},'n4',2,250,'Moído',53.33)`);
+  return [{ ped }];
+}, r => r[0].ped === 1001 || JSON.stringify(r));
+await espera('marcar pago baixa 2 do estoque', async () => { await D(`select mudar_status_pedido(${ped},'pago')`); return D(`select estoque from cafes where id='n4'`); }, r => r[0].estoque === 8 || JSON.stringify(r));
+await espera('torrando não baixa de novo', async () => { await D(`select mudar_status_pedido(${ped},'torrando')`); return D(`select estoque from cafes where id='n4'`); }, r => r[0].estoque === 8 || JSON.stringify(r));
+await esperaErro('enviado sem rastreio é barrado', () => D(`select mudar_status_pedido(${ped},'enviado')`), 'rastreio');
+await espera('enviado com rastreio grava em maiúsculas', async () => { await D(`select mudar_status_pedido(${ped},'enviado','qb123br')`); return D(`select rastreio, pago_em is not null p from pedidos where id=${ped}`); }, r => (r[0].rastreio === 'QB123BR' && r[0].p) || JSON.stringify(r));
+await espera('cancelar devolve os 2', async () => { await D(`select mudar_status_pedido(${ped},'cancelado')`); return D(`select estoque from cafes where id='n4'`); }, r => r[0].estoque === 10 || JSON.stringify(r));
+await espera('cancelar de novo não devolve em dobro', async () => { await D(`select mudar_status_pedido(${ped},'cancelado')`); return D(`select estoque from cafes where id='n4'`); }, r => r[0].estoque === 10 || JSON.stringify(r));
+await espera('ajuste "agora são 4" gera movimento de -6', async () => { await D(`select ajustar_estoque('n4',4,'contagem')`); return D(`select estoque, (select qtd from estoque_movimentos where motivo='Ajuste' order by id desc limit 1) q from cafes where id='n4'`); }, r => (r[0].estoque === 4 && r[0].q === -6) || JSON.stringify(r));
+await esperaErro('movimento não se apaga', () => D(`delete from estoque_movimentos`), 'permission denied');
+await esperaErro('cupom de 150% é recusado', () => D(`insert into cupons (codigo,tipo,valor) values ('X','%',150)`), 'cupons_porcentagem_ate_100');
+await esperaErro('café novo com estoque já preenchido é recusado', () => D(`insert into cafes (id,nome,perfil,preco,estoque) values ('n10','Teste','frutados',10,5)`), 'começa com estoque zero');
+
+console.log('Permissões de função:');
+await espera('nenhuma função do public executável por anon', () => q(`select p.proname from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname in ('public','privado') and has_function_privilege('anon', p.oid, 'EXECUTE') and p.proname not in ('e_admin')`), r => r.length === 0 || r.map(x => x.proname).join(','));
+await espera('RLS ligada em todas as tabelas do public', () => q(`select relname from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='public' and c.relkind='r' and not c.relrowsecurity`), r => r.length === 0 || r.map(x => x.relname).join(','));
+
+console.log(`\n${ok} ok · ${falhas} falha(s)`);
+process.exit(falhas ? 1 : 0);
