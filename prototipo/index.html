@@ -2901,7 +2901,92 @@ function pgEntrarConta(){
         <button class="btn btn-linha" style="color:var(--cafe)">Criar conta</button></form>
     </div></div>`);
 }
+/* ---------- Minha conta de verdade (01/12, Edu): e-mail + código de 6 números, sem senha ----------
+   O código chega por e-mail (Edge Function conta-codigo). Quem entra recebe um token que fica
+   só neste aparelho por 30 dias; o banco guarda apenas o hash dele. */
+const LS_CONTA='benni_conta';
+let CT={etapa:'email',email:'',erro:'',aviso:'',enviando:false,dados:null,carregando:false};
+const tokenConta=()=>{try{return localStorage.getItem(LS_CONTA)||''}catch(e){return ''}};
+async function carregaConta(){
+  const tk=tokenConta();if(!tk||CT.carregando)return;
+  CT.carregando=true;CT.erro='';
+  try{
+    const r=await Banco.publica('conta_dados',{p_token:tk});
+    if(!r){try{localStorage.removeItem(LS_CONTA)}catch(e){}CT.dados=null;CT.etapa='email';CT.aviso='Sua entrada venceu. Peça um código novo para ver seus pedidos.'}
+    else CT.dados=r;
+  }catch(e){CT.erro='Não conseguimos abrir sua conta agora: '+e.message}
+  CT.carregando=false;CT.lido=true;if(location.hash.startsWith('#/conta'))atualizar();
+}
+async function pedeCodigo(f){
+  const em=(f?f.email.value:CT.email).trim().toLowerCase();
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){CT.erro='Esse e-mail parece incompleto. Confira e tente de novo.';atualizar();return}
+  if(CT.enviando)return;CT.enviando=true;CT.erro='';CT.aviso='';CT.email=em;atualizar();
+  try{
+    await Banco.funcao('conta-codigo',{email:em});
+    CT.etapa='codigo';CT.aviso='Se esse e-mail já fez uma compra com a gente, mandamos um código de 6 números. Ele vale por 10 minutos. Olhe também o spam.';
+  }catch(e){
+    const dd=e.dados||{};
+    CT.erro=e.message+(dd.codigo==='email_desligado'&&D.site.whatsapp?` WhatsApp: ${D.site.whatsapp}.`:'');
+  }
+  CT.enviando=false;atualizar();
+  const c=document.querySelector('#form-codigo input[name=codigo]');if(c)c.focus();
+}
+async function entraCodigo(f){
+  const cod=f.codigo.value.replace(/\D/g,'');
+  if(cod.length!==6){CT.erro='O código tem 6 números.';atualizar();return}
+  if(CT.enviando)return;CT.enviando=true;CT.erro='';atualizar();
+  try{
+    const r=await Banco.publica('conta_entrar',{p_email:CT.email,p_codigo:cod});
+    if(r&&r.token){try{localStorage.setItem(LS_CONTA,r.token)}catch(e){}CT.etapa='email';CT.aviso='';CT.dados=null;CT.lido=false;CT.enviando=false;await carregaConta();return}
+    CT.erro=(r&&r.erro)||'Não deu certo. Peça um código novo.';
+  }catch(e){CT.erro=e.message}
+  CT.enviando=false;atualizar();
+}
+async function saiContaLoja(){
+  const tk=tokenConta();try{localStorage.removeItem(LS_CONTA)}catch(e){}
+  CT={etapa:'email',email:'',erro:'',aviso:'',enviando:false,dados:null,carregando:false};
+  toast('Você saiu da sua conta.');atualizar();
+  if(tk)Banco.publica('conta_sair',{p_token:tk}).catch(()=>{});
+}
+function pgContaLoja(){
+  const tk=tokenConta();
+  if(tk&&!CT.dados){
+    if(!CT.lido)carregaConta();
+    if(CT.carregando||!CT.lido)return layoutSite('',`<div class="wrap conta"><span class="rot">Minha conta</span><h1>Abrindo sua conta…</h1></div>`);
+  }
+  const msg=`${CT.erro?`<div class="erro" style="margin-top:18px">${esc(CT.erro)}</div>`:''}${CT.aviso?`<div class="sub" style="margin-top:18px;max-width:36em">${esc(CT.aviso)}</div>`:''}`;
+  if(!CT.dados){
+    const corpo=CT.etapa==='codigo'
+      ?`<form id="form-codigo" class="bloco" onsubmit="event.preventDefault();entraCodigo(this)" style="display:flex;flex-direction:column;gap:14px;max-width:420px"><h2>Digite o código</h2>
+          <p class="sub" style="margin:0">Enviado para <b>${esc(CT.email)}</b></p>
+          <label class="campo">Código de 6 números<input name="codigo" required inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="000000" style="font-size:1.4rem;letter-spacing:.3em"></label>
+          <button class="btn btn-cafe" ${CT.enviando?'disabled':''}>${CT.enviando?'Conferindo…':'Entrar'}</button>
+          <div style="display:flex;gap:16px;flex-wrap:wrap"><button type="button" class="btn-txt" onclick="pedeCodigo()">Mandar outro código</button><button type="button" class="btn-txt" onclick="CT.etapa='email';CT.erro='';CT.aviso='';atualizar()">Usar outro e-mail</button></div></form>`
+      :`<form id="form-email" class="bloco" onsubmit="event.preventDefault();pedeCodigo(this)" style="display:flex;flex-direction:column;gap:14px;max-width:420px"><h2>Já comprei aqui</h2>
+          <label class="campo">E-mail usado na compra<input name="email" type="email" required autocomplete="email" placeholder="seu@email.com" value="${esc(CT.email)}"></label>
+          <button class="btn btn-cafe" ${CT.enviando?'disabled':''}>${CT.enviando?'Enviando…':'Receber código por e-mail'}</button></form>`;
+    return layoutSite('',`<div class="wrap conta"><span class="rot">Minha conta</span><h1>Seus pedidos</h1>
+      <p class="sub" style="margin:4px 0 0;max-width:36em">Não precisa de senha: mandamos um código de 6 números para o e-mail que você usou na compra. Ainda não comprou? A conta nasce sozinha na primeira compra.</p>
+      ${msg}<div class="blocos">${corpo}</div></div>`);
+  }
+  const c=CT.dados, peds=c.pedidos||[];
+  return layoutSite('',`<div class="wrap conta">
+    <div class="cab" style="margin-bottom:0"><div><span class="rot">Minha conta</span><h1>Olá, ${esc(String(c.nome||'').split(' ')[0])}</h1><p class="sub" style="margin:4px 0 0">${esc(c.email)}</p></div>
+      <button class="btn btn-linha btn-pq" style="color:var(--cafe)" onclick="saiContaLoja()">Sair</button></div>
+    ${msg}
+    <div class="blocos">
+      <section class="bloco"><h2>Meus pedidos</h2>${peds.length?peds.map(p=>`<div class="ped"><div class="l1"><span>Pedido #${p.id}</span><span class="num">${fmt(Number(p.total))}</span></div>
+        <div class="sub" style="font-size:.88rem">${fData(p.data)} · ${(p.itens||[]).map(i=>`${i.qtd}× ${esc(i.nome)}${i.peso?' '+i.peso+' g':''}${i.moagem?' · '+esc(i.moagem):''}`).join(', ')}</div>
+        <div style="margin-top:6px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">${ST_PED[p.status]?st(ST_PED,p.status):esc(p.status)}${p.rastreio?`<span class="sub" style="font-size:.88rem">Rastreio: <b>${esc(p.rastreio)}</b></span>`:''}</div></div>`).join(''):'<p class="sub">Nenhum pedido pago ainda com este e-mail.</p>'}</section>
+      <section class="bloco"><h2>Meus dados</h2>
+        <div class="lin"><span class="sub">Nome</span><br><b>${esc(c.nome)}</b></div>
+        <div class="lin" style="margin-top:8px"><span class="sub">Telefone</span><br><b>${esc(c.telefone||'—')}</b></div>
+        <div class="lin" style="margin-top:8px"><span class="sub">Cidade</span><br><b>${esc([c.cidade,c.uf].filter(Boolean).join(' / ')||'—')}</b></div>
+        <p class="sub" style="font-size:.86rem;margin-top:14px">Para mudar algum dado, é só usar os dados novos na próxima compra ou falar com a gente pelo WhatsApp.</p></section>
+    </div></div>`);
+}
 function pgConta(){
+  if(lojaReal())return pgContaLoja();
   const c=minhaConta();
   if(!c)return pgEntrarConta();
   const peds=D.pedidos.filter(p=>p.clienteId===c.id);

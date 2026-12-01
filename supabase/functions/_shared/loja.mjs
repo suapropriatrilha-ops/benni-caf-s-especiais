@@ -171,3 +171,42 @@ export async function assinaturaValida(segredo, xSignature, xRequestId, dataId, 
   for (let i = 0; i < hex.length; i++) dif |= hex.charCodeAt(i) ^ partes.v1.charCodeAt(i);
   return dif === 0;
 }
+
+// ---------------------------------------------------------------------------
+// E-mail (Resend). Minha conta: código de 6 números. 01/12
+const escHtml = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+export function emailCodigo(nome, codigo) {
+  const ola = nome ? `Olá, ${escHtml(nome)}!` : 'Olá!';
+  return {
+    assunto: `${codigo} é o seu código da Benni Cafés`,
+    texto: `${nome ? `Olá, ${nome}!` : 'Olá!'}\n\nSeu código para entrar em Minha conta é ${codigo}.\nEle vale por 10 minutos.\n\nSe não foi você que pediu, pode ignorar este e-mail.\n\nBenni Cafés`,
+    html: `<div style="font-family:Georgia,serif;max-width:460px;margin:0 auto;padding:28px;color:#3b2a20">
+<p style="font-size:17px;margin:0 0 14px">${ola}</p>
+<p style="margin:0 0 18px">Seu código para entrar em <b>Minha conta</b> é:</p>
+<p style="font-size:34px;letter-spacing:8px;font-weight:bold;margin:0 0 18px;font-family:monospace">${escHtml(codigo)}</p>
+<p style="margin:0 0 6px;color:#6b5a4e">Ele vale por 10 minutos.</p>
+<p style="margin:0 0 24px;color:#6b5a4e">Se não foi você que pediu, pode ignorar este e-mail.</p>
+<p style="margin:0">Benni Cafés</p></div>`,
+  };
+}
+
+// Devolve null quando mandou; senão o motivo em português.
+export async function enviarEmail(cfg, para, msg, buscar = fetch) {
+  try {
+    const r = await buscar('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${cfg.chave}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ from: cfg.remetente, to: [para], subject: msg.assunto, text: msg.texto, html: msg.html }),
+    });
+    if (r.ok) return null;
+    const corpo = await r.json().catch(() => ({}));
+    console.error('[conta-codigo] Resend recusou', r.status, JSON.stringify(corpo));
+    if (r.status === 403 || /domain/i.test(corpo.message || '')) return 'O e-mail da loja ainda não foi confirmado no serviço de envio. Fale com a gente pelo WhatsApp.';
+    if (r.status === 429) return 'Muitos e-mails saindo agora. Espere um minuto e peça de novo.';
+    return 'Não conseguimos mandar o e-mail agora. Tente de novo em alguns minutos.';
+  } catch (e) {
+    console.error('[conta-codigo] falha de rede no Resend', e);
+    return 'Não conseguimos mandar o e-mail agora. Tente de novo em alguns minutos.';
+  }
+}

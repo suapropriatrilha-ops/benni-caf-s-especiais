@@ -1,13 +1,14 @@
 // Aplica as migrations do Benni num Postgres em memória (PGlite) com um
 // "esqueleto" do Supabase (papéis, auth.uid(), storage) e testa permissões e regras.
 import { PGlite } from '@electric-sql/pglite';
+import { pgcrypto } from '@electric-sql/pglite/contrib/pgcrypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 // Uso: cd supabase/testes && npm install && npm test
 const pasta = process.argv[2] || fileURLToPath(new URL('../migrations/', import.meta.url));
-const db = new PGlite();
+const db = new PGlite({ extensions: { pgcrypto } });
 let ok = 0, falhas = 0;
 const passou = (n) => { ok++; console.log('  ✓', n); };
 const falhou = (n, e) => { falhas++; console.log('  ✗', n, '→', e); };
@@ -31,7 +32,7 @@ const q = async (sql, p) => (await db.query(sql, p)).rows;
 // ---- esqueleto do Supabase ----
 await db.exec(`
   create role anon nologin; create role authenticated nologin; create role service_role nologin bypassrls;
-  create schema auth; create schema storage; create schema extensions;
+  create schema auth; create schema storage; create schema extensions; create extension pgcrypto schema extensions;
   create table auth.users (id uuid primary key, email text);
   create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
   grant usage on schema auth to anon, authenticated; grant execute on function auth.uid() to anon, authenticated;
@@ -158,8 +159,32 @@ await espera('sem resposta fica "site"; opção inventada também', async () => 
 await espera('cliente "site" que responde depois passa a ter a origem', async () => { await S(`select criar_pedido_site(${P1}, '', ${cli('o3@x.com', { origem: 'google' })}, ${ENT}, 19.9, 'Pix')`); return oriDe('o3@x.com'); }, r => r[0].origem === 'google' || JSON.stringify(r));
 await espera('origem anotada pelo dono não é sobrescrita', async () => { await D(`insert into clientes (nome,email,origem) values ('Da Feira','o4@x.com','feira')`); await S(`select criar_pedido_site(${P1}, '', ${cli('o4@x.com', { origem: 'instagram' })}, ${ENT}, 19.9, 'Pix')`); return oriDe('o4@x.com'); }, r => r[0].origem === 'feira' || JSON.stringify(r));
 
+console.log('Minha conta (código por e-mail):');
+const AN = (sql) => como('anon', null, () => q(sql));
+await esperaErro('anon não consegue gerar código (só o servidor)', () => AN(`select conta_pedir_codigo('o1@x.com')`), 'permission denied');
+await espera('e-mail sem compra: não gera código', () => S(`select conta_pedir_codigo('ninguem@x.com') r`), r => r[0].r.enviar === false || JSON.stringify(r));
+let cod1 = (await S(`select conta_pedir_codigo(' O1@X.com ') r`))[0].r;
+await espera('e-mail com compra: código de 6 números', async () => cod1, r => (r.enviar === true && /^[0-9]{6}$/.test(r.codigo) && r.nome === 'Teste') || JSON.stringify(r));
+await espera('código fica guardado só como hash', () => q(`select count(*)::int n from privado.acesso_codigos where codigo_hash = '${cod1.codigo}' or codigo_hash like '%${cod1.codigo}%'`), r => r[0].n === 0 || 'achou o código cru');
+await esperaErro('anon não lê a tabela de códigos', () => AN(`select * from privado.acesso_codigos`), 'permission denied');
+const errado = cod1.codigo === '000000' ? '111111' : '000000';
+await espera('código errado: avisa', () => AN(`select conta_entrar('o1@x.com', '${errado}') r`), r => /Código errado/.test(r[0].r.erro) || JSON.stringify(r));
+const ent = (await AN(`select conta_entrar('o1@x.com', '${cod1.codigo.slice(0,3)} ${cod1.codigo.slice(3)}') r`))[0].r;
+await espera('código certo (com espaço no meio) entra', async () => ent, r => /^[0-9a-f]{64}$/.test(r.token || '') || JSON.stringify(r));
+await espera('o mesmo código não serve duas vezes', () => AN(`select conta_entrar('o1@x.com', '${cod1.codigo}') r`), r => !!r[0].r.erro || JSON.stringify(r));
+await espera('com o token: vê os próprios pedidos e nada da outra cliente', () => AN(`select conta_dados('${ent.token}') r`), r => (r[0].r.email === 'o1@x.com' && r[0].r.pedidos.length === 1 && r[0].r.pedidos[0].itens[0].qtd === 1) || JSON.stringify(r[0].r));
+await espera('token inventado não vê nada', () => AN(`select conta_dados('abc') r`), r => r[0].r === null || JSON.stringify(r));
+await espera('Pix abandonado (cancelado sem pagar) não aparece', async () => { await S(`update pedidos set status='cancelado' where cliente_id=(select id from clientes where email='o1@x.com')`); return AN(`select conta_dados('${ent.token}') r`); }, r => r[0].r.pedidos.length === 0 || JSON.stringify(r[0].r));
+await AN(`select conta_sair('${ent.token}')`);
+await espera('depois de sair o token não vale mais', () => AN(`select conta_dados('${ent.token}') r`), r => r[0].r === null || JSON.stringify(r));
+const cod2 = (await S(`select conta_pedir_codigo('o2@x.com') r`))[0].r;
+for (let i = 0; i < 5; i++) await AN(`select conta_entrar('o2@x.com', '${cod2.codigo === '000000' ? '111111' : '000000'}')`);
+await espera('5 tentativas erradas: nem o código certo vale mais', () => AN(`select conta_entrar('o2@x.com', '${cod2.codigo}') r`), r => /5 tentativas/.test(r[0].r.erro || '') || JSON.stringify(r));
+await S(`select conta_pedir_codigo('o2@x.com')`); await S(`select conta_pedir_codigo('o2@x.com')`);
+await espera('no máximo 3 códigos a cada 15 minutos', () => S(`select conta_pedir_codigo('o2@x.com') r`), r => /3 códigos/.test(r[0].r.erro || '') || JSON.stringify(r));
+
 console.log('Permissões de função:');
-await espera('nenhuma função do public executável por anon', () => q(`select p.proname from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname in ('public','privado') and has_function_privilege('anon', p.oid, 'EXECUTE') and p.proname not in ('e_admin', 'status_pedido_site')`), r => r.length === 0 || r.map(x => x.proname).join(','));
+await espera('nenhuma função do public executável por anon', () => q(`select p.proname from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname in ('public','privado') and has_function_privilege('anon', p.oid, 'EXECUTE') and p.proname not in ('e_admin', 'status_pedido_site', 'conta_entrar', 'conta_dados', 'conta_sair')`), r => r.length === 0 || r.map(x => x.proname).join(','));
 await espera('RLS ligada em todas as tabelas do public', () => q(`select relname from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='public' and c.relkind='r' and not c.relrowsecurity`), r => r.length === 0 || r.map(x => x.relname).join(','));
 
 console.log(`\n${ok} ok · ${falhas} falha(s)`);

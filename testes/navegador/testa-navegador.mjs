@@ -42,7 +42,7 @@ async function novaPagina(banco) {
   const pg = await ctx.newPage();
   const erros = [];
   pg.on('pageerror', e => erros.push(e.message));
-  pg.on('console', m => { if (m.type() === 'error' && !/gravação recusada|ação recusada|função checkout recusou|Failed to load resource/.test(m.text())) erros.push('console: ' + m.text()); });
+  pg.on('console', m => { if (m.type() === 'error' && !/gravação recusada|ação recusada|função checkout recusou|função conta-codigo recusou|Failed to load resource/.test(m.text())) erros.push('console: ' + m.text()); });
   await pg.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
   if (banco) {
     await pg.route('**/dados.js', async r => {
@@ -186,6 +186,27 @@ console.log('Modo banco (Supabase falso):');
   await pg.click('#form-loja button.btn-txt');
   confere('"Não é você?" apaga os dados e volta a pergunta', await pg.$eval('#form-loja input[name=nome]', e => e.value === '') && !!(await pg.$('#form-loja select[name=origem]')) && await pg.evaluate(() => !localStorage.getItem('benni_cliente')));
   await pg.evaluate(() => { D.carrinho = []; });
+  // Minha conta: e-mail + código de 6 números
+  let pedidosCodigo = [];
+  let modoCodigo = 'desligado';
+  await pg.route('**/functions/v1/conta-codigo', async r => { pedidosCodigo.push(JSON.parse(r.request().postData())); if (modoCodigo === 'desligado') return r.fulfill({ status: 503, contentType: 'application/json', body: JSON.stringify({ codigo: 'email_desligado', erro: 'O acesso à Minha conta ainda não foi ligado. Fale com a gente pelo WhatsApp para saber do seu pedido.' }) }); r.fulfill({ contentType: 'application/json', body: '{"ok":true}' }); });
+  await pg.goto(BASE + '/#/conta'); await pg.waitForSelector('#form-email');
+  confere('Minha conta pede só o e-mail (sem senha)', !(await pg.$('#form-email input[type=password]')) && (await pg.textContent('#app')).includes('código de 6 números'));
+  await pg.fill('#form-email input[name=email]', 'Bia@Teste.com '); await pg.click('#form-email button'); await pg.waitForSelector('.conta .erro');
+  confere('envio de e-mail desligado: motivo e WhatsApp', (await pg.textContent('.conta .erro')).includes('ainda não foi ligado') && (await pg.textContent('.conta .erro')).includes('WhatsApp'));
+  modoCodigo = 'ok';
+  await pg.click('#form-email button'); await pg.waitForSelector('#form-codigo');
+  confere('pede o código e mostra para qual e-mail foi', pedidosCodigo.pop().email === 'bia@teste.com' && (await pg.textContent('#form-codigo')).includes('bia@teste.com'));
+  await pg.fill('#form-codigo input[name=codigo]', '999999'); await pg.click('#form-codigo button.btn-cafe'); await pg.waitForSelector('.conta .erro');
+  confere('código errado: avisa e continua na tela do código', (await pg.textContent('.conta .erro')).includes('Código errado') && !!(await pg.$('#form-codigo')));
+  await pg.fill('#form-codigo input[name=codigo]', '123 456'); await pg.click('#form-codigo button.btn-cafe');
+  await pg.waitForFunction(() => document.querySelector('#app').textContent.includes('Olá, Bia'));
+  confere('código certo: vê os pedidos com situação e rastreio', (await pg.textContent('#app')).includes('Pedido #1001') && (await pg.textContent('#app')).includes('BR123') && (await pg.textContent('#app')).includes('Enviado'));
+  confere('a entrada fica guardada no aparelho', await pg.evaluate(() => localStorage.getItem('benni_conta') === 'tk-bia'));
+  await pg.evaluate(() => { CT = { etapa: 'email', email: '', erro: '', aviso: '', enviando: false, dados: null, carregando: false }; ir('#/'); }); await espera(100); await pg.goto(BASE + '/#/conta'); await pg.waitForFunction(() => document.querySelector('#app').textContent.includes('Olá, Bia'));
+  confere('voltar depois continua dentro da conta (lê de novo pelo token)', true);
+  await pg.click('.conta button.btn-linha'); await pg.waitForSelector('#form-email');
+  confere('sair apaga a entrada do aparelho e do servidor', await pg.evaluate(() => !localStorage.getItem('benni_conta') && window.__contaSaiu === true));
   confere('visitante não tentou gravar nada além do avise-me', await pg.evaluate(() => __log.filter(l => l.op && l.op !== 'select').every(l => l.t === 'avise_me')));
 
   // painel: login

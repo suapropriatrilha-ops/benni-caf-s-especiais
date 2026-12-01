@@ -1,7 +1,7 @@
 // Testa as regras das Edge Functions (supabase/functions/_shared/loja.mjs) no Node,
 // com o Melhor Envio simulado. Uso: cd supabase/testes && npm test
 import crypto from 'node:crypto';
-import { aplicaGratis, assinaturaValida, corpoPagamento, cotar, expiraEm, freteTabela, montarProdutos, motivoMP, opcoesME } from '../functions/_shared/loja.mjs';
+import { aplicaGratis, assinaturaValida, corpoPagamento, cotar, expiraEm, freteTabela, montarProdutos, motivoMP, opcoesME, emailCodigo, enviarEmail } from '../functions/_shared/loja.mjs';
 
 let ok = 0, falhas = 0;
 const confere = (n, c, info) => { if (c) { ok++; console.log('  ✓', n); } else { falhas++; console.log('  ✗', n, info !== undefined ? '→ ' + JSON.stringify(info).slice(0, 300) : ''); } };
@@ -62,6 +62,16 @@ confere('assinatura com outro id é recusada', !(await assinaturaValida(SEG, `ts
 confere('segredo errado é recusado', !(await assinaturaValida('outro', `ts=${ts},v1=${v1}`, 'req-1', '123456')));
 confere('sem cabeçalho é recusado', !(await assinaturaValida(SEG, null, 'req-1', '123456')));
 confere('aviso velho é recusado com tolerância', !(await assinaturaValida(SEG, `ts=${ts},v1=${v1}`, 'req-1', '123456', 300, Date.now() + 3600e3)));
+
+console.log('E-mail do código:');
+const em = emailCodigo('Bia <script>', '042817');
+confere('assunto traz o código', em.assunto.startsWith('042817'));
+confere('nome é escapado no HTML', em.html.includes('Bia &lt;script&gt;') && !em.html.includes('<script>'));
+let envio = null;
+const falso = (st, corpo) => async (url, o) => { envio = { url, o: JSON.parse(o.body), aut: o.headers.Authorization }; return { ok: st < 300, status: st, json: async () => corpo }; };
+confere('manda pelo Resend com a chave', (await enviarEmail({ chave: 're_x', remetente: 'Benni <a@b.com>' }, 'bia@x.com', em, falso(200, {}))) === null && envio.aut === 'Bearer re_x' && envio.o.to[0] === 'bia@x.com');
+confere('domínio não confirmado: motivo claro', /não foi confirmado/.test(await enviarEmail({ chave: 'x', remetente: 'y' }, 'a@b.com', em, falso(403, { message: 'domain not verified' }))));
+confere('sem rede: motivo em português', /Não conseguimos/.test(await enviarEmail({ chave: 'x', remetente: 'y' }, 'a@b.com', em, async () => { throw new Error('rede'); })));
 
 console.log(`\n${ok} ok · ${falhas} falha(s)`);
 process.exit(falhas ? 1 : 0);

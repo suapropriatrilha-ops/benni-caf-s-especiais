@@ -67,6 +67,9 @@
         rpc: async (fn, a = {}) => {
           log.push({ rpc: fn, args: a });
           if (fn === 'sou_admin') return { data: !!sessao, error: null };
+          if (fn === 'conta_entrar') return { data: a.p_codigo === '123456' && a.p_email === 'bia@teste.com' ? { token: 'tk-bia' } : { erro: 'Código errado. Confira os 6 números no e-mail.' }, error: null };
+          if (fn === 'conta_dados') return { data: a.p_token === 'tk-bia' && !window.__contaSaiu ? { nome: 'Bia Souza', email: 'bia@teste.com', telefone: '11 90000-0000', cidade: 'São Paulo', uf: 'SP', pedidos: [{ id: 1001, data: '2026-12-01T12:00:00Z', status: 'enviado', total: 142.56, rastreio: 'BR123', itens: [{ nome: 'Nº 4 · Frutas Amarelas', qtd: 2, peso: 250, moagem: 'Moído' }] }] } : null, error: null };
+          if (fn === 'conta_sair') { window.__contaSaiu = true; return { data: null, error: null }; }
           if (fn === 'status_pedido_site') return { data: (window.__statusPedido || {})[a.p_id + '|' + a.p_chave] || null, error: null };
           if (!sessao) return { data: null, error: { code: '42501', message: 'permission denied for function ' + fn } };
           const f = falhas.rpc && falhas.rpc[fn]; if (f) return { data: null, error: f };

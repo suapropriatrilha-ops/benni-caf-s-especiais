@@ -28,6 +28,7 @@ que ele mostra antes de confirmar.
 | `migrations/…_harmonizacao_em_branco.sql` | Harmonização sem rascunho: o dono preenche |
 | `migrations/…_loja_online.sql` | Loja: `orcar_carrinho`, `criar_pedido_site`, `registrar_pagamento_mp` (só o servidor chama), `status_pedido_site` (o cliente consulta com número + chave), registro `pagamentos_mp` e medidas das embalagens (**estimativas**) em `conteudo_site.embalagens` |
 | `migrations/…_origem_cliente.sql` | "Como conheceu a Benni?" na compra: origens `google` e `outro`, texto em `origem_detalhe`; não sobrescreve a origem anotada pelo dono |
+| `migrations/…_minha_conta_codigo.sql` | Minha conta sem senha: código de 6 números por e-mail (só hash, 10 min, 5 tentativas, 3 códigos/15 min), entrada de 30 dias guardada como hash. `conta_pedir_codigo` só o servidor; `conta_entrar`/`conta_dados`/`conta_sair` públicas |
 | `testes/testa.mjs` | 47 testes num Postgres em memória (sem Docker): `cd supabase/testes && npm install && npm test` |
 | `ferramentas/` | `extrai.js` + `gera_seed.js`: regeram os dados iniciais a partir do protótipo |
 
@@ -114,3 +115,21 @@ supabase secrets set --project-ref zzdwukfjpnrppuzfxafu MP_WEBHOOK_SECRET=...
   `conteudo_site.embalagens`; hoje são estimativas) e quais transportadoras oferecer.
 - Pagamento com problema (valor diferente, cobrança em dobro, estorno, aprovado depois de cancelado)
   fica em `pagamentos_mp.problema` e aparece em vermelho no Início do painel.
+
+## Minha conta: código de 6 números por e-mail — 01/12
+
+Sem senha e sem o Supabase Auth (que fica só para o painel do dono). O cliente digita o e-mail da
+compra, a Edge Function `conta-codigo` gera o código no banco e manda pelo **Resend**; o cliente digita
+o código e entra por 30 dias naquele aparelho. A tela responde igual tendo ou não compra com o e-mail.
+
+Para ligar:
+1. Criar conta em resend.com, adicionar o domínio `bennicafe.com.br` e colocar no DNS da Vercel
+   os registros que ele mostrar (Vercel › Domains › bennicafe.com.br › DNS Records). Esperar ficar "Verified".
+2. Gerar uma API Key (permissão "Sending access") e:
+   ```bash
+   supabase secrets set --project-ref zzdwukfjpnrppuzfxafu RESEND_API_KEY=re_...
+   # opcional (padrão: Benni Cafés <nao-responda@bennicafe.com.br>)
+   supabase secrets set --project-ref zzdwukfjpnrppuzfxafu EMAIL_REMETENTE="Benni Cafés <nao-responda@bennicafe.com.br>"
+   ```
+Sem a chave, a tela diz que o acesso ainda não foi ligado e mostra o WhatsApp. Plano grátis do Resend:
+3.000 e-mails/mês (100/dia). O mesmo serviço serve depois para "pedido confirmado" e "pedido enviado".

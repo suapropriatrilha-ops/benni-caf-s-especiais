@@ -352,6 +352,13 @@ window.Banco = (() => {
     return data;
   }
 
+  /* Funções públicas do banco (Minha conta). Sem token/código certo não devolvem nada. */
+  async function publica(nome, args) {
+    const { data, error } = await sb.rpc(nome, args);
+    if (error) { console.error('[Benni] rpc', nome, error); throw new Error(erroHumano(error)); }
+    return data;
+  }
+
   /* ---------------- painel: entrar, sair, senha ---------------- */
   async function confereAdmin() {
     const { data: { session } } = await sb.auth.getSession();
@@ -465,5 +472,5 @@ window.Banco = (() => {
     return true;
   }
 
-  return { ligado, iniciar, salvar, acao, funcao, statusPedido, mpPublica: () => MP_PUBLICA, entrar, esqueci, trocarSenha, sair, telaEntrar, fase2, novoId, erroHumano, get admin() { return admin; } };
+  return { ligado, iniciar, salvar, acao, funcao, publica, statusPedido, mpPublica: () => MP_PUBLICA, entrar, esqueci, trocarSenha, sair, telaEntrar, fase2, novoId, erroHumano, get admin() { return admin; } };
 })();
