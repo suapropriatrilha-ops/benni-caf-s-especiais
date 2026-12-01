@@ -1,0 +1,182 @@
+// Testa o protótipo no Chrome nos dois modos: demonstração e banco (com Supabase falso).
+// Uso: cd testes/navegador && npm install && npm test   (Chrome em outro lugar: CHROME=<caminho>)
+import { chromium } from 'playwright-core';
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+
+const RAIZ = process.argv[2];                 // pasta prototipo
+const DADOS = JSON.parse(fs.readFileSync(process.argv[3], 'utf8'));
+const MOCK = fs.readFileSync(new URL('./mock-supabase.js', import.meta.url), 'utf8');
+
+// sementes no formato das linhas do banco (igual à migration de dados iniciais)
+const mes = (() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-01`; })();
+const SEED = {
+  conteudo_site: [{ id: 1, dados: { ...DADOS.site, instagram_mostrar_no_site: true }, frete_gratis: 200 }],
+  planos: Object.entries(DADOS.planos).map(([id, p]) => ({ id, nome: p.nome, descricao: p.desc, precos: p.precos, ativo: true })),
+  produtores: DADOS.produtores.map((p, i) => ({ ...p, ordem: i + 1 })),
+  cafes: DADOS.cafes.map((c, i) => ({ id: c.id, nome: c.nome, perfil: c.perfil, produtor_id: null, regiao: c.regiao, altitude: c.altitude, variedade: c.variedade, processo: c.processo, torra: c.torra, sca: c.sca, notas: c.notas, descricao: c.descricao, unidade: c.unidade || null, preco: String(c.preco), precos: c.precos || null, ficha: c.ficha || null, foto: c.foto, cor: c.cor, estoque: 0, ativo: c.ativo, destaque: c.destaque, ordem: i + 1, criado_em: '2026-12-01' })),
+  cafe_do_mes: [{ mes, cafe_id: 'n4' }],
+  instagram_posts: DADOS.posts.map((p, i) => ({ id: 'post-' + i, img: p.img, legenda: p.legenda, cafe_id: p.cafeId || null, no_site: true, data: '2026-11-28', ordem: i + 1 })),
+  cupons: [{ codigo: 'BEMVINDO10', tipo: '%', valor: '10', validade: null, limite: 200, usos: 0, ativo: true, primeira: true, embalagem: false, criado_em: '2026-12-01' }],
+  clientes: [], assinaturas: [], pedidos: [], pedido_itens: [], avise_me: [], lancamentos: [], estoque_movimentos: [],
+};
+
+const srv = http.createServer((req, res) => {
+  let p = decodeURIComponent(req.url.split('?')[0]); if (p === '/') p = '/index.html';
+  const f = path.join(RAIZ, p);
+  if (!fs.existsSync(f)) { res.writeHead(404); return res.end(); }
+  const tipo = { '.html': 'text/html', '.js': 'text/javascript', '.jpg': 'image/jpeg', '.png': 'image/png' }[path.extname(f)] || 'application/octet-stream';
+  res.writeHead(200, { 'content-type': tipo + '; charset=utf-8' }); fs.createReadStream(f).pipe(res);
+}).listen(0);
+const BASE = `http://127.0.0.1:${srv.address().port}`;
+
+let ok = 0, falhas = 0;
+const confere = (nome, cond, info) => { if (cond) { ok++; console.log('  ✓', nome); } else { falhas++; console.log('  ✗', nome, info !== undefined ? '→ ' + JSON.stringify(info).slice(0, 300) : ''); } };
+
+const nav = await chromium.launch({ executablePath: process.env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true });
+
+async function novaPagina(banco) {
+  const ctx = await nav.newContext();
+  const pg = await ctx.newPage();
+  const erros = [];
+  pg.on('pageerror', e => erros.push(e.message));
+  pg.on('console', m => { if (m.type() === 'error' && !/gravação recusada|Failed to load resource/.test(m.text())) erros.push('console: ' + m.text()); });
+  await pg.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
+  if (banco) {
+    await pg.route('**/dados.js', async r => {
+      const txt = fs.readFileSync(path.join(RAIZ, 'dados.js'), 'utf8').replace("const BANCO_CFG = { url: '', chave: '' };", "const BANCO_CFG = { url: 'https://fake.supabase.co', chave: 'sb_publishable_fake' };");
+      r.fulfill({ contentType: 'text/javascript', body: txt });
+    });
+    await pg.route(/cdn\.jsdelivr\.net\/npm\/@supabase/, r => r.fulfill({ contentType: 'text/javascript', body: `window.__SEED=${JSON.stringify(SEED)};\n${MOCK}` }));
+  }
+  return { pg, erros, ctx };
+}
+const espera = ms => new Promise(r => setTimeout(r, ms));
+const toastTxt = pg => pg.$eval('#toast', e => e.textContent);
+
+// ===================== DEMONSTRAÇÃO =====================
+console.log('Modo demonstração:');
+{
+  const { pg, erros, ctx } = await novaPagina(false);
+  await pg.goto(BASE + '/');
+  await pg.waitForSelector('#app *');
+  confere('início abre com os cafés', (await pg.textContent('#app')).includes('Nº 4'));
+  confere('Banco desligado', await pg.evaluate(() => !Banco.ligado()));
+  await pg.goto(BASE + '/#/admin'); await pg.click('.entrar button');
+  confere('painel abre com a faixa de demonstração', !!(await pg.$('.adm .demo')));
+  const n0 = await pg.evaluate(() => D.lancamentos.length);
+  await pg.goto(BASE + '/#/admin/financeiro/saida');
+  await pg.fill('input[name=descricao]', 'Teste demo'); await pg.fill('input[name=valor]', '12.5');
+  await pg.click('.adm main form button.btn-cafe');
+  confere('saída gravada no aparelho', await pg.evaluate(n0 => D.lancamentos.length === n0 + 1 && JSON.parse(localStorage.getItem(LS)).lancamentos.length === n0 + 1, n0));
+  await pg.goto(BASE + '/#/admin/cupons');
+  confere('cupons mostram validade e limite', (await pg.textContent('#app')).includes('BEMVINDO10'));
+  confere('sem erro de JavaScript', erros.length === 0, erros);
+  await ctx.close();
+}
+
+// ===================== BANCO =====================
+console.log('Modo banco (Supabase falso):');
+{
+  const { pg, erros, ctx } = await novaPagina(true);
+  await pg.goto(BASE + '/');
+  await pg.waitForFunction(() => document.querySelector('#app') && document.querySelector('#app').textContent.includes('Nº'));
+  confere('Banco ligado', await pg.evaluate(() => Banco.ligado()));
+  confere('cafés vêm do banco (11, estoque 0)', await pg.evaluate(() => D.cafes.length === 11 && D.cafes.every(c => c.estoque === 0)));
+  confere('sem pedidos de exemplo para o visitante', await pg.evaluate(() => D.pedidos.length === 0 && D.clientes.length === 0));
+  confere('café do mês e frete grátis do banco', await pg.evaluate(() => D.cafeDoMes === 'n4' && FRETE_GRATIS === 200));
+
+  // visitante: avise-me grava; compra fica para a fase 2
+  await pg.evaluate(() => aviseMe('n9', 'leitor@teste.com')); await espera(300);
+  confere('avise-me do visitante vai para o banco', await pg.evaluate(() => __tabelas.avise_me.some(a => a.email === 'leitor@teste.com')));
+  await pg.evaluate(() => aviseMe('n9', 'leitor@teste.com')); await espera(300);
+  confere('avise-me repetido não vira erro', !(await toastTxt(pg)).includes('Não deu para gravar'), await toastTxt(pg));
+  await pg.evaluate(() => { const f = document.createElement('form'); f.innerHTML = '<input name=cpf value="12345678909">'; pagar(f, null); });
+  confere('pagamento avisa que é fase 2 e mostra o WhatsApp', (await toastTxt(pg)).includes('WhatsApp'), await toastTxt(pg));
+  confere('visitante não tentou gravar nada além do avise-me', await pg.evaluate(() => __log.filter(l => l.op && l.op !== 'select').every(l => l.t === 'avise_me')));
+
+  // painel: login
+  await pg.goto(BASE + '/#/admin');
+  await pg.waitForSelector('.entrar input[name=email]');
+  confere('tela de entrar vem vazia (sem senha de exemplo)', await pg.$eval('.entrar input[name=senha]', e => e.value === ''));
+  await pg.fill('input[name=email]', 'dono@benni.com.br'); await pg.fill('input[name=senha]', 'errada'); await pg.click('.entrar button.btn-cafe');
+  await pg.waitForSelector('.entrar .erro');
+  confere('senha errada mostra o motivo em português', (await pg.textContent('.entrar .erro')).includes('não conferem'));
+  await pg.fill('input[name=senha]', 'senha-certa'); await pg.click('.entrar button.btn-cafe');
+  try { await pg.waitForSelector('.adm', { timeout: 5000 }); } catch (e) { console.log('APP:', (await pg.textContent('#app')).slice(0, 400)); console.log('ERROS:', erros); throw e; }
+  confere('entra no painel', await pg.evaluate(() => ADM_LOGADO && Banco.admin));
+  confere('sem a faixa "modo apresentação"', !(await pg.$('.adm .demo')));
+  confere('painel carregou os dados privados (avise-me)', await pg.evaluate(() => D.aviseMe.length === 1));
+
+  // saída no financeiro
+  await pg.goto(BASE + '/#/admin/financeiro/saida');
+  await pg.fill('input[name=descricao]', 'Pacotes kraft'); await pg.fill('input[name=valor]', '640');
+  await pg.click('.adm main form button.btn-cafe'); await espera(400);
+  const lanc = await pg.evaluate(() => __tabelas.lancamentos[0]);
+  confere('saída gravada no banco com id uuid e data', lanc && /^[0-9a-f-]{36}$/.test(lanc.id) && lanc.tipo === 'saida' && /^\d{4}-\d\d-\d\d$/.test(lanc.data) && lanc.valor === 640, lanc);
+
+  // entrada de torra
+  await pg.goto(BASE + '/#/admin/estoque/entrada?cafe=n4');
+  await pg.waitForSelector('form select[name=cafe]');
+  await pg.selectOption('select[name=cafe]', 'n4'); await pg.fill('input[name=qtd]', '12');
+  await pg.click('.adm main form button.btn-cafe'); await espera(400);
+  confere('torra vira movimento e o saldo sobe para 12', await pg.evaluate(() => __tabelas.cafes.find(c => c.id === 'n4').estoque === 12 && D.cafes.find(c => c.id === 'n4').estoque === 12));
+  confere('nenhum update direto de estoque', await pg.evaluate(() => !__log.some(l => l.t === 'cafes' && l.op === 'update' && l.dados && 'estoque' in l.dados)));
+
+  // editar café (descrição) e foto nova
+  await pg.evaluate(() => { const c = cafeP('n4'); c.descricao = 'Descrição nova'; c.foto = 'data:image/jpeg;base64,/9j/4AAQSkZJRg=='; salvar(); }); await espera(400);
+  const n4 = await pg.evaluate(() => __tabelas.cafes.find(c => c.id === 'n4'));
+  confere('edição do café grava só o que mudou', n4.descricao === 'Descrição nova');
+  confere('foto nova sobe para o Storage e o café guarda o link', n4.foto.startsWith('https://fake.storage/cafes/'), n4.foto);
+
+  // venda manual
+  await pg.evaluate(() => { VENDA = { itens: [{ cafeId: 'n4', qtd: 2 }], desconto: 0, clienteId: null }; });
+  await pg.goto(BASE + '/#/admin/financeiro/venda');
+  await pg.waitForSelector('.adm main form');
+  await pg.evaluate(() => { VENDA.itens = [{ cafeId: 'n4', qtd: 2 }]; const f = document.querySelector('.adm main form'); salvaVenda(f); }); await espera(500);
+  confere('venda manual: lançamento + baixa de 2 (saldo 10)', await pg.evaluate(() => __tabelas.lancamentos.some(l => l.tipo === 'entrada' && l.itens[0].cafe_id === 'n4') && __tabelas.cafes.find(c => c.id === 'n4').estoque === 10));
+
+  // cupom: criar, remover; e erro de código repetido
+  await pg.goto(BASE + '/#/admin/cupons');
+  await pg.fill('input[name=codigo]', 'NATAL15'); await pg.fill('input[name=valor]', '15');
+  await pg.click('form.painel button.btn-cafe'); await espera(400);
+  confere('cupom novo no banco', await pg.evaluate(() => __tabelas.cupons.some(c => c.codigo === 'NATAL15' && c.valor === 15)));
+  confere('cupom sem validade aparece como "sem validade"', (await pg.textContent('#app')).includes('sem validade'));
+  await pg.evaluate(() => { const i = D.cupons.findIndex(c => c.codigo === 'NATAL15'); D.cupons.splice(i, 1); salvar(); }); await espera(400);
+  confere('cupom removido no banco', await pg.evaluate(() => !__tabelas.cupons.some(c => c.codigo === 'NATAL15')));
+  await pg.evaluate(() => { __falhas.cupons = { insert: { code: '23505', message: 'duplicate key value violates unique constraint "cupons_pkey"' } }; D.cupons.unshift({ codigo: 'DUPLO', tipo: '%', valor: 5, validade: null, limite: 10, usos: 0, ativo: true }); salvar(); }); await espera(500);
+  confere('recusa do banco aparece com o motivo', (await toastTxt(pg)).includes('Já existe um cupom'), await toastTxt(pg));
+  confere('tela volta ao que está gravado (cupom recusado some)', await pg.evaluate(() => !D.cupons.some(c => c.codigo === 'DUPLO')));
+  await pg.evaluate(() => { delete __falhas.cupons; });
+
+  // site: texto e café do mês
+  await pg.evaluate(() => { D.site.aviso.texto = 'Frete grátis acima de R$ 200'; escolheCdm('n7'); }); await espera(400);
+  confere('texto do site e café do mês gravados', await pg.evaluate(() => __tabelas.conteudo_site[0].dados.aviso.texto === 'Frete grátis acima de R$ 200' && __tabelas.cafe_do_mes.some(m => m.cafe_id === 'n7')));
+
+  // cliente novo
+  await pg.evaluate(() => { D.clientes.push({ id: Banco.novoId('c'), nome: 'Maria', email: '', telefone: '(11) 90000-0000', instagram: '', origem: 'feira', cidade: '', uf: '', cep: '', endereco: '', obs: '', desde: new Date().toISOString() }); salvar(); }); await espera(400);
+  const cli = await pg.evaluate(() => __tabelas.clientes[0]);
+  confere('cliente novo: uuid e e-mail vazio vira nulo', cli && /^[0-9a-f-]{36}$/.test(cli.id) && cli.email === null, cli);
+
+  // sair
+  await pg.evaluate(() => Banco.sair()); await espera(400);
+  confere('sair volta para a tela de entrar e esquece os dados privados', await pg.evaluate(() => !ADM_LOGADO && D.clientes.length === 0 && !!document.querySelector('.entrar')));
+  confere('sem erro de JavaScript', erros.length === 0, erros);
+  await ctx.close();
+}
+
+// banco fora do ar
+console.log('Banco fora do ar:');
+{
+  const { pg, erros, ctx } = await novaPagina(true);
+  await pg.route(/cdn\.jsdelivr\.net\/npm\/@supabase/, r => r.abort());
+  await pg.goto(BASE + '/');
+  await pg.waitForSelector('#app .erro');
+  confere('mostra o motivo e o botão de tentar de novo', (await pg.textContent('#app')).includes('Sem conexão') && !!(await pg.$('#app button')));
+  await ctx.close();
+}
+
+await nav.close(); srv.close();
+console.log(`\n${ok} ok · ${falhas} falha(s)`);
+process.exit(falhas ? 1 : 0);

@@ -31,7 +31,26 @@ falta só o projeto existir.
    select id, 'Dono' from auth.users where email = '<e-mail do dono>';
    ```
 5. Desligar o cadastro aberto até a fase 2 (Minha conta): **Authentication › Sign In / Providers › Allow new users to sign up = off**.
-6. Lançar o estoque real em **Estoque › Entrada** no painel.
+6. Ligar o site no banco: em `prototipo/dados.js`, preencher `BANCO_CFG` com a **URL** e a
+   **chave publicável** (Settings › API). Nunca a service_role/secret.
+   Com isso o site e o painel passam a ler e gravar no Supabase.
+   Para apresentar com os dados de exemplo mesmo assim: abrir com `?modo=demo`.
+7. Em **Authentication › URL Configuration**, pôr o endereço do site em *Site URL* e
+   `<site>/#/admin` em *Redirect URLs* (é para onde volta o link de "Esqueci a senha").
+8. Lançar o estoque real em **Estoque › Entrada** no painel.
+
+## Camada de dados (`prototipo/dados.js`)
+
+As telas continuam mexendo no objeto `D` e chamando `salvar()`. No modo banco, o
+`salvar()` compara `D` com a última leitura, manda só o que mudou (fotos novas vão
+para o Storage), relê tudo e, se o banco recusar, mostra o motivo e volta a tela ao
+que está gravado. A tabela `TABELAS` no arquivo diz o que cada tela pode gravar.
+
+Ficam para a fase 2 (no modo banco avisam e apontam o WhatsApp): compra no site,
+pagamento pelo QR da embalagem, clube e Minha conta. O carrinho continua no aparelho.
+
+Teste no navegador, nos dois modos e com um Supabase falso:
+`cd testes/navegador && npm install && npm test`.
 
 ## Regras que valem para quem mexer depois
 

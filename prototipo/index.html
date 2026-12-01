@@ -1156,6 +1156,8 @@ body:has(.m3-barra) .whats{bottom:92px}
 <div id="app"></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<script src="/dados.js"></script>
+<script>/* se dados.js não carregar, o site segue no modo demonstração */window.Banco=window.Banco||{ligado:()=>false,salvar:()=>true,novoId:p=>p+Date.now().toString(36),fase2:()=>false,telaEntrar:()=>"",sair(){},admin:false};</script>
 <script>
 /* ============ utilidades ============ */
 const LS='benni_demo_b10'; /* b10 em 21/11: preços +11,1% (com cupom de 10% volta à tabela) */ /* b9 em 21/11: linha nova (tabela de preços por tamanho, Nº 1 Robusta Amazônico, drip avulso) */ /* b8 em 16/11: preços novos */ /* b7 em 16/11: sai a linha Florais (Nº 10-12) */ /* b6 em 14/11: preços reais e esgotados */ /* b5 em 14/11: ficha do Nº 7, sem fazenda */ /* b4 em 14/11: ficha do Nº 1 */ /* b3 em 14/11: kit drip */ /* b2 em 14/11: os 12 cafés novos */
@@ -1332,10 +1334,15 @@ const soDig=t=>String(t||'').replace(/\D/g,'');
 const linkWhats=t=>{const d=soDig(t);return d?'https://wa.me/'+(d.length<=11?'55'+d:d):''};
 const linkInsta=t=>{const u=String(t||'').replace(/^@/,'').trim();return u?'https://instagram.com/'+encodeURIComponent(u):''};
 const CLUBE_ON=false; /* 14/11: Clube/assinaturas escondido do site por enquanto; true religa tudo */
-const FRETE_GRATIS=200; /* 14/11: era 150 */
+let FRETE_GRATIS=200; /* 14/11: era 150 · no modo banco vem de conteudo_site.frete_gratis */
 let D;
+if(Banco.ligado()){
+  /* modo banco: esqueleto vazio até o banco responder (Banco.iniciar, no fim do arquivo) */
+  D=dadosPadrao();Object.assign(D,{cafes:[],produtores:[],clientes:[],assinaturas:[],cupons:[],pedidos:[],aviseMe:[],carrinho:[],lancamentos:[],estoqueMov:[],instagram:{conectado:false,mostrarNoSite:false,ultimaSinc:new Date().toISOString(),catalogo:{},posts:[]}});
+}else{
 try{D=JSON.parse(localStorage.getItem(LS))}catch(e){D=null}
 if(!D||D.v!==1)D=dadosPadrao();
+}
 novosPadrao(D);
 /* 14/11: foto do topo trocada; quem tinha a antiga guardada passa para a nova */
 (D.instagram&&D.instagram.posts||[]).forEach(x=>{if(x.img==='/img/benni-linha.jpg')x.img='/img/benni-drips.jpg';if(x.img==='/img/benni-tres.jpg'){x.img='/img/historia-n7.jpg';x.cafeId='n7'}if(x.img==='/img/benni-lata.jpg'){x.img='/img/produtos/benni-kit-drip.jpg';x.cafeId='kit-drip'}if(x.legenda==='Kit degustação: um café de cada linha, 3 sachês de cada.')x.legenda='Kit degustação: 3 sachês de cada linha, 9 no total.';if(x.img==='/img/produtos/benni-kit-drip.jpg'){x.img='/img/produtos/benni-kit-drip-fv.jpg';x.legenda='Kit degustação: 3 sachês de cada linha, 9 no total.'}});
@@ -1354,8 +1361,8 @@ if(D.site&&D.site.cidade==='São Paulo · SP')D.site.cidade='';
 if(D.site&&D.site.cnpj===undefined)D.site.cnpj='70.124.797/0001-14';
 if(D.sessao&&!(D.clientes||[]).some(c=>c.id===D.sessao&&c.doAparelho))D.sessao=null; /* 14/11: Minha conta só com conta criada neste aparelho */
 if(D.site&&D.site.heroNota===undefined)D.site.heroNota='Cada numeração trabalha variações de intensidade e/ou de notas dentro do mesmo perfil de café.';
-function salvar(){try{localStorage.setItem(LS,JSON.stringify(D));return true}catch(e){toast('Não deu para guardar: a foto é grande demais para o modo de apresentação.');return false}}
-function restaurar(){try{localStorage.removeItem(LS)}catch(e){}D=novosPadrao(dadosPadrao());salvar();toast('Os dados de exemplo voltaram ao original.');render()}
+function salvar(){if(Banco.ligado())return Banco.salvar();try{localStorage.setItem(LS,JSON.stringify(D));return true}catch(e){toast('Não deu para guardar: a foto é grande demais para o modo de apresentação.');return false}}
+function restaurar(){if(Banco.ligado())return;try{localStorage.removeItem(LS)}catch(e){}D=novosPadrao(dadosPadrao());salvar();toast('Os dados de exemplo voltaram ao original.');render()}
 
 const cafeP=id=>D.cafes.find(c=>c.id===id);
 const prodP=id=>D.produtores.find(p=>p.id===id);
@@ -1593,7 +1600,7 @@ function pgInicio2(){
       <h1>Do clássico<br><em>ao complexo</em></h1>
       <p class="lead">Nove cafés especiais em três linhas de sabor, numerados para você escolher sem erro. Torrados na semana e entregues em todo o Brasil.</p>
       <div class="cta"><a class="btn btn-claro" href="#/cafes">Comprar café</a><a class="btn btn-vazado" href="#/quiz">Qual é o meu?</a></div>
-      <div class="m2-provas">${pts.length?`<div><b>${Math.min(...pts)}–${Math.max(...pts)}</b>pontos SCA</div>`:''}${(()=>{const b=D.cupons.find(c=>c.primeira&&c.ativo&&diasAte(c.validade)>=0&&c.usos<c.limite);return b?`<div class="m2-off"><b>${b.tipo==='%'?b.valor+'% off':fmt(b.valor)+' off'}</b>na 1ª compra · cupom <span>${esc(b.codigo)}</span></div>`:'<div><b>3</b>linhas de sabor</div>'})()}<div><b>R$ ${FRETE_GRATIS}</b>frete grátis acima</div></div>
+      <div class="m2-provas">${pts.length?`<div><b>${Math.min(...pts)}–${Math.max(...pts)}</b>pontos SCA</div>`:''}${(()=>{const b=D.cupons.find(c=>c.primeira&&c.ativo&&!cupomVencido(c)&&!cupomEsgotado(c));return b?`<div class="m2-off"><b>${b.tipo==='%'?b.valor+'% off':fmt(b.valor)+' off'}</b>na 1ª compra · cupom <span>${esc(b.codigo)}</span></div>`:'<div><b>3</b>linhas de sabor</div>'})()}<div><b>R$ ${FRETE_GRATIS}</b>frete grátis acima</div></div>
     </div>
     <article class="m2-dest" style="${varsLinha(ld)}">
       <a class="m2-foto" href="#/cafe/${dest.id}"><img src="${dest.foto}" alt="${esc(dest.nome)}"><span class="m2-selo">Destaque da semana</span>${m2Pts(dest)}</a>
@@ -1681,7 +1688,7 @@ function m3Add(id,moagem,peso){
 function m3Fecha(){M3.gaveta=false;atualizar()}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&M3.gaveta){m3Fecha()}});
 function m3ProxTorra(){const d=new Date();const add=(8-d.getDay())%7||7;d.setDate(d.getDate()+add);return d.toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'2-digit'})}
-function m3Cupom1(){return D.cupons.find(c=>c.primeira&&c.ativo&&diasAte(c.validade)>=0&&c.usos<c.limite)}
+function m3Cupom1(){return D.cupons.find(c=>c.primeira&&c.ativo&&!cupomVencido(c)&&!cupomEsgotado(c))}
 function m3Conta(){const sub=D.carrinho.reduce((s,i)=>s+precoIt(i)*i.qtd,0);const falta=Math.max(0,FRETE_GRATIS-sub);const barato=Math.min(...m3Venda().filter(c=>c.estoque>0).map(c=>c.preco));return{sub,falta,pacotes:falta?Math.ceil(falta/barato):0,pct:Math.min(100,sub/FRETE_GRATIS*100)}}
 function m3Meta(k){return k.falta?`Faltam <b>${fmt(k.falta)}</b> para o frete grátis${k.pacotes?`: mais ${k.pacotes} ${k.pacotes>1?'pacotes':'pacote'}`:''}.`:'<b>Frete grátis garantido.</b> Sua caixa vai sem custo de entrega.'}
 function m3Gaveta(){
@@ -2000,6 +2007,7 @@ function pgAssinar(){
   </div>`);
 }
 function assinar(f){
+  if(Banco.fase2('A assinatura'))return;
   let cli=D.clientes.find(c=>c.email.toLowerCase()===f.email.value.trim().toLowerCase());
   if(!cli){cli={id:'c'+Date.now(),nome:f.nome.value.trim(),email:f.email.value.trim(),cidade:f.cidade.value.trim(),uf:'',cep:f.cep.value};D.clientes.push(cli)}
   const ex=D.assinaturas.find(a=>a.clienteId===cli.id&&a.situacao!=='cancelada');
@@ -2013,13 +2021,14 @@ function assinar(f){
 }
 
 /* carrinho e checkout */
+const cupomVencido=c=>!!c.validade&&diasAte(c.validade)<0, cupomEsgotado=c=>c.limite!=null&&c.usos>=c.limite;
 function cupomValido(cod,sub){
   cod=(cod||'').trim().toUpperCase(); if(!cod)return{};
   const c=D.cupons.find(x=>x.codigo===cod);
   if(!c)return{erro:`Não encontramos o cupom ${cod}. Confira se digitou certinho.`};
   if(!c.ativo)return{erro:`O cupom ${cod} está desativado.`};
-  if(diasAte(c.validade)<0)return{erro:`O cupom ${cod} venceu em ${fData(c.validade)}.`};
-  if(c.usos>=c.limite)return{erro:`O cupom ${cod} já foi usado o máximo de vezes.`};
+  if(cupomVencido(c))return{erro:`O cupom ${cod} venceu em ${fData(c.validade)}.`};
+  if(cupomEsgotado(c))return{erro:`O cupom ${cod} já foi usado o máximo de vezes.`};
   return{cupom:c,desconto:c.tipo==='%'?sub*c.valor/100:Math.min(c.valor,sub)};
 }
 function contas(){
@@ -2077,6 +2086,7 @@ function pgCheckout(){
   return layoutSite('',`<div class="wrap compra"><div><a class="voltar" href="#/carrinho">← Voltar ao carrinho</a><div style="margin-top:14px">${corpo}</div></div>${blocoResumo('<span class="sub" style="font-size:.84rem;text-align:center">🔒 Pagamento processado pelo Mercado Pago</span>')}</div>`);
 }
 function pagar(f,botao){
+  if(Banco.fase2('O pagamento'))return;
   const n=f.cpf.value.replace(/\D/g,'');
   CHK.dados={nome:f.nome.value,email:f.email.value,cpf:f.cpf.value,cidade:f.cidade.value,rua:f.rua.value};
   if(n.length!==11){CHK.erro='O CPF precisa ter 11 números.';atualizar();return}
@@ -2341,6 +2351,7 @@ function qrCupom(cod){
   atualizar();
 }
 function qrGerar(f){
+  if(Banco.fase2('O pagamento'))return;
   const nome=f.nome.value.trim(),tel=f.tel.value.trim(),em=f.email.value.trim();
   QRP.dados={nome,tel,email:em};
   if(nome.length<2){QRP.erro='Escreva seu nome, para a Benni saber quem pagou.';atualizar();return}
@@ -2349,6 +2360,7 @@ function qrGerar(f){
   QRP.erro='';QRP.etapa='pix';atualizar();
 }
 function qrConfirmar(){
+  if(Banco.fase2('O pagamento'))return;
   const c=cafeDoSlug(QRP.slug),k=qrContas(c),d=QRP.dados;
   let cli=D.clientes.find(x=>(d.email&&String(x.email).toLowerCase()===d.email.toLowerCase())||(x.telefone&&soDig(x.telefone)===soDig(d.tel)));
   if(!cli){cli={id:'c'+Date.now(),nome:d.nome,email:d.email||'',telefone:d.tel,cidade:'',uf:'',cep:'',origem:'embalagem',desde:new Date().toISOString()};D.clientes.push(cli)}
@@ -2437,6 +2449,7 @@ function pgCupom(cod){
   atualizar();
 }
 function pgGerar(f){
+  if(Banco.fase2('O pagamento'))return;
   const nome=f.nome.value.trim(),tel=f.tel.value.trim(),em=f.email.value.trim();PG.dados={nome,tel,email:em};
   if(nome.length<2){PG.erro='Escreva seu nome, para a Benni saber quem pagou.';atualizar();return}
   if(soDig(tel).length<10){PG.erro='O celular precisa ter DDD e número.';atualizar();return}
@@ -2444,6 +2457,7 @@ function pgGerar(f){
   PG.erro='';PG.etapa='pix';atualizar();scrollTo(0,0);
 }
 function pgConfirmar(){
+  if(Banco.fase2('O pagamento'))return;
   const c=cafeDoSlug(PG.slug),k=pgContas(c),d=PG.dados;
   let cli=D.clientes.find(x=>(d.email&&String(x.email).toLowerCase()===d.email.toLowerCase())||(x.telefone&&soDig(x.telefone)===soDig(d.tel)));
   if(!cli){cli={id:'c'+Date.now(),nome:d.nome,email:d.email||'',telefone:d.tel,cidade:'',uf:'',cep:'',origem:'embalagem',desde:new Date().toISOString()};D.clientes.push(cli)}
@@ -2573,12 +2587,14 @@ const st=(m,k)=>`<span class="st ${m[k][1]}">${m[k][0]}</span>`;
 let CONTA_ERRO='',CONTA_MODO='entrar';
 const minhaConta=()=>{const c=cliP(D.sessao);return c&&c.doAparelho?c:null};
 function entrarConta(f){
+  if(Banco.fase2('A Minha conta'))return;
   const em=f.email.value.trim().toLowerCase();
   const c=D.clientes.find(x=>x.doAparelho&&String(x.email).toLowerCase()===em);
   if(!c){CONTA_ERRO='Não encontramos uma conta com esse e-mail neste aparelho. Se é a primeira vez, crie sua conta ao lado.';atualizar();return}
   CONTA_ERRO='';D.sessao=c.id;salvar();toast('Olá de novo, '+c.nome.split(' ')[0]+'!');atualizar();
 }
 function criarConta(f){
+  if(Banco.fase2('A Minha conta'))return;
   const nome=f.nome.value.trim(), em=f.email.value.trim();
   if(nome.length<2){CONTA_ERRO='Escreva seu nome.';atualizar();return}
   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){CONTA_ERRO='Esse e-mail parece incompleto. Confira e tente de novo.';atualizar();return}
@@ -2588,6 +2604,7 @@ function criarConta(f){
 }
 function sairConta(){D.sessao=null;CONF=null;salvar();toast('Você saiu da sua conta.');atualizar()}
 function salvarDados(f){
+  if(Banco.fase2('A Minha conta'))return;
   const c=minhaConta();if(!c)return;
   const nome=f.nome.value.trim();if(nome.length<2){toast('Escreva seu nome.');return}
   Object.assign(c,{nome,telefone:f.telefone.value.trim(),cidade:f.cidade.value.trim(),cep:f.cep.value.trim()});salvar();toast('Dados salvos.');atualizar();
@@ -2639,6 +2656,7 @@ function pgConta(){
     </div></div>`);
 }
 function contaAss(acao,v){
+  if(Banco.fase2('A assinatura'))return;
   const a=D.assinaturas.find(x=>x.clienteId===D.sessao&&x.situacao!=='cancelada');if(!a)return;
   if(acao==='cafe'){a.cafeId=v;toast(`A partir do próximo envio: ${cafeP(v).nome}.`)}
   if(acao==='qtd'){a.qtd=a.qtd===1?2:1;toast(`Plano alterado para ${a.qtd} pacote${a.qtd>1?'s':''}: ${fmt(precoClube(a.plano,a.qtd))} por mês.`)}
@@ -2656,12 +2674,12 @@ function layoutAdm(atual,inner){
   return `<div class="adm"><aside>
     ${marca('var(--creme)','var(--cafe)')}<div class="papel">Painel do dono</div>
     ${MENU_ADM.map(([h,t,i])=>`<a href="#/admin${h?'/'+h:''}" ${atual===h?'aria-current="true"':''}>${ICO[i]}${t}${h==='pedidos'&&abertos?`<span class="cont num">${abertos}</span>`:''}</a>`).join('')}
-    <div class="ver-site"><a href="#/">${ICO.tela}Ver o site</a><a href="javascript:void 0" onclick="ADM_LOGADO=false;atualizar()">${ICO.sair}Sair</a></div>
+    <div class="ver-site"><a href="#/">${ICO.tela}Ver o site</a><a href="javascript:void 0" onclick="if(Banco.ligado())Banco.sair();else{ADM_LOGADO=false;atualizar()}">${ICO.sair}Sair</a></div>
   </aside><main>
-    <div class="demo">Modo apresentação: tudo aqui é exemplo e as mudanças ficam só neste navegador. Mude algo e veja no site.<button class="btn-txt" onclick="restaurar()">Restaurar dados de exemplo</button></div>
+    ${Banco.ligado()?'':`<div class="demo">Modo apresentação: tudo aqui é exemplo e as mudanças ficam só neste navegador. Mude algo e veja no site.<button class="btn-txt" onclick="restaurar()">Restaurar dados de exemplo</button></div>`}
     ${inner}</main></div>`;
 }
-function pgEntrar(){return `<div class="entrar"><form onsubmit="event.preventDefault();ADM_LOGADO=true;atualizar()">${marca('var(--cafe)','var(--papel)')}<h1>Painel do dono</h1><p class="sub" style="margin:0">Acesso só para a equipe Benni.</p><label class="campo">E-mail<input type="email" value="dono@benni.com.br" required></label><label class="campo">Senha<input type="password" value="exemplo123" required></label><button class="btn btn-cafe">Entrar</button><span class="sub" style="font-size:.84rem">Protótipo: os dados já vêm preenchidos.</span></form></div>`}
+function pgEntrar(){if(Banco.ligado())return Banco.telaEntrar();return `<div class="entrar"><form onsubmit="event.preventDefault();ADM_LOGADO=true;atualizar()">${marca('var(--cafe)','var(--papel)')}<h1>Painel do dono</h1><p class="sub" style="margin:0">Acesso só para a equipe Benni.</p><label class="campo">E-mail<input type="email" value="dono@benni.com.br" required></label><label class="campo">Senha<input type="password" value="exemplo123" required></label><button class="btn btn-cafe">Entrar</button><span class="sub" style="font-size:.84rem">Protótipo: os dados já vêm preenchidos.</span></form></div>`}
 
 function admInicio(){
   const mes=new Date().getMonth(),ano=new Date().getFullYear();
@@ -2807,7 +2825,7 @@ function lerFoto(input,cb){
 function admCupons(){
   return layoutAdm('cupons',`<div class="tit"><div><h1>Cupons</h1><p>Teste no site: aplique um cupom no carrinho.</p></div></div>
     <div class="duas"><section class="painel"><div class="rola"><table class="tab"><thead><tr><th>Código</th><th>Desconto</th><th>Embalagem</th><th>Validade</th><th>Usos</th><th>Situação</th><th></th></tr></thead><tbody>
-    ${D.cupons.map((c,i)=>{const venc=diasAte(c.validade)<0,esgot=c.usos>=c.limite;return `<tr><td><b>${esc(c.codigo)}</b>${c.primeira?'<br><span class="sub" style="font-size:.78rem">só na 1ª compra</span>':''}</td><td>${c.tipo==='%'?c.valor+'%':fmt(c.valor)}</td><td>${c.embalagem?'<span class="st ok">vale</span>':'<span class="sub" style="font-size:.85rem">não</span>'}</td><td>${fData(c.validade)}</td><td class="num">${c.usos} de ${c.limite}</td><td>${!c.ativo?'<span class="st cinza">desativado</span>':venc?'<span class="st alerta">vencido</span>':esgot?'<span class="st ouro">esgotado</span>':'<span class="st ok">valendo</span>'}</td><td style="white-space:nowrap"><button class="btn-txt" onclick="D.cupons[${i}].ativo=!D.cupons[${i}].ativo;salvar();atualizar()">${c.ativo?'Desativar':'Ativar'}</button> <button class="btn-txt" onclick="D.cupons.splice(${i},1);salvar();toast('Cupom removido.');atualizar()">Remover</button></td></tr>`}).join('')}
+    ${D.cupons.map((c,i)=>{const venc=cupomVencido(c),esgot=cupomEsgotado(c);return `<tr><td><b>${esc(c.codigo)}</b>${c.primeira?'<br><span class="sub" style="font-size:.78rem">só na 1ª compra</span>':''}</td><td>${c.tipo==='%'?c.valor+'%':fmt(c.valor)}</td><td>${c.embalagem?'<span class="st ok">vale</span>':'<span class="sub" style="font-size:.85rem">não</span>'}</td><td>${c.validade?fData(c.validade):'sem validade'}</td><td class="num">${c.usos} de ${c.limite??'∞'}</td><td>${!c.ativo?'<span class="st cinza">desativado</span>':venc?'<span class="st alerta">vencido</span>':esgot?'<span class="st ouro">esgotado</span>':'<span class="st ok">valendo</span>'}</td><td style="white-space:nowrap"><button class="btn-txt" onclick="D.cupons[${i}].ativo=!D.cupons[${i}].ativo;salvar();atualizar()">${c.ativo?'Desativar':'Ativar'}</button> <button class="btn-txt" onclick="D.cupons.splice(${i},1);salvar();toast('Cupom removido.');atualizar()">Remover</button></td></tr>`}).join('')}
     </tbody></table></div></section>
     <form class="painel" onsubmit="event.preventDefault();novoCupom(this)" style="display:flex;flex-direction:column;gap:14px"><h2>Novo cupom</h2>
       <label class="campo">Código<input name="codigo" required placeholder="Ex.: PRIMEIRACOMPRA" style="text-transform:uppercase"></label>
@@ -3010,7 +3028,7 @@ function salvaVenda(f){
   for(const [id,q] of Object.entries(soma)){const c=cafeP(id);if(!c)return err('Escolha o café vendido.');if(c.estoque<q)return err(`${esc(c.nome)} tem só ${c.estoque} pacote${c.estoque===1?'':'s'} no estoque. Lance a torra em Estoque antes, ou diminua a quantidade.`)}
   const sub=VENDA.itens.reduce((s,i)=>s+cafeP(i.cafeId).preco*i.qtd,0);
   const data=new Date(f.data.value+'T12:00:00').toISOString();
-  const l={id:'l'+Date.now().toString(36),data,tipo:'entrada',canal:f.canal.value,clienteId:VENDA.clienteId||null,nome:f.nome?f.nome.value.trim():'',itens:VENDA.itens.map(i=>({...i})),valor:Math.round(Math.max(0,sub-VENDA.desconto)*100)/100,pagamento:f.pagamento.value,descricao:''};
+  const l={id:Banco.novoId('l'),data,tipo:'entrada',canal:f.canal.value,clienteId:VENDA.clienteId||null,nome:f.nome?f.nome.value.trim():'',itens:VENDA.itens.map(i=>({...i})),valor:Math.round(Math.max(0,sub-VENDA.desconto)*100)/100,pagamento:f.pagamento.value,descricao:''};
   D.lancamentos.unshift(l);
   l.itens.forEach(i=>movEstoque(i.cafeId,-i.qtd,'Venda '+CANAIS[l.canal],''));
   VENDA=null;salvar();toast(`Venda de ${fmt(l.valor)} registrada. O estoque já baixou.`);FIN_MES=0;ir('#/admin/financeiro');
@@ -3028,7 +3046,7 @@ function admSaida(){
   </form>`);
 }
 function salvaSaida(f){
-  D.lancamentos.unshift({id:'l'+Date.now().toString(36),data:new Date(f.data.value+'T12:00:00').toISOString(),tipo:'saida',categoria:f.categoria.value,descricao:f.descricao.value.trim(),valor:Math.round(+f.valor.value*100)/100});
+  D.lancamentos.unshift({id:Banco.novoId('l'),data:new Date(f.data.value+'T12:00:00').toISOString(),tipo:'saida',categoria:f.categoria.value,descricao:f.descricao.value.trim(),valor:Math.round(+f.valor.value*100)/100});
   salvar();toast('Saída registrada.');FIN_MES=0;ir('#/admin/financeiro');
 }
 
@@ -3125,7 +3143,7 @@ function salvaCliente(id,f){
   const dados={nome:f.nome.value.trim(),telefone:f.telefone.value.trim(),email:f.email.value.trim(),instagram:ig,origem:f.origem.value,cidade:f.cidade.value.trim(),uf:f.uf.value.trim().toUpperCase(),cep:f.cep.value.trim(),endereco:f.endereco.value.trim(),obs:f.obs.value.trim()};
   if(!dados.telefone&&!dados.email&&!dados.instagram)return err('Informe pelo menos um jeito de falar com o cliente: telefone, e-mail ou Instagram.');
   if(id){Object.assign(cliP(id),dados);salvar();toast('Cadastro salvo.');atualizar();return}
-  const nid='c'+Date.now().toString(36);D.clientes.push({id:nid,...dados,desde:new Date().toISOString()});salvar();
+  const nid=Banco.novoId('c');D.clientes.push({id:nid,...dados,desde:new Date().toISOString()});salvar();
   toast(`${dados.nome} cadastrado.`);ir(VENDA?'#/admin/financeiro/venda?cliente='+nid:'#/admin/cliente/'+nid);if(VENDA)VENDA.clienteId=nid;
 }
 
@@ -3142,7 +3160,7 @@ function admInstagram(){
         <label class="mini" style="display:flex;flex-direction:column;gap:4px;margin-top:8px">Café marcado no post<select onchange="D.instagram.posts[${i}].cafeId=this.value;salvar();toast('Café marcado no post.')"><option value="">nenhum</option>${D.cafes.map(c=>`<option value="${c.id}" ${c.id===p.cafeId?'selected':''}>${esc(c.nome)}</option>`).join('')}</select></label>
         <label class="chk mini" style="margin-top:6px"><input type="checkbox" ${p.noSite?'checked':''} onchange="D.instagram.posts[${i}].noSite=this.checked;salvar();atualizar()"> Mostrar no site</label></figcaption></figure>`).join('')}</div>
       <p class="sub" style="margin:14px 0 0;font-size:.9rem">No painel publicado, os posts chegam sozinhos do Instagram assim que você publica. Aqui você só escolhe quais aparecem no site e marca o café de cada um.</p>
-      <span class="btn btn-linha btn-pq subir" style="color:var(--cafe);margin-top:12px">Simular post novo (escolher foto)<input type="file" accept="image/*" onchange="lerFoto(this,u=>{D.instagram.posts.unshift({id:'ig'+Date.now(),img:u,legenda:'Post novo da Benni.',curtidas:0,comentarios:0,data:new Date().toISOString(),noSite:true,cafeId:''});if(salvar()){toast('Post novo chegou e já aparece no site.');atualizar()}})"></span></section>`;
+      <span class="btn btn-linha btn-pq subir" style="color:var(--cafe);margin-top:12px">Simular post novo (escolher foto)<input type="file" accept="image/*" onchange="lerFoto(this,u=>{D.instagram.posts.unshift({id:Banco.novoId('ig'),img:u,legenda:'Post novo da Benni.',curtidas:0,comentarios:0,data:new Date().toISOString(),noSite:true,cafeId:''});if(salvar()){toast('Post novo chegou e já aparece no site.');atualizar()}})"></span></section>`;
   if(IG_ABA==='loja')corpo=`<section class="painel"><h2>Cafés no catálogo do Instagram</h2><p class="sub" style="margin:-4px 0 14px">Com a Loja do Instagram, cada café vira uma etiqueta com preço nos posts. Quem toca vai direto para a página do café no site. Preço e estoque saem daqui do painel.</p>
       <div class="rola"><table class="tab"><thead><tr><th>Café</th><th>Preço</th><th>No Instagram aparece como</th><th>No catálogo</th><th></th></tr></thead><tbody>
       ${D.cafes.map(c=>{const on=!!I.catalogo[c.id],disp=!c.ativo?['fora do site','cinza']:c.estoque<=0?['esgotado','alerta']:['à venda','ok'];return `<tr><td><div class="cafe-mini">${saco(c)}<b>${esc(c.nome)}</b></div></td><td class="num">${fmt(c.preco)}</td><td>${on?`<span class="st ${disp[1]}">${disp[0]}</span>`:'<span class="mini">não aparece</span>'}</td><td><label class="chk"><input type="checkbox" ${on?'checked':''} onchange="D.instagram.catalogo['${c.id}']=this.checked;salvar();toast(cafeP('${c.id}').nome+(this.checked?' entrou no catálogo do Instagram.':' saiu do catálogo.'));atualizar()"> ${on?'sim':'não'}</label></td><td><button class="btn-txt" onclick="copiaLink('${c.id}')">Copiar link</button></td></tr>`}).join('')}
@@ -3211,7 +3229,7 @@ function render(){
 /* QR impresso no pacote: /p/<número> (endereço curto, que a Vercel pode redirecionar para o domínio da Benni depois) */
 {const m=location.pathname.match(/^\/p\/([a-z0-9]+)\/?$/i);if(m)history.replaceState(null,'','/#/pagar/'+m[1].toLowerCase())}
 window.addEventListener('hashchange',()=>{CONF=null;ESC={qtd:1,moagem:ESC.moagem,peso:PESO_INI,sabor:''};render()});
-render();
+if(Banco.ligado())Banco.iniciar();else render();
 </script>
 </body>
 </html>

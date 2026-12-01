@@ -1,0 +1,9 @@
+{
+  "name": "benni-testes-navegador",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node ../../supabase/ferramentas/extrai.js ../../prototipo/index.html > dados.json && node testa-navegador.mjs ../../prototipo dados.json"
+  },
+  "dependencies": { "playwright-core": "^1.65.1" }
+}
