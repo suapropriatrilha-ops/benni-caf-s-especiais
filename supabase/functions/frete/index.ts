@@ -1,0 +1,35 @@
+// Cotação de frete do site. Público (o visitante não tem login).
+// Recebe só o que o cliente quer comprar; preço, cupom e frete grátis saem
+// do banco (orcar_carrinho), o frete do Melhor Envio. Sem token do Melhor
+// Envio, ou se ele cair, devolve a tabela por região marcada como estimativa.
+import { createClient } from 'npm:@supabase/supabase-js@2';
+import { cors, cotar, resposta, soDig } from '../_shared/loja.mjs';
+
+const sb = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } });
+const cfg = () => ({
+  meToken: Deno.env.get('ME_TOKEN'), meAmbiente: Deno.env.get('ME_AMBIENTE') || 'sandbox',
+  cepOrigem: Deno.env.get('ME_CEP_ORIGEM'), contato: Deno.env.get('ME_CONTATO'), servicos: Deno.env.get('ME_SERVICOS'),
+});
+
+Deno.serve(async (req) => {
+  const cab = cors(req.headers.get('origin'));
+  if (req.method === 'OPTIONS') return new Response(null, { headers: cab });
+  if (req.method !== 'POST') return resposta(405, { erro: 'Use POST.' }, cab);
+  try {
+    const { cep, itens, cupom, email } = await req.json();
+    const c = soDig(cep);
+    if (c.length !== 8) return resposta(400, { erro: 'O CEP precisa ter 8 números.' }, cab);
+    const { data: orc, error } = await sb.rpc('orcar_carrinho', { p_itens: itens, p_cupom: cupom || null, p_email: email || null });
+    if (error) return resposta(400, { erro: error.message }, cab);
+    const cot = await cotar(c, orc, cfg());
+    if (cot.erro) return resposta(422, { erro: cot.erro }, cab);
+    return resposta(200, {
+      opcoes: cot.opcoes, estimativa: cot.estimativa,
+      subtotal: orc.subtotal, desconto: orc.desconto, base: orc.base, cupom: orc.cupom,
+      gratis: orc.gratis, frete_gratis_acima: orc.frete_gratis_acima,
+    }, cab);
+  } catch (e) {
+    console.error('[frete] falhou:', e);
+    return resposta(500, { erro: 'Não deu para calcular o frete agora. Tente de novo em instantes ou fale com a gente pelo WhatsApp.' }, cab);
+  }
+});

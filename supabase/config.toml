@@ -406,3 +406,15 @@ s3_secret_key = "env(S3_SECRET_KEY)"
 # declarative_schema_path = "./database"
 # JSON string passed through to pg-delta SQL formatting.
 # format_options = "{\"keywordCase\":\"upper\",\"indent\":2,\"maxWidth\":80,\"commaStyle\":\"trailing\"}"
+
+# Loja (01/12): as três funções são públicas (compra sem conta e aviso do
+# Mercado Pago). Quem protege é a regra dentro delas: preço recalculado no
+# banco, assinatura do aviso conferida e pagamento consultado na API do MP.
+[functions.frete]
+verify_jwt = false
+
+[functions.checkout]
+verify_jwt = false
+
+[functions.mp-webhook]
+verify_jwt = false

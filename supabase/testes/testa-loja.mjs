@@ -1,0 +1,67 @@
+// Testa as regras das Edge Functions (supabase/functions/_shared/loja.mjs) no Node,
+// com o Melhor Envio simulado. Uso: cd supabase/testes && npm test
+import crypto from 'node:crypto';
+import { aplicaGratis, assinaturaValida, corpoPagamento, cotar, expiraEm, freteTabela, montarProdutos, motivoMP, opcoesME } from '../functions/_shared/loja.mjs';
+
+let ok = 0, falhas = 0;
+const confere = (n, c, info) => { if (c) { ok++; console.log('  ✓', n); } else { falhas++; console.log('  ✗', n, info !== undefined ? '→ ' + JSON.stringify(info).slice(0, 300) : ''); } };
+
+console.log('Regras da loja (Edge Functions):');
+const EMB = { 250: { peso: 0.3, altura: 7, largura: 13, comprimento: 20 }, 500: { peso: 0.56, altura: 8, largura: 16, comprimento: 25 }, drip: { peso: 0.015, altura: 1, largura: 8, comprimento: 10 } };
+const ITENS = [{ cafe_id: 'n4', perfil: 'frutados', qtd: 2, peso: 250, preco_unit: 53.33 }, { cafe_id: 'drip', perfil: 'drip', qtd: 5, peso: null, preco_unit: 6.11 }];
+const prods = montarProdutos(ITENS, EMB);
+confere('pacote de 250 g vira caixa de 13 × 7 × 20 cm e 0,3 kg, com seguro pelo preço', prods[0].width === 13 && prods[0].height === 7 && prods[0].length === 20 && prods[0].weight === 0.3 && prods[0].quantity === 2 && prods[0].insurance_value === 53.33, prods[0]);
+confere('drip usa a medida do sachê', prods[1].weight === 0.015 && prods[1].quantity === 5, prods[1]);
+confere('tamanho sem medida cai no padrão de 250 g', montarProdutos([{ cafe_id: 'x', qtd: 1, peso: 300, preco_unit: 1 }], EMB)[0].weight === 0.3);
+
+const ME = [
+  { id: 2, name: 'SEDEX', price: '32.10', delivery_time: 2, company: { name: 'Correios' } },
+  { id: 1, name: 'PAC', price: '21.40', custom_price: '20.90', delivery_time: 6, custom_delivery_time: 7, company: { name: 'Correios' } },
+  { id: 3, name: '.Package', error: 'Serviço indisponível para o trecho.', company: { name: 'Jadlog' } },
+];
+const op = opcoesME(ME);
+confere('serviço com erro fica de fora; ordena do mais barato', op.length === 2 && op[0].nome === 'PAC' && op[0].valor === 20.9 && op[0].prazo === 7, op);
+confere('filtro de serviços (ME_SERVICOS)', opcoesME(ME, '2').length === 1);
+const gr = aplicaGratis(op, true);
+confere('frete grátis: só a opção mais barata sai de graça', gr[0].valor === 0 && gr[0].valor_cheio === 20.9 && gr[1].valor === 32.1, gr);
+confere('sem frete grátis nada muda', aplicaGratis(op, false)[0].valor === 20.9);
+confere('tabela por região (CEP de SP)', freteTabela('01310100')[0].valor === 14.9);
+
+const ORC = { itens: ITENS, embalagens: EMB, gratis: false };
+let pedido = null;
+const fakeOk = async (url, o) => { pedido = { url, o }; return new Response(JSON.stringify(ME), { status: 200 }); };
+let r = await cotar('01310100', ORC, { meToken: 'tk', cepOrigem: '13560-000', contato: 'loja@x.com' }, fakeOk);
+confere('cota no sandbox por padrão, com token e User-Agent de contato', pedido.url === 'https://sandbox.melhorenvio.com.br/api/v2/me/shipment/calculate' && pedido.o.headers.Authorization === 'Bearer tk' && pedido.o.headers['User-Agent'].includes('loja@x.com'), pedido.url);
+const enviado = JSON.parse(pedido.o.body);
+confere('manda CEP de origem e destino e os pacotes', enviado.from.postal_code === '13560000' && enviado.to.postal_code === '01310100' && enviado.products.length === 2, enviado);
+confere('resposta do Melhor Envio vira opções reais', !r.estimativa && r.opcoes.length === 2, r);
+await cotar('01310100', ORC, { meToken: 'tk', meAmbiente: 'producao', cepOrigem: '13560000' }, fakeOk);
+confere('em produção usa o endereço de produção', pedido.url.startsWith('https://melhorenvio.com.br/'));
+r = await cotar('01310100', ORC, { meToken: '', cepOrigem: '' }, fakeOk);
+confere('sem token: tabela marcada como estimativa', r.estimativa && r.aviso === 'sem_token' && r.opcoes[0].id === 'tabela', r);
+const errLog = console.error; console.error = () => {};
+r = await cotar('01310100', { ...ORC, gratis: true }, { meToken: 'tk', cepOrigem: '13560000' }, async () => new Response('fora', { status: 503 }));
+console.error = errLog;
+confere('Melhor Envio fora do ar: tabela, e o frete grátis continua valendo', r.estimativa && r.aviso === 'me_fora' && r.opcoes[0].valor === 0, r);
+r = await cotar('01310100', ORC, { meToken: 'tk', cepOrigem: '13560000' }, async () => new Response(JSON.stringify([{ id: 1, error: 'x' }]), { status: 200 }));
+confere('nenhuma transportadora atende: motivo claro', !!r.erro && r.opcoes.length === 0, r);
+
+confere('motivo de recusa em português (saldo)', motivoMP('cc_rejected_insufficient_amount').includes('saldo'));
+confere('recusa desconhecida ainda diz o que fazer', motivoMP('cc_rejected_xyz').includes('Pix'));
+confere('Pix expira em 30 min no horário de Brasília', expiraEm(30, new Date('2026-12-01T15:00:00Z')) === '2026-12-01T12:30:00.000-03:00', expiraEm(30, new Date('2026-12-01T15:00:00Z')));
+const cp = corpoPagamento({ pedido: { id: 1005, total: 115.89 }, cliente: { nome: 'Bia de Souza', email: 'Bia@X.com', cpf: '123.456.789-09' }, pagamento: 'pix', notificacao: 'https://h/mp-webhook' });
+confere('corpo do Pix: valor do pedido, referência e CPF só números', cp.transaction_amount === 115.89 && cp.external_reference === '1005' && cp.payment_method_id === 'pix' && cp.payer.identification.number === '12345678909' && cp.payer.last_name === 'de Souza' && cp.payer.email === 'bia@x.com', cp);
+const cc = corpoPagamento({ pedido: { id: 1, total: 10 }, cliente: { nome: 'Ana', email: 'a@b.c', cpf: '1' }, pagamento: 'cartao', cartao: { token: 'tok', payment_method_id: 'visa', issuer_id: '25', installments: 12 } });
+confere('cartão: usa só o token e limita a 3 parcelas', cc.token === 'tok' && cc.installments === 3 && cc.issuer_id === 25 && !('card_number' in cc), cc);
+
+// assinatura do aviso, calculada como o Mercado Pago faz
+const SEG = 'segredo-de-teste', ts = String(Date.now());
+const v1 = crypto.createHmac('sha256', SEG).update(`id:123456;request-id:req-1;ts:${ts};`).digest('hex');
+confere('assinatura certa é aceita', await assinaturaValida(SEG, `ts=${ts},v1=${v1}`, 'req-1', '123456'));
+confere('assinatura com outro id é recusada', !(await assinaturaValida(SEG, `ts=${ts},v1=${v1}`, 'req-1', '999')));
+confere('segredo errado é recusado', !(await assinaturaValida('outro', `ts=${ts},v1=${v1}`, 'req-1', '123456')));
+confere('sem cabeçalho é recusado', !(await assinaturaValida(SEG, null, 'req-1', '123456')));
+confere('aviso velho é recusado com tolerância', !(await assinaturaValida(SEG, `ts=${ts},v1=${v1}`, 'req-1', '123456', 300, Date.now() + 3600e3)));
+
+console.log(`\n${ok} ok · ${falhas} falha(s)`);
+process.exit(falhas ? 1 : 0);

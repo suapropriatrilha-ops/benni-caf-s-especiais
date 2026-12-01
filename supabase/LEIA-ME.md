@@ -25,6 +25,8 @@ que ele mostra antes de confirmar.
 | `migrations/…_fotos.sql` | Bucket `fotos` (público para ver, só o dono envia) |
 | `migrations/…_dados_iniciais.sql` | Cafés, preços, produtor, textos do site, planos, cupons BEMVINDO10 e AMIGO5, posts. **Estoque começa em zero** |
 | `migrations/…_moagem_e_produto.sql` | "torrando" vira **"moendo"** (o café já sai pronto da torra; no pedido ele é moído). Cafés ganham `apresentacao` (card da inicial), `harmonizacao` (combina com / dicas) e `etiqueta`; títulos da inicial e frases das linhas vão para `conteudo_site`. Aplicada em 01/12 |
+| `migrations/…_harmonizacao_em_branco.sql` | Harmonização sem rascunho: o dono preenche |
+| `migrations/…_loja_online.sql` | Loja: `orcar_carrinho`, `criar_pedido_site`, `registrar_pagamento_mp` (só o servidor chama), `status_pedido_site` (o cliente consulta com número + chave), registro `pagamentos_mp` e medidas das embalagens (**estimativas**) em `conteudo_site.embalagens` |
 | `testes/testa.mjs` | 47 testes num Postgres em memória (sem Docker): `cd supabase/testes && npm install && npm test` |
 | `ferramentas/` | `extrai.js` + `gera_seed.js`: regeram os dados iniciais a partir do protótipo |
 
@@ -74,3 +76,40 @@ Teste no navegador, nos dois modos e com um Supabase falso:
   e validação de cupom entram como funções do servidor.
 - Função nova: `revoke execute … from public, anon` e conferir com `has_function_privilege`.
   Revogar só de `anon` não basta (o grant de PUBLIC continua).
+
+## Loja online: frete (Melhor Envio) e pagamento (Mercado Pago) — 01/12
+
+Três Edge Functions públicas em `supabase/functions/` (regras comuns em `_shared/loja.mjs`,
+testadas em `testes/testa-loja.mjs`):
+
+| Função | O que faz | Sem as chaves |
+|---|---|---|
+| `frete` | Recalcula o carrinho no banco e cota no Melhor Envio | Tabela por região, marcada como estimativa |
+| `checkout` | Confere tudo de novo, cria o pedido "aguardando" e o pagamento (Pix ou cartão) | Responde "pagamento ainda não foi ligado" (503), sem criar pedido |
+| `mp-webhook` | Aviso do Mercado Pago: confere a assinatura, consulta o pagamento na API e só então marca pago/cancelado | Recusa (503) |
+
+Publicar: `supabase functions deploy <nome> --no-verify-jwt --project-ref zzdwukfjpnrppuzfxafu`.
+
+### Para ligar (segredos ficam no Supabase, nunca no site)
+
+```bash
+# Melhor Envio — conta de TESTE em sandbox.melhorenvio.com.br › Integrações › Permissões de acesso › Gerar token
+#   (escopos: shipping-calculate; para etiqueta, mais tarde: cart-write, shipping-checkout, shipping-generate, shipping-print)
+supabase secrets set --project-ref zzdwukfjpnrppuzfxafu \
+  ME_TOKEN=... ME_AMBIENTE=sandbox ME_CEP_ORIGEM=00000000 ME_CONTATO=email-de-contato
+#   opcional: ME_SERVICOS=1,2  (só PAC e SEDEX; vazio = todas as transportadoras)
+
+# Mercado Pago — Suas integrações › criar aplicação › Credenciais de TESTE
+supabase secrets set --project-ref zzdwukfjpnrppuzfxafu MP_ACCESS_TOKEN=TEST-...
+#   Webhooks: URL https://zzdwukfjpnrppuzfxafu.supabase.co/functions/v1/mp-webhook , evento "Pagamentos";
+#   a "assinatura secreta" que ele mostra vai em:
+supabase secrets set --project-ref zzdwukfjpnrppuzfxafu MP_WEBHOOK_SECRET=...
+```
+
+- A **Public Key** do Mercado Pago (pública) vai em `MP_PUBLICA`, no `prototipo/dados.js`. Vazia = o site oferece só Pix.
+- Produção: trocar `ME_AMBIENTE=producao`, o token pelo da conta real e as credenciais do MP pelas de produção.
+- O site só usa tudo isso no **modo banco** (`BANCO_CFG` preenchido no `dados.js`). Hoje o site no ar está em modo apresentação.
+- **Pendências do dono:** CEP de onde o café sai, peso e caixa reais de cada embalagem (trocar em
+  `conteudo_site.embalagens`; hoje são estimativas) e quais transportadoras oferecer.
+- Pagamento com problema (valor diferente, cobrança em dobro, estorno, aprovado depois de cancelado)
+  fica em `pagamentos_mp.problema` e aparece em vermelho no Início do painel.

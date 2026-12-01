@@ -25,7 +25,7 @@
       if (f) return { data: null, error: f };
       if (st.op !== 'select' && !sessao && t !== 'avise_me') return { data: null, error: { code: '42501', message: 'permission denied for table ' + t } };
       const tab = T[t] || (T[t] = []);
-      const casa = r => st.filtros.every(([k, op, v]) => op === 'eq' ? String(r[k]) === String(v) : op === 'lte' ? r[k] <= v : op === 'is' ? r[k] == v : true);
+      const casa = r => st.filtros.every(([k, op, v]) => op === 'eq' ? String(r[k]) === String(v) : op === 'lte' ? r[k] <= v : op === 'is' ? r[k] == v : op === 'neq' ? String(r[k] ?? '') !== String(v) : true);
       if (st.op === 'insert') {
         const row = { ...st.dados }; aplicaTrigger(t, row);
         if (t === 'avise_me' && tab.some(a => a.cafe_id === row.cafe_id && a.email.toLowerCase() === row.email.toLowerCase())) return { data: null, error: { code: '23505', message: 'duplicate key avise_me_unico' } };
@@ -52,6 +52,7 @@
       eq(k, v) { st.filtros.push([k, 'eq', v]); return q; },
       lte(k, v) { st.filtros.push([k, 'lte', v]); return q; },
       is(k, v) { st.filtros.push([k, 'is', v]); return q; },
+      neq(k, v) { st.filtros.push([k, 'neq', v]); return q; },
       order(k, o) { st.ordem.push([k, !(o && o.ascending === false)]); return q; },
       limit(n) { st.lim = n; return q; },
       then(ok, err) { return Promise.resolve(exec()).then(ok, err); },
@@ -66,6 +67,7 @@
         rpc: async (fn, a = {}) => {
           log.push({ rpc: fn, args: a });
           if (fn === 'sou_admin') return { data: !!sessao, error: null };
+          if (fn === 'status_pedido_site') return { data: (window.__statusPedido || {})[a.p_id + '|' + a.p_chave] || null, error: null };
           if (!sessao) return { data: null, error: { code: '42501', message: 'permission denied for function ' + fn } };
           const f = falhas.rpc && falhas.rpc[fn]; if (f) return { data: null, error: f };
           const mov = (cafe_id, qtd, motivo, extra = {}) => { const r = { cafe_id, qtd, motivo, ref: '', ...extra }; aplicaTrigger('estoque_movimentos', r); T.estoque_movimentos.push(r); };

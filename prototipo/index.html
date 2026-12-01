@@ -618,6 +618,10 @@ label.campo{display:flex;flex-direction:column;gap:6px;font-family:var(--f-mono)
 .pagto label+label{border-left:1px solid var(--tinta)}
 .pagto label:has(input:checked){background:var(--tinta);color:var(--papel)}
 .pagto input{accent-color:var(--oliva)}
+.fretes{display:flex;flex-direction:column;gap:6px}
+.frete-op{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;font-size:.9rem;padding:8px 10px;border:1px solid var(--linha);background:#fff;cursor:pointer}
+.frete-op:has(input:checked){border-color:var(--cafe)}
+.mp-cartao{min-height:120px}
 .pix{display:grid;grid-template-columns:180px 1fr;gap:24px;align-items:center;border:1px solid var(--tinta);padding:24px;background:#FBF7EE}
 .pix svg{width:180px;height:180px}
 .vazio{text-align:center;padding:64px 20px;border:1px solid var(--tinta)}
@@ -2117,7 +2121,7 @@ function cupomValido(cod,sub){
 function contas(){
   const sub=D.carrinho.reduce((s,i)=>s+precoIt(i)*i.qtd,0);
   const cv=cupomValido(CHK.cupom,sub), desc=cv.cupom?cv.desconto:0, base=sub-desc;
-  const frete=CHK.frete==null?null:(base>=FRETE_GRATIS?0:CHK.frete.valor);
+  const frete=CHK.frete==null?null:(lojaReal()?CHK.frete.valor:(base>=FRETE_GRATIS?0:CHK.frete.valor)); /* na loja real o servidor já aplicou o frete grátis */
   return{sub,desc,base,frete,total:base+(frete||0),cupom:cv.cupom||null};
 }
 function blocoResumo(botao){
@@ -2126,17 +2130,176 @@ function blocoResumo(botao){
     <div class="meta-frete">${falta>0?`Faltam <b>${fmt(falta)}</b> para o frete grátis`:'Você ganhou frete grátis! 🎉'}<div class="trilho"><i style="width:${Math.min(100,k.base/FRETE_GRATIS*100)}%"></i></div></div>
     <form class="linha-form" onsubmit="event.preventDefault();calcFrete(this.cep.value)"><label class="campo">CEP de entrega<input name="cep" inputmode="numeric" placeholder="00000-000" value="${esc(CHK.cep)}"></label><button class="btn btn-linha btn-pq" style="color:var(--cafe);margin-bottom:3px">Calcular</button></form>
     ${CHK.erroCep?`<div class="erro">${esc(CHK.erroCep)}</div>`:''}
+    ${opcoesFreteHtml()}
     <form class="linha-form" onsubmit="event.preventDefault();aplicaCupom(this.cupom.value)"><label class="campo">Cupom<input name="cupom" placeholder="Ex.: BEMVINDO10" value="${esc(CHK.cupom)}" style="text-transform:uppercase"></label><button class="btn btn-linha btn-pq" style="color:var(--cafe);margin-bottom:3px">Aplicar</button></form>
     ${CHK.erroCupom?`<div class="erro">${esc(CHK.erroCupom)}</div>`:''}
     <div class="lin"><span>Produtos</span><span class="num">${fmt(k.sub)}</span></div>
     ${k.desc?`<div class="lin" style="color:var(--ok)"><span>Cupom ${esc(k.cupom.codigo)}</span><span class="num">− ${fmt(k.desc)}</span></div>`:''}
-    <div class="lin"><span>Frete${CHK.frete?` · ${CHK.frete.prazo} dias úteis`:''}</span><span class="num">${k.frete==null?'Informe o CEP':(k.frete===0?'Grátis':fmt(k.frete))}</span></div>
+    <div class="lin"><span>Frete${CHK.frete&&CHK.frete.prazo?` · ${CHK.frete.prazo} dias úteis`:''}</span><span class="num">${k.frete==null?'Informe o CEP':(k.frete===0?'Grátis':fmt(k.frete))}</span></div>
     <div class="lin total"><span>Total</span><span class="num">${fmt(k.total)}</span></div>
     ${botao}</aside>`;
 }
-function calcFrete(cep){const f=freteCep(cep);CHK.cep=cep;if(f.erro){CHK.erroCep=f.erro;CHK.frete=null}else{CHK.erroCep='';CHK.frete=f}atualizar()}
-function aplicaCupom(cod){const k=contas();const cv=cupomValido(cod,k.sub);CHK.cupom=cv.erro?'':cod.trim().toUpperCase();CHK.erroCupom=cv.erro||'';if(cv.cupom)toast(`Cupom ${cv.cupom.codigo} aplicado.`);atualizar()}
-function mudaQtd(i,d){const it=D.carrinho[i],c=cafeP(it.cafeId);it.qtd+=d;if(it.qtd>c.estoque){it.qtd=c.estoque;toast(`Temos só ${c.estoque} pacotes desse café agora.`)}if(it.qtd<=0)D.carrinho.splice(i,1);salvar();atualizar()}
+function calcFrete(cep){if(lojaReal())return cotaLoja(cep);const f=freteCep(cep);CHK.cep=cep;if(f.erro){CHK.erroCep=f.erro;CHK.frete=null}else{CHK.erroCep='';CHK.frete=f}atualizar()}
+function aplicaCupom(cod){const k=contas();const cv=cupomValido(cod,k.sub);CHK.cupom=cv.erro?'':cod.trim().toUpperCase();CHK.erroCupom=cv.erro||'';if(cv.cupom)toast(`Cupom ${cv.cupom.codigo} aplicado.`);if(lojaReal()&&CHK.cep)return cotaLoja(CHK.cep);atualizar()}
+function mudaQtd(i,d){const it=D.carrinho[i],c=cafeP(it.cafeId);it.qtd+=d;if(it.qtd>c.estoque){it.qtd=c.estoque;toast(`Temos só ${c.estoque} pacotes desse café agora.`)}if(it.qtd<=0)D.carrinho.splice(i,1);salvar();if(lojaReal()&&CHK.cep&&D.carrinho.length)return cotaLoja(CHK.cep);atualizar()}
+/* ============ Loja de verdade (modo banco, 01/12) ============
+   Frete pelo servidor (Melhor Envio, ou a tabela da loja enquanto ele não está ligado)
+   e pagamento pelo Mercado Pago: Pix com QR de verdade e cartão no formulário seguro
+   do próprio Mercado Pago (o número do cartão nunca passa pelo nosso servidor).
+   O navegador só diz O QUE quer comprar; preço, cupom e frete são do servidor.
+   O modo apresentação continua com as simulações de sempre. */
+const lojaReal=()=>Banco.ligado();
+const UFS=['AC','AL','AM','AP','BA','CE','DF','ES','GO','MA','MG','MS','MT','PA','PB','PE','PI','PR','RJ','RN','RO','RR','RS','SC','SE','SP','TO'];
+function itensServidor(){return D.carrinho.map(i=>({cafe_id:i.cafeId,qtd:i.qtd,peso:i.peso||null,moagem:i.moagem||''}))}
+function cotaLoja(cep){
+  const n=String(cep||'').replace(/\D/g,'');CHK.cep=cep;
+  if(n.length!==8){CHK.erroCep='O CEP precisa ter 8 números.';CHK.frete=null;CHK.opcoes=null;atualizar();return}
+  CHK.cotando=true;CHK.erroCep='';atualizar();
+  Banco.funcao('frete',{cep:n,itens:itensServidor(),cupom:CHK.cupom||null,email:(CHK.dados&&CHK.dados.email)||null})
+    .then(r=>{CHK.opcoes=r.opcoes||[];CHK.estimativa=!!r.estimativa;const igual=CHK.frete&&CHK.opcoes.find(o=>o.id===CHK.frete.id);CHK.frete=igual||CHK.opcoes[0]||null})
+    .catch(e=>{CHK.frete=null;CHK.opcoes=null;CHK.erroCep=e.message})
+    .finally(()=>{CHK.cotando=false;atualizar()});
+}
+function escolheFrete(id){const o=(CHK.opcoes||[]).find(x=>x.id===id);if(o)CHK.frete=o;atualizar()}
+function opcoesFreteHtml(){
+  if(!lojaReal())return '';
+  let h='';
+  if(CHK.cotando)h+='<div class="sub" style="font-size:.88rem">Calculando o frete…</div>';
+  if(CHK.opcoes&&CHK.opcoes.length>1)h+=`<div class="fretes">${CHK.opcoes.map(o=>`<label class="frete-op"><input type="radio" name="frete-op" ${CHK.frete&&CHK.frete.id===o.id?'checked':''} onchange="escolheFrete('${esc(o.id)}')"><span>${esc([o.empresa,o.nome].filter(Boolean).join(' '))}${o.prazo?` · ${o.prazo} dias úteis`:''}</span><b class="num">${o.valor===0?'Grátis':fmt(o.valor)}</b></label>`).join('')}</div>`;
+  if(CHK.estimativa&&CHK.frete)h+='<div class="sub" style="font-size:.8rem">Frete pela tabela da loja, por região.</div>';
+  return h;
+}
+function lerFormLoja(f){if(!f)return;['nome','email','cpf','telefone','uf','cidade','bairro','rua','numero','complemento'].forEach(n=>{if(f[n])CHK.dados[n]=f[n].value.trim()})}
+let _viacep='';
+function preencheCep(){
+  const n=String(CHK.cep||'').replace(/\D/g,'');if(n.length!==8||_viacep===n)return;_viacep=n;
+  const d=CHK.dados;if(d.rua&&d.cidade)return;
+  fetch(`https://viacep.com.br/ws/${n}/json/`).then(r=>r.json()).then(v=>{if(!v||v.erro)return;
+    if(!d.rua)d.rua=v.logradouro||'';if(!d.bairro)d.bairro=v.bairro||'';if(!d.cidade)d.cidade=v.localidade||'';if(!d.uf)d.uf=v.uf||'';
+    if(location.hash.startsWith('#/checkout')&&CHK.etapa!=='pix')atualizar()}).catch(()=>{});
+}
+function pgCheckoutLoja(){
+  if(!D.carrinho.length){ir('#/carrinho');return ''}
+  const d=CHK.dados, k=contas(), cartao=!!Banco.mpPublica();
+  if(!cartao&&CHK.pagamento==='cartao')CHK.pagamento='pix';
+  let corpo;
+  if(CHK.etapa==='pix'&&CHK.pix&&CHK.pedido){
+    const px=CHK.pix, ate=px.expira?new Date(px.expira).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):'';
+    corpo=`<h1>Pague com Pix</h1><div class="pix">${px.qr_base64?`<img src="data:image/png;base64,${px.qr_base64}" alt="QR Code do Pix" style="width:180px;height:180px;background:#fff">`:''}<div style="display:flex;flex-direction:column;gap:10px">
+      <span class="rot">Pedido #${CHK.pedido.id}</span><b style="font-size:1.2rem;color:var(--cafe)">${fmt(CHK.pedido.total)}</b>
+      <p class="sub" style="margin:0">Abra o app do seu banco, escolha Pix e leia o código${ate?`. Ele vale até as <b>${ate}</b>`:''}. Assim que o pagamento cair, esta página muda sozinha.</p>
+      ${px.copia_cola?`<label class="campo">Pix copia e cola<textarea readonly rows="3" style="font-family:var(--f-mono);font-size:.74rem" onclick="this.select()">${esc(px.copia_cola)}</textarea></label><button type="button" class="btn btn-linha btn-pq" style="color:var(--cafe)" onclick="copiaPix()">Copiar código</button>`:''}
+      <span class="sub" style="font-size:.86rem">⏳ Esperando o pagamento…</span></div></div>
+      ${CHK.erro?`<div class="erro">${esc(CHK.erro)}</div>`:''}`;
+    setTimeout(acompanhaPix,0);
+  }else{
+    preencheCep();
+    const campo=(n,rot,ext='',cls='')=>`<label class="campo ${cls}">${rot}<input name="${n}" value="${esc(d[n]||'')}" ${ext}></label>`;
+    corpo=`<h1>Finalizar compra</h1>
+    <form id="form-loja" class="bloco" oninput="lerFormLoja(this)" onsubmit="event.preventDefault();lerFormLoja(this);fecharLoja('pix')" style="display:flex;flex-direction:column;gap:16px">
+      <b style="color:var(--cafe)">Seus dados</b>
+      <div class="grade-campos">${campo('nome','Nome completo','required autocomplete="name"','largo')}${campo('email','E-mail','type="email" required autocomplete="email"')}${campo('cpf','CPF','required inputmode="numeric" placeholder="000.000.000-00"')}${campo('telefone','Celular (WhatsApp)','inputmode="tel" autocomplete="tel" placeholder="(11) 90000-0000"')}</div>
+      <b style="color:var(--cafe)">Entrega</b>
+      <div class="grade-campos"><label class="campo">CEP<input value="${esc(CHK.cep)}" readonly></label><label class="campo">Estado<select name="uf" required><option value="">UF</option>${UFS.map(u=>`<option ${u===d.uf?'selected':''}>${u}</option>`).join('')}</select></label>${campo('cidade','Cidade','required autocomplete="address-level2"')}${campo('bairro','Bairro','')}${campo('rua','Rua','required autocomplete="address-line1"','largo')}${campo('numero','Número','required')}${campo('complemento','Complemento','placeholder="Apto, bloco… (opcional)"')}</div>
+      <b style="color:var(--cafe)">Pagamento</b>
+      <div class="pagto"><label><input type="radio" name="pag" value="pix" ${CHK.pagamento==='pix'?'checked':''} onchange="lerFormLoja(this.form);CHK.pagamento='pix';atualizar()"> Pix</label>${cartao?`<label><input type="radio" name="pag" value="cartao" ${CHK.pagamento==='cartao'?'checked':''} onchange="lerFormLoja(this.form);CHK.pagamento='cartao';atualizar()"> Cartão de crédito (até 3x)</label>`:''}</div>
+      ${cartao?'':'<span class="sub" style="font-size:.86rem">Por enquanto, o pagamento pelo site é só por Pix.</span>'}
+      ${CHK.erro?`<div class="erro">${esc(CHK.erro)}</div>`:''}
+      ${CHK.pagamento==='cartao'?'<div id="mp-cartao" class="mp-cartao"></div>':`<button class="btn btn-cafe" ${CHK.enviando?'disabled':''}>${CHK.enviando?'Gerando o Pix…':'Gerar o Pix de '+fmt(k.total)}</button>`}
+    </form>`;
+    if(CHK.pagamento==='cartao')setTimeout(montaCartao,0);
+  }
+  return layoutSite('',`<div class="wrap compra"><div><a class="voltar" href="#/carrinho">← Voltar ao carrinho</a><div style="margin-top:14px">${corpo}</div></div>${blocoResumo('<span class="sub" style="font-size:.84rem;text-align:center">🔒 Pagamento processado pelo Mercado Pago</span>')}</div>`);
+}
+function copiaPix(){const t=CHK.pix&&CHK.pix.copia_cola;if(!t)return;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Código Pix copiado. Cole no app do seu banco.')).catch(()=>toast('Não deu para copiar sozinho: toque no código e copie.'))}
+async function fecharLoja(pag,cartao){
+  const d=CHK.dados;
+  if(CHK.enviando)return false;
+  if(!CHK.frete){CHK.erro='Calcule o frete antes de pagar.';atualizar();return false}
+  const f=document.getElementById('form-loja');if(f&&!f.reportValidity())return false;
+  CHK.enviando=true;CHK.erro='';if(pag==='pix')atualizar();
+  try{
+    const r=await Banco.funcao('checkout',{itens:itensServidor(),cupom:CHK.cupom||'',
+      cliente:{nome:d.nome,email:d.email,cpf:d.cpf,telefone:d.telefone},
+      entrega:{cep:CHK.cep,uf:d.uf,cidade:d.cidade,bairro:d.bairro,rua:d.rua,numero:d.numero,complemento:d.complemento},
+      servico_id:CHK.frete.id,total_visto:Math.round(contas().total*100)/100,pagamento:pag,cartao:cartao||null});
+    CHK.pedido=r.pedido;guardaPedido(r.pedido);
+    if(r.erro){CHK.erro=r.erro;return false}                 /* cartão recusado: o motivo do banco */
+    if(pag==='pix'){CHK.pix=r.pix;CHK.etapa='pix';return true}
+    concluiLoja(r.aviso||'');return true;                    /* aprovado, ou em análise (com aviso) */
+  }catch(e){
+    const dd=e.dados||{};
+    CHK.erro=e.message+(dd.codigo==='mp_desligado'&&D.site.whatsapp?` WhatsApp: ${D.site.whatsapp}.`:'');
+    if(dd.codigo==='frete_mudou'||dd.codigo==='valor_mudou'){CHK.opcoes=dd.opcoes||null;const o=CHK.opcoes&&CHK.opcoes.find(x=>x.id===(CHK.frete&&CHK.frete.id));CHK.frete=o||(CHK.opcoes&&CHK.opcoes[0])||null}
+    return false;
+  }finally{CHK.enviando=false;atualizar()}
+}
+let _brick=null;
+function carregaScript(src){return new Promise((ok,nao)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>nao(new Error('não carregou '+src));document.head.appendChild(s)})}
+async function montaCartao(){
+  const el=document.getElementById('mp-cartao');if(!el||el.dataset.montado)return;el.dataset.montado='1';
+  try{
+    if(_brick){try{await _brick.unmount()}catch(e){}_brick=null}
+    if(!window.MercadoPago)await carregaScript('https://sdk.mercadopago.com/js/v2');
+    const mp=new MercadoPago(Banco.mpPublica(),{locale:'pt-BR'});
+    _brick=await mp.bricks().create('cardPayment','mp-cartao',{
+      initialization:{amount:Math.round(contas().total*100)/100,payer:{email:CHK.dados.email||''}},
+      customization:{paymentMethods:{maxInstallments:3}},
+      callbacks:{
+        onReady(){},
+        onError(e){console.error('[Benni] formulário do cartão:',e)},
+        onSubmit:(dados)=>new Promise((ok,nao)=>{
+          const f=document.getElementById('form-loja');lerFormLoja(f);
+          fecharLoja('cartao',{token:dados.token,payment_method_id:dados.payment_method_id,issuer_id:dados.issuer_id,installments:dados.installments}).then(v=>v?ok():nao()).catch(nao);
+        })
+      }
+    });
+  }catch(e){console.error('[Benni] formulário do cartão não abriu:',e);el.innerHTML=`<div class="erro">O formulário do cartão não abriu (${esc(e.message||String(e))}). Pague com Pix ou recarregue a página.</div>`}
+}
+/* o pedido recém-criado fica guardado na aba: recarregar a página não perde o Pix nem o obrigado */
+function guardaPedido(p){try{sessionStorage.setItem('benni_pedido',JSON.stringify({id:p.id,chave:p.chave}))}catch(e){}}
+function pedidoGuardado(id){try{const p=JSON.parse(sessionStorage.getItem('benni_pedido')||'null');return p&&String(p.id)===String(id)?p:null}catch(e){return null}}
+let _pixT=null;
+function acompanhaPix(){
+  clearTimeout(_pixT);
+  if(!location.hash.startsWith('#/checkout')||CHK.etapa!=='pix'||!CHK.pedido)return;
+  _pixT=setTimeout(async()=>{
+    try{
+      const s=await Banco.statusPedido(CHK.pedido.id,CHK.pedido.chave);
+      if(s&&['pago','moendo','enviado','entregue'].includes(s.status)){PAGO_LOJA={...s,chave:CHK.pedido.chave};concluiLoja('');return}
+      if(s&&s.status==='cancelado'){CHK.etapa='dados';CHK.pix=null;CHK.erro='O Pix venceu sem pagamento. Gere um novo para continuar.';atualizar();return}
+    }catch(e){console.error('[Benni] consulta do Pix:',e)}
+    acompanhaPix();
+  },4000);
+}
+let PAGO_LOJA=null;
+function concluiLoja(aviso){
+  const p=CHK.pedido;clearTimeout(_pixT);
+  D.carrinho=[];salvar();
+  CHK={cep:'',frete:null,erroCep:'',cupom:'',erroCupom:'',pagamento:'pix',etapa:'dados',erro:'',dados:{},aviso};
+  ir('#/pago/'+p.id);
+}
+function pgPagoLoja(id){
+  const g=pedidoGuardado(id);
+  if(!g)return layoutSite('',`<div class="wrap texto" style="text-align:center;margin:0 auto"><h1>Pedido #${esc(id)}</h1><p>A confirmação do pedido foi para o seu e-mail. Qualquer dúvida, fale com a gente pelo WhatsApp${D.site.whatsapp?' '+esc(D.site.whatsapp):''}.</p><a class="btn btn-cafe" href="#/">Voltar à loja</a></div>`);
+  if(!PAGO_LOJA||String(PAGO_LOJA.id)!==String(id)){
+    Banco.statusPedido(g.id,g.chave).then(s=>{PAGO_LOJA=s?{...s,chave:g.chave}:{id,status:'?'};atualizar()}).catch(e=>{console.error(e);PAGO_LOJA={id,status:'?',erro:e.message};atualizar()});
+    return layoutSite('','<div class="wrap texto" style="text-align:center;margin:0 auto;padding-block:80px"><p class="sub">Carregando o seu pedido…</p></div>');
+  }
+  const p=PAGO_LOJA, ok=['pago','moendo','enviado','entregue'].includes(p.status);
+  if(p.status==='aguardando')setTimeout(()=>{if(location.hash==='#/pago/'+id){PAGO_LOJA=null;atualizar()}},5000);
+  const tit=ok?`Obrigado, ${esc(p.nome||'')}! ☕`:p.status==='aguardando'?'Estamos esperando a confirmação':p.status==='cancelado'?'O pagamento não foi aprovado':'Pedido recebido';
+  const txt=ok?`Pagamento confirmado. Seu café sai da torra da semana, é moído na hora (se você pediu moído) e você recebe um e-mail em <b>${esc(p.email||'')}</b> com o código de rastreio quando ele for despachado.`
+    :p.status==='aguardando'?(CHK.aviso?esc(CHK.aviso):'Assim que o Mercado Pago confirmar, esta página muda sozinha.')
+    :p.status==='cancelado'?'Nenhum valor foi cobrado. Você pode tentar de novo com outro cartão ou pagar com Pix.':esc(p.erro||'');
+  return layoutSite('',`<div class="wrap texto" style="text-align:center;margin:0 auto"><span class="rot">Pedido #${esc(p.id)}</span><h1>${tit}</h1><p>${txt}</p>
+    ${(p.itens||[]).length?`<div class="bloco" style="text-align:left;margin:26px 0">${p.itens.map(i=>`<div class="lin" style="display:flex;justify-content:space-between;padding:6px 0"><span>${i.qtd} × ${esc(i.nome)} <span class="sub">(${esc(rotIt(i))})</span></span><b class="num">${fmt(i.preco_unit*i.qtd)}</b></div>`).join('')}
+      ${+p.desconto?`<div class="lin" style="display:flex;justify-content:space-between;padding:6px 0;color:var(--ok)"><span>Desconto</span><b class="num">− ${fmt(+p.desconto)}</b></div>`:''}
+      <div class="lin" style="display:flex;justify-content:space-between;padding:6px 0"><span>Frete</span><b class="num">${+p.frete?fmt(+p.frete):'Grátis'}</b></div>
+      <div class="lin" style="display:flex;justify-content:space-between;padding:10px 0 0;border-top:1px solid var(--linha);font-size:1.1rem"><b>Total</b><b class="num">${fmt(+p.total)}</b></div></div>`:''}
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">${p.status==='cancelado'?'<a class="btn btn-cafe" href="#/carrinho">Tentar de novo</a>':'<a class="btn btn-cafe" href="#/">Voltar à loja</a>'}</div></div>`);
+}
+
 function pgCarrinho(){
   D.carrinho=D.carrinho.filter(i=>cafeP(i.cafeId));
   if(!D.carrinho.length)return layoutSite('',`<div class="wrap" style="padding-block:56px 90px"><div class="vazio"><h2>Seu carrinho está vazio</h2><p class="sub">Que tal começar pelo café da sua cara?</p><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px"><a class="btn btn-cafe" href="#/cafes">Ver os cafés</a><a class="btn btn-linha" style="color:var(--cafe)" href="#/quiz">Fazer o quiz</a></div></div></div>`);
@@ -2146,6 +2309,7 @@ function pgCarrinho(){
   </div>`);
 }
 function pgCheckout(){
+  if(lojaReal())return pgCheckoutLoja();
   if(!D.carrinho.length){ir('#/carrinho');return ''}
   const d=CHK.dados, k=contas();
   let corpo;
@@ -2196,6 +2360,7 @@ function qrFake(){let s=7,r=()=>(s=(s*16807)%2147483647)/2147483647,q='';const N
   for(let y=0;y<N;y++)for(let x=0;x<N;x++){if((x<8&&y<8)||(x>16&&y<8)||(x<8&&y>16))continue;if(r()>.52)q+=`<rect x="${x}" y="${y}" width="1" height="1"/>`}
   return `<svg viewBox="-1 -1 27 27" role="img" aria-label="QR Code do Pix (exemplo)"><rect x="-1" y="-1" width="27" height="27" fill="#fff"/><g fill="#2B2119">${q}</g>${fd(.5,.5)}${fd(17.5,.5)}${fd(.5,17.5)}</svg>`}
 function pgPago(id){
+  if(lojaReal())return pgPagoLoja(id);
   const p=D.pedidos.find(x=>x.id==id);
   if(!p)return layoutSite('',`<div class="wrap texto"><h1>Pedido não encontrado</h1><a class="btn btn-cafe" href="#/">Voltar ao início</a></div>`);
   const c=cliP(p.clienteId);
@@ -2778,6 +2943,7 @@ function admInicio(){
   const recorrente=ativos.reduce((s,a)=>s+precoClube(a.plano,a.qtd),0);
   const aguard=D.pedidos.filter(p=>p.status==='pago'||p.status==='moendo');
   const al=[];
+  (D.alertasPagamento||[]).forEach(a=>al.push(['verm',`Pagamento${a.pedidoId?' do pedido #'+a.pedidoId:''} precisa de atenção`,a.problema,'#/admin/pedidos','Ver pedidos']));
   D.cafes.filter(c=>c.ativo&&c.estoque<=0).forEach(c=>al.push(['verm',`${c.nome} está esgotado`,`${D.aviseMe.filter(x=>x.cafeId===c.id).length} pessoas pediram aviso quando voltar.`,`#/admin/cafe/${c.id}`,'Repor estoque']));
   D.cafes.filter(c=>c.ativo&&c.estoque>0&&c.estoque<=5).forEach(c=>al.push(['amar',`Estoque baixo: ${c.nome}`,`Restam ${c.estoque} pacotes.`,`#/admin/cafe/${c.id}`,'Ajustar']));
   D.assinaturas.filter(a=>a.situacao==='pendente').forEach(a=>al.push(['verm',`Cartão recusado: ${cliP(a.clienteId).nome}`,'O cliente já recebeu e-mail para atualizar o cartão.','#/admin/assinantes','Ver assinante']));
@@ -2850,7 +3016,7 @@ function cardPedAdm(p){
   const c=cliP(p.clienteId)||{};
   let acao='';
   const grao=p.itens.every(soGrao);
-  if(p.status==='aguardando')acao=`<span class="sub" style="font-size:.88rem">Esperando o Pix. Cancela sozinho em 30 min.</span>${Banco.ligado()?'':`<button class="btn btn-linha btn-pq" style="color:var(--cafe)" onclick="pedAcao(${p.id},'pago')">Simular pagamento confirmado</button>`}`;
+  if(p.status==='aguardando')acao=`<span class="sub" style="font-size:.88rem">${p.pagamento==='Cartão'?'Cartão em análise no Mercado Pago.':'Esperando o Pix. Cancela sozinho em 30 min.'}</span>${Banco.ligado()?'':`<button class="btn btn-linha btn-pq" style="color:var(--cafe)" onclick="pedAcao(${p.id},'pago')">Simular pagamento confirmado</button>`}`;
   if(p.status==='pago')acao=`<button class="btn btn-cafe btn-pq" onclick="pedAcao(${p.id},'moendo')">${grao?'Separar e embalar':'Moer e embalar'}</button>`;
   if(p.status==='moendo')acao=`<input id="ras-${p.id}" placeholder="Código de rastreio (ex.: QB123456789BR)" aria-label="Código de rastreio"><button class="btn btn-oliva btn-pq" onclick="pedAcao(${p.id},'enviado')">Marcar como enviado</button>`;
   if(p.status==='enviado')acao=`<span class="sub" style="font-size:.88rem">Rastreio <b style="color:var(--cafe)">${esc(p.rastreio)}</b></span><button class="btn btn-linha btn-pq" style="color:var(--cafe)" onclick="pedAcao(${p.id},'entregue')">Marcar como entregue</button>`;

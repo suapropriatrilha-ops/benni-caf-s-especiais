@@ -23,6 +23,9 @@
    A chave aqui é a PUBLICÁVEL (anon/publishable), que é pública por natureza.
    Nunca colocar a service_role/secret neste arquivo. */
 const BANCO_CFG = { url: '', chave: '' };
+/* Chave PÚBLICA do Mercado Pago (Credenciais › Public key). Liga o formulário de cartão.
+   Vazia = o site oferece só Pix. Nunca colocar aqui o Access Token. */
+const MP_PUBLICA = '';
 
 window.Banco = (() => {
   const forcaDemo = /[?&]modo=demo\b/.test(location.search);
@@ -103,7 +106,7 @@ window.Banco = (() => {
       ler('instagram_posts', sb.from('instagram_posts').select('*').order('ordem').order('data', { ascending: false })),
     ]);
     const [site, planos, produtores, cafes, cdm, posts] = pub;
-    let priv = [[], [], [], [], [], [], []];
+    let priv = [[], [], [], [], [], [], [], []];
     if (admin) priv = await Promise.all([
       ler('clientes', sb.from('clientes').select('*').order('criado_em')),
       ler('assinaturas', sb.from('assinaturas').select('*').order('criado_em')),
@@ -112,8 +115,9 @@ window.Banco = (() => {
       ler('avise_me', sb.from('avise_me').select('*').is('avisado_em', null)),
       ler('lancamentos', sb.from('lancamentos').select('*').order('data', { ascending: false }).order('criado_em', { ascending: false })),
       ler('estoque_movimentos', sb.from('estoque_movimentos').select('*').order('criado_em', { ascending: false }).limit(3000)),
+      ler('pagamentos_mp', sb.from('pagamentos_mp').select('*').neq('problema', '').order('recebido_em', { ascending: false }).limit(30)),
     ]);
-    const [clientes, assinaturas, cupons, pedidos, avise, lanc, movs] = priv;
+    const [clientes, assinaturas, cupons, pedidos, avise, lanc, movs, pagProb] = priv;
 
     if (!site.length) throw Object.assign(new Error('conteudo_site está vazio: as migrations de dados iniciais não rodaram.'), { code: 'PGRST205' });
     const s = site[0], dados = s.dados || {};
@@ -165,6 +169,7 @@ window.Banco = (() => {
         posts: posts.map(p => ({ id: p.id, img: p.img, legenda: p.legenda, curtidas: 0, comentarios: 0, data: meioDia(p.data), noSite: p.no_site, cafeId: p.cafe_id || '' })),
       },
       carrinho: Array.isArray(local.carrinho) ? local.carrinho : [],
+      alertasPagamento: (pagProb || []).map(a => ({ pedidoId: a.pedido_id, mpId: a.mp_id, problema: a.problema, data: a.recebido_em })),
       sessao: null,
       proxPedido: 0,
     };
@@ -321,6 +326,32 @@ window.Banco = (() => {
     });
   }
 
+  /* Funções da loja no servidor (frete, checkout). Devolve o JSON da resposta;
+     resposta de erro vira exceção com a mensagem do servidor em .message e o corpo em .dados. */
+  async function funcao(nome, corpo) {
+    let r;
+    try {
+      r = await fetch(`${BANCO_CFG.url}/functions/v1/${nome}`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json', apikey: BANCO_CFG.chave }, body: JSON.stringify(corpo),
+      });
+    } catch (e) {
+      console.error('[Benni] função', nome, 'sem resposta:', e);
+      throw Object.assign(new Error('Sem conexão com a loja agora. Confira sua internet e tente de novo.'), { dados: {} });
+    }
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) {
+      console.error('[Benni] função', nome, 'recusou:', r.status, d);
+      throw Object.assign(new Error(d.erro || `A loja respondeu com erro ${r.status}. Tente de novo em instantes.`), { status: r.status, dados: d });
+    }
+    return d;
+  }
+  /* "Já pagou?": o cliente consulta o próprio pedido com número + chave (sem login) */
+  async function statusPedido(id, chave) {
+    const { data, error } = await sb.rpc('status_pedido_site', { p_id: Number(id), p_chave: chave });
+    if (error) throw error;
+    return data;
+  }
+
   /* ---------------- painel: entrar, sair, senha ---------------- */
   async function confereAdmin() {
     const { data: { session } } = await sb.auth.getSession();
@@ -434,5 +465,5 @@ window.Banco = (() => {
     return true;
   }
 
-  return { ligado, iniciar, salvar, acao, entrar, esqueci, trocarSenha, sair, telaEntrar, fase2, novoId, erroHumano, get admin() { return admin; } };
+  return { ligado, iniciar, salvar, acao, funcao, statusPedido, mpPublica: () => MP_PUBLICA, entrar, esqueci, trocarSenha, sair, telaEntrar, fase2, novoId, erroHumano, get admin() { return admin; } };
 })();

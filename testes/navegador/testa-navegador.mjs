@@ -20,6 +20,7 @@ const SEED = {
   instagram_posts: DADOS.posts.map((p, i) => ({ id: 'post-' + i, img: p.img, legenda: p.legenda, cafe_id: p.cafeId || null, no_site: true, data: '2026-11-28', ordem: i + 1 })),
   cupons: [{ codigo: 'BEMVINDO10', tipo: '%', valor: '10', validade: null, limite: 200, usos: 0, ativo: true, primeira: true, embalagem: false, criado_em: '2026-12-01' }],
   clientes: [], assinaturas: [], pedidos: [], pedido_itens: [], avise_me: [], lancamentos: [], estoque_movimentos: [],
+  pagamentos_mp: [{ id: 1, pedido_id: 1042, mp_id: 'mp-x', status: 'approved', problema: 'Segundo pagamento aprovado para um pedido que já estava pago.', recebido_em: '2026-12-01T12:00:00Z' }],
 };
 
 const srv = http.createServer((req, res) => {
@@ -41,7 +42,7 @@ async function novaPagina(banco) {
   const pg = await ctx.newPage();
   const erros = [];
   pg.on('pageerror', e => erros.push(e.message));
-  pg.on('console', m => { if (m.type() === 'error' && !/gravação recusada|ação recusada|Failed to load resource/.test(m.text())) erros.push('console: ' + m.text()); });
+  pg.on('console', m => { if (m.type() === 'error' && !/gravação recusada|ação recusada|função checkout recusou|Failed to load resource/.test(m.text())) erros.push('console: ' + m.text()); });
   await pg.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
   if (banco) {
     await pg.route('**/dados.js', async r => {
@@ -129,8 +130,41 @@ console.log('Modo banco (Supabase falso):');
   confere('avise-me do visitante vai para o banco', await pg.evaluate(() => __tabelas.avise_me.some(a => a.email === 'leitor@teste.com')));
   await pg.evaluate(() => aviseMe('n9', 'leitor@teste.com')); await espera(300);
   confere('avise-me repetido não vira erro', !(await toastTxt(pg)).includes('Não deu para gravar'), await toastTxt(pg));
-  await pg.evaluate(() => { const f = document.createElement('form'); f.innerHTML = '<input name=cpf value="12345678909">'; pagar(f, null); });
-  confere('pagamento avisa que é fase 2 e mostra o WhatsApp', (await toastTxt(pg)).includes('WhatsApp'), await toastTxt(pg));
+  // compra de verdade: frete e pagamento pelas funções do servidor (simuladas aqui)
+  const chamadas = [];
+  let modoCheckout = 'desligado';
+  await pg.route('**/functions/v1/frete', async r => { const b = JSON.parse(r.request().postData()); chamadas.push({ f: 'frete', b }); r.fulfill({ contentType: 'application/json', body: JSON.stringify({ opcoes: [{ id: '1', nome: 'PAC', empresa: 'Correios', valor: 21.4, prazo: 6 }, { id: '2', nome: 'SEDEX', empresa: 'Correios', valor: 35.9, prazo: 2 }], estimativa: false, subtotal: 106.66, desconto: 0, base: 106.66, gratis: false }) }); });
+  await pg.route('**/functions/v1/checkout', async r => {
+    const b = JSON.parse(r.request().postData()); chamadas.push({ f: 'checkout', b });
+    if (modoCheckout === 'desligado') return r.fulfill({ status: 503, contentType: 'application/json', body: JSON.stringify({ codigo: 'mp_desligado', erro: 'O pagamento pelo site ainda não foi ligado. Fale com a gente pelo WhatsApp para fechar seu pedido.' }) });
+    r.fulfill({ contentType: 'application/json', body: JSON.stringify({ pedido: { id: 1001, chave: 'ch-1', total: 142.56 }, status: 'pending', pix: { copia_cola: '00020126PIXDETESTE', qr_base64: 'iVBORw0KGgo=', expira: new Date(Date.now() + 18e5).toISOString() } }) });
+  });
+  await pg.route('**/viacep.com.br/**', r => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ logradouro: 'Avenida Paulista', bairro: 'Bela Vista', localidade: 'São Paulo', uf: 'SP' }) }));
+  await pg.evaluate(() => { D.carrinho = [{ cafeId: 'n4', qtd: 2, peso: 250, moagem: 'Moído' }]; });
+  await pg.goto(BASE + '/#/carrinho'); await pg.waitForSelector('.resumo input[name=cep]');
+  await pg.fill('.resumo input[name=cep]', '01310-100'); await pg.click('.resumo form.linha-form button');
+  await pg.waitForSelector('.frete-op');
+  const fr = chamadas.find(c => c.f === 'frete');
+  confere('frete vai ao servidor só com o que comprar (sem preço)', fr && fr.b.cep === '01310100' && fr.b.itens[0].cafe_id === 'n4' && fr.b.itens[0].peso === 250 && !('preco' in fr.b.itens[0]), fr);
+  confere('mostra PAC e SEDEX e já escolhe o mais barato', (await pg.$$('.frete-op')).length === 2 && await pg.evaluate(() => CHK.frete.id === '1'));
+  await pg.click('.frete-op:nth-child(2) input'); await espera(100);
+  confere('trocar para SEDEX muda o total', await pg.evaluate(() => CHK.frete.id === '2' && Math.abs(contas().total - (106.66 + 35.9)) < 0.01));
+  await pg.goto(BASE + '/#/checkout'); await pg.waitForSelector('#form-loja'); await espera(300);
+  confere('checkout sem dados de exemplo e com o endereço do CEP', await pg.$eval('#form-loja input[name=nome]', e => e.value === '') && await pg.$eval('#form-loja input[name=rua]', e => e.value === 'Avenida Paulista') && await pg.$eval('#form-loja select[name=uf]', e => e.value === 'SP'));
+  confere('sem chave pública do Mercado Pago: só Pix', !(await pg.$('#form-loja input[value=cartao]')));
+  await pg.fill('#form-loja input[name=nome]', 'Bia Souza'); await pg.fill('#form-loja input[name=email]', 'bia@teste.com'); await pg.fill('#form-loja input[name=cpf]', '123.456.789-09'); await pg.fill('#form-loja input[name=numero]', '1000');
+  await pg.click('#form-loja button.btn-cafe'); await pg.waitForSelector('#form-loja .erro');
+  confere('pagamento ainda não ligado: motivo e WhatsApp na tela', (await pg.textContent('#form-loja .erro')).includes('ainda não foi ligado') && (await pg.textContent('#form-loja .erro')).includes('WhatsApp'));
+  modoCheckout = 'pix';
+  await pg.click('#form-loja button.btn-cafe'); await pg.waitForSelector('.pix img');
+  const ck = chamadas.filter(c => c.f === 'checkout').pop();
+  confere('checkout manda dados, entrega, frete escolhido e o total visto', ck.b.cliente.nome === 'Bia Souza' && ck.b.entrega.cep === '01310-100' && ck.b.entrega.numero === '1000' && ck.b.servico_id === '2' && Math.abs(ck.b.total_visto - 142.56) < 0.01 && ck.b.pagamento === 'pix', ck.b);
+  confere('Pix de verdade: QR e copia e cola na tela', (await pg.textContent('#app')).includes('00020126PIXDETESTE') && (await pg.textContent('#app')).includes('Pedido #1001'));
+  await pg.evaluate(() => { window.__statusPedido = { '1001|ch-1': { id: 1001, status: 'pago', nome: 'Bia', email: 'bia@teste.com', subtotal: 106.66, desconto: 0, frete: 35.9, total: 142.56, itens: [{ nome: 'Nº 4 · Frutas Amarelas', qtd: 2, peso: 250, moagem: 'Moído', preco_unit: 53.33 }] } }; });
+  await pg.waitForFunction(() => location.hash === '#/pago/1001', null, { timeout: 9000 });
+  await pg.waitForFunction(() => document.querySelector('#app').textContent.includes('Obrigado'));
+  confere('pagou: a página muda sozinha para o obrigado, com o resumo', (await pg.textContent('#app')).includes('Pagamento confirmado') && (await pg.textContent('#app')).includes('142,56'));
+  confere('carrinho esvaziou depois do pagamento', await pg.evaluate(() => D.carrinho.length === 0));
   confere('visitante não tentou gravar nada além do avise-me', await pg.evaluate(() => __log.filter(l => l.op && l.op !== 'select').every(l => l.t === 'avise_me')));
 
   // painel: login
@@ -145,6 +179,7 @@ console.log('Modo banco (Supabase falso):');
   confere('entra no painel', await pg.evaluate(() => ADM_LOGADO && Banco.admin));
   confere('sem a faixa "modo apresentação"', !(await pg.$('.adm .demo')));
   confere('painel carregou os dados privados (avise-me)', await pg.evaluate(() => D.aviseMe.length === 1));
+  confere('Início avisa pagamento com problema (cobrança em dobro)', (await pg.textContent('#app')).includes('Pagamento do pedido #1042 precisa de atenção'));
 
   // saída no financeiro
   await pg.goto(BASE + '/#/admin/financeiro/saida');
