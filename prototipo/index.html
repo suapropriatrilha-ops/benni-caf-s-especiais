@@ -1389,7 +1389,16 @@ function montarPedido(DD,p){
   return p;
 }
 
-const ORIGENS={site:'Site',instagram:'Instagram',whatsapp:'WhatsApp',feira:'Feira',loja:'Loja / balcão',indicacao:'Indicação'};
+const ORIGENS={site:'Site',instagram:'Instagram',whatsapp:'WhatsApp',feira:'Feira',loja:'Loja / balcão',indicacao:'Indicação',google:'Google',embalagem:'QR da embalagem',outro:'Outro'};
+/* 01/12 (Edu): "Como conheceu a Benni?" no cadastro do cliente (checkout e Criar conta). Opcional. */
+const COMO_CONHECEU=[['instagram','Instagram'],['indicacao','Indicação de amigo ou familiar'],['google','Google'],['whatsapp','WhatsApp'],['feira','Feira ou evento'],['outro','Outro']];
+const DETALHE_ORIGEM={outro:'Conte para a gente (opcional)',indicacao:'Quem indicou? (opcional)'};
+function mostraDetalheOrigem(sel){const l=sel.form&&sel.form.origem_detalhe;if(!l)return;const ph=DETALHE_ORIGEM[sel.value];l.closest('label').hidden=!ph;if(ph)l.placeholder=ph;else l.value=''}
+function campoOrigem(d){
+  d=d||{};const ph=DETALHE_ORIGEM[d.origem];
+  return `<label class="campo">Como conheceu a Benni? <span class="sub" style="text-transform:none;letter-spacing:0">(opcional)</span><select name="origem" onchange="mostraDetalheOrigem(this);if(typeof lerFormLoja==='function'&&this.form.id==='form-loja')lerFormLoja(this.form)"><option value="">Escolha uma opção</option>${COMO_CONHECEU.map(([k,t])=>`<option value="${k}" ${k===d.origem?'selected':''}>${t}</option>`).join('')}</select></label>
+    <label class="campo" ${ph?'':'hidden'}>Detalhe<input name="origem_detalhe" maxlength="120" value="${esc(d.origem_detalhe||'')}" placeholder="${esc(ph||'')}"></label>`;
+}
 const CANAIS={site:'Site',clube:'Clube',instagram:'Instagram',whatsapp:'WhatsApp',feira:'Feira',loja:'Loja / balcão',outro:'Outro'};
 const CAT_SAIDA=['Embalagem','Frete e Correios','Café verde e insumos','Marketing','Taxas (Mercado Pago, banco)','Energia e água','Equipe','Outros'];
 const PAGTOS=['Pix','Dinheiro','Cartão'];
@@ -2169,7 +2178,7 @@ function opcoesFreteHtml(){
   if(CHK.estimativa&&CHK.frete)h+='<div class="sub" style="font-size:.8rem">Frete pela tabela da loja, por região.</div>';
   return h;
 }
-function lerFormLoja(f){if(!f)return;['nome','email','cpf','telefone','uf','cidade','bairro','rua','numero','complemento'].forEach(n=>{if(f[n])CHK.dados[n]=f[n].value.trim()})}
+function lerFormLoja(f){if(!f)return;['nome','email','cpf','telefone','origem','origem_detalhe','uf','cidade','bairro','rua','numero','complemento'].forEach(n=>{if(f[n])CHK.dados[n]=f[n].value.trim()})}
 let _viacep='';
 function preencheCep(){
   const n=String(CHK.cep||'').replace(/\D/g,'');if(n.length!==8||_viacep===n)return;_viacep=n;
@@ -2198,7 +2207,7 @@ function pgCheckoutLoja(){
     corpo=`<h1>Finalizar compra</h1>
     <form id="form-loja" class="bloco" oninput="lerFormLoja(this)" onsubmit="event.preventDefault();lerFormLoja(this);fecharLoja('pix')" style="display:flex;flex-direction:column;gap:16px">
       <b style="color:var(--cafe)">Seus dados</b>
-      <div class="grade-campos">${campo('nome','Nome completo','required autocomplete="name"','largo')}${campo('email','E-mail','type="email" required autocomplete="email"')}${campo('cpf','CPF','required inputmode="numeric" placeholder="000.000.000-00"')}${campo('telefone','Celular (WhatsApp)','inputmode="tel" autocomplete="tel" placeholder="(11) 90000-0000"')}</div>
+      <div class="grade-campos">${campo('nome','Nome completo','required autocomplete="name"','largo')}${campo('email','E-mail','type="email" required autocomplete="email"')}${campo('cpf','CPF','required inputmode="numeric" placeholder="000.000.000-00"')}${campo('telefone','Celular (WhatsApp)','inputmode="tel" autocomplete="tel" placeholder="(11) 90000-0000"')}${campoOrigem(d)}</div>
       <b style="color:var(--cafe)">Entrega</b>
       <div class="grade-campos"><label class="campo">CEP<input value="${esc(CHK.cep)}" readonly></label><label class="campo">Estado<select name="uf" required><option value="">UF</option>${UFS.map(u=>`<option ${u===d.uf?'selected':''}>${u}</option>`).join('')}</select></label>${campo('cidade','Cidade','required autocomplete="address-level2"')}${campo('bairro','Bairro','')}${campo('rua','Rua','required autocomplete="address-line1"','largo')}${campo('numero','Número','required')}${campo('complemento','Complemento','placeholder="Apto, bloco… (opcional)"')}</div>
       <b style="color:var(--cafe)">Pagamento</b>
@@ -2220,7 +2229,7 @@ async function fecharLoja(pag,cartao){
   CHK.enviando=true;CHK.erro='';if(pag==='pix')atualizar();
   try{
     const r=await Banco.funcao('checkout',{itens:itensServidor(),cupom:CHK.cupom||'',
-      cliente:{nome:d.nome,email:d.email,cpf:d.cpf,telefone:d.telefone},
+      cliente:{nome:d.nome,email:d.email,cpf:d.cpf,telefone:d.telefone,origem:d.origem||'',origem_detalhe:d.origem_detalhe||''},
       entrega:{cep:CHK.cep,uf:d.uf,cidade:d.cidade,bairro:d.bairro,rua:d.rua,numero:d.numero,complemento:d.complemento},
       servico_id:CHK.frete.id,total_visto:Math.round(contas().total*100)/100,pagamento:pag,cartao:cartao||null});
     CHK.pedido=r.pedido;guardaPedido(r.pedido);
@@ -2320,7 +2329,7 @@ function pgCheckout(){
     corpo=`<h1>Finalizar compra</h1>
     <form class="bloco" onsubmit="event.preventDefault();pagar(this,event.submitter)" style="display:flex;flex-direction:column;gap:16px">
       <b style="color:var(--cafe)">Seus dados</b>
-      <div class="grade-campos"><label class="campo largo">Nome completo<input name="nome" required value="${esc(d.nome||'Gabriela Torres')}"></label><label class="campo">E-mail<input name="email" type="email" required value="${esc(d.email||'gabriela.torres@exemplo.com')}"></label><label class="campo">CPF<input name="cpf" required inputmode="numeric" value="${esc(d.cpf||'123.456.789-09')}"></label></div>
+      <div class="grade-campos"><label class="campo largo">Nome completo<input name="nome" required value="${esc(d.nome||'Gabriela Torres')}"></label><label class="campo">E-mail<input name="email" type="email" required value="${esc(d.email||'gabriela.torres@exemplo.com')}"></label><label class="campo">CPF<input name="cpf" required inputmode="numeric" value="${esc(d.cpf||'123.456.789-09')}"></label>${campoOrigem(d)}</div>
       <b style="color:var(--cafe)">Entrega</b>
       <div class="grade-campos"><label class="campo">CEP<input name="cep" value="${esc(CHK.cep)}" readonly></label><label class="campo">Cidade<input name="cidade" required value="${esc(d.cidade||'São Paulo')}"></label><label class="campo largo">Rua, número e complemento<input name="rua" required value="${esc(d.rua||'Rua dos Exemplos, 100, apto 12')}"></label></div>
       <b style="color:var(--cafe)">Pagamento</b>
@@ -2335,7 +2344,7 @@ function pgCheckout(){
 function pagar(f,botao){
   if(Banco.fase2('O pagamento'))return;
   const n=f.cpf.value.replace(/\D/g,'');
-  CHK.dados={nome:f.nome.value,email:f.email.value,cpf:f.cpf.value,cidade:f.cidade.value,rua:f.rua.value};
+  CHK.dados={nome:f.nome.value,email:f.email.value,cpf:f.cpf.value,cidade:f.cidade.value,rua:f.rua.value,origem:f.origem?f.origem.value:'',origem_detalhe:f.origem_detalhe?f.origem_detalhe.value.trim():''};
   if(n.length!==11){CHK.erro='O CPF precisa ter 11 números.';atualizar();return}
   {const cv=cupomValido(CHK.cupom,0);if(cv.cupom&&cv.cupom.primeira){const em=String(CHK.dados.email).trim().toLowerCase(),cli=D.clientes.find(c=>String(c.email).toLowerCase()===em),ped=cli&&D.pedidos.find(p=>p.clienteId===cli.id);if(ped){CHK.cupom='';CHK.erroCupom=`O cupom ${cv.cupom.codigo} vale só na primeira compra, e este e-mail já comprou com a gente em ${fData(ped.data)}. Tiramos o desconto do pedido.`;CHK.erro=CHK.erroCupom;atualizar();return}}}
   const acao=botao&&botao.value;
@@ -2346,7 +2355,8 @@ function pagar(f,botao){
 function finalizar(pag){
   const d=CHK.dados,k=contas();
   let cli=D.clientes.find(c=>c.email.toLowerCase()===String(d.email).trim().toLowerCase());
-  if(!cli){cli={id:'c'+Date.now(),nome:d.nome,email:d.email,cidade:d.cidade,uf:'',cep:CHK.cep,origem:'site',desde:new Date().toISOString()};D.clientes.push(cli)}
+  if(!cli){cli={id:'c'+Date.now(),nome:d.nome,email:d.email,cidade:d.cidade,uf:'',cep:CHK.cep,origem:d.origem||'site',origemDetalhe:d.origem_detalhe||'',desde:new Date().toISOString()};D.clientes.push(cli)}
+  else if(cli.origem==='site'&&d.origem){cli.origem=d.origem;cli.origemDetalhe=d.origem_detalhe||''}
   cli.doAparelho=true;D.sessao=cli.id;
   const ped={id:D.proxPedido++,clienteId:cli.id,data:new Date().toISOString(),itens:D.carrinho.map(i=>({...i,preco:precoIt(i)})),subtotal:k.sub,desconto:k.desc,frete:k.frete||0,total:Math.round(k.total*100)/100,status:'pago',pagamento:pag,origem:'avulso',rastreio:'',cupom:k.cupom?k.cupom.codigo:null};
   D.pedidos.unshift(ped);
@@ -2847,7 +2857,9 @@ function criarConta(f){
   if(nome.length<2){CONTA_ERRO='Escreva seu nome.';atualizar();return}
   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){CONTA_ERRO='Esse e-mail parece incompleto. Confira e tente de novo.';atualizar();return}
   let c=D.clientes.find(x=>String(x.email).toLowerCase()===em.toLowerCase());
-  if(!c){c={id:'c'+Date.now(),nome,email:em,cidade:'',uf:'',cep:'',origem:'site',desde:new Date().toISOString()};D.clientes.push(c)}
+  const ori=f.origem&&f.origem.value||'', det=ori&&f.origem_detalhe?f.origem_detalhe.value.trim():'';
+  if(!c){c={id:'c'+Date.now(),nome,email:em,cidade:'',uf:'',cep:'',origem:ori||'site',origemDetalhe:det,desde:new Date().toISOString()};D.clientes.push(c)}
+  else if(c.origem==='site'&&ori){c.origem=ori;c.origemDetalhe=det}
   c.doAparelho=true;CONTA_ERRO='';D.sessao=c.id;salvar();toast('Conta criada. Bem-vindo à Benni!');atualizar();
 }
 function sairConta(){D.sessao=null;CONF=null;salvar();toast('Você saiu da sua conta.');atualizar()}
@@ -2868,6 +2880,7 @@ function pgEntrarConta(){
       <form class="bloco" onsubmit="event.preventDefault();criarConta(this)" style="display:flex;flex-direction:column;gap:14px"><h2>Primeira vez</h2>
         <label class="campo">Nome<input name="nome" required autocomplete="name"></label>
         <label class="campo">E-mail<input name="email" type="email" required autocomplete="email" placeholder="seu@email.com"></label>
+        ${campoOrigem()}
         <button class="btn btn-linha" style="color:var(--cafe)">Criar conta</button></form>
     </div></div>`);
 }
@@ -3595,6 +3608,7 @@ function admCliente(id){
         <label class="campo">E-mail<input name="email" type="email" value="${esc(c.email)}"></label>
         <label class="campo">Instagram<input name="instagram" value="${esc(c.instagram)}" placeholder="@usuario"></label>
         <label class="campo">Como conheceu a Benni<select name="origem">${Object.entries(ORIGENS).map(([k,t])=>`<option value="${k}" ${k===c.origem?'selected':''}>${t}</option>`).join('')}</select></label>
+        <label class="campo">Detalhe (quem indicou, onde viu…)<input name="origem_detalhe" maxlength="120" value="${esc(c.origemDetalhe||'')}"></label>
         <label class="campo">Cidade<input name="cidade" value="${esc(c.cidade)}"></label>
         <label class="campo">UF<input name="uf" maxlength="2" value="${esc(c.uf)}" style="text-transform:uppercase"></label>
         <label class="campo">CEP<input name="cep" inputmode="numeric" value="${esc(c.cep)}"></label>
@@ -3612,7 +3626,7 @@ function salvaCliente(id,f){
   const email=f.email.value.trim().toLowerCase();
   if(email&&D.clientes.some(c=>c.id!==id&&(c.email||'').toLowerCase()===email))return err('Já existe um cliente com esse e-mail. Procure por ele na lista.');
   let ig=f.instagram.value.trim().replace(/^@/,'').replace(/[^A-Za-z0-9._]/g,'');if(ig)ig='@'+ig;
-  const dados={nome:f.nome.value.trim(),telefone:f.telefone.value.trim(),email:f.email.value.trim(),instagram:ig,origem:f.origem.value,cidade:f.cidade.value.trim(),uf:f.uf.value.trim().toUpperCase(),cep:f.cep.value.trim(),endereco:f.endereco.value.trim(),obs:f.obs.value.trim()};
+  const dados={nome:f.nome.value.trim(),telefone:f.telefone.value.trim(),email:f.email.value.trim(),instagram:ig,origem:f.origem.value,origemDetalhe:f.origem_detalhe?f.origem_detalhe.value.trim():'',cidade:f.cidade.value.trim(),uf:f.uf.value.trim().toUpperCase(),cep:f.cep.value.trim(),endereco:f.endereco.value.trim(),obs:f.obs.value.trim()};
   if(!dados.telefone&&!dados.email&&!dados.instagram)return err('Informe pelo menos um jeito de falar com o cliente: telefone, e-mail ou Instagram.');
   if(id){Object.assign(cliP(id),dados);salvar();toast('Cadastro salvo.');atualizar();return}
   const nid=Banco.novoId('c');D.clientes.push({id:nid,...dados,desde:new Date().toISOString()});salvar();

@@ -27,6 +27,7 @@ que ele mostra antes de confirmar.
 | `migrations/…_moagem_e_produto.sql` | "torrando" vira **"moendo"** (o café já sai pronto da torra; no pedido ele é moído). Cafés ganham `apresentacao` (card da inicial), `harmonizacao` (combina com / dicas) e `etiqueta`; títulos da inicial e frases das linhas vão para `conteudo_site`. Aplicada em 01/12 |
 | `migrations/…_harmonizacao_em_branco.sql` | Harmonização sem rascunho: o dono preenche |
 | `migrations/…_loja_online.sql` | Loja: `orcar_carrinho`, `criar_pedido_site`, `registrar_pagamento_mp` (só o servidor chama), `status_pedido_site` (o cliente consulta com número + chave), registro `pagamentos_mp` e medidas das embalagens (**estimativas**) em `conteudo_site.embalagens` |
+| `migrations/…_origem_cliente.sql` | "Como conheceu a Benni?" na compra: origens `google` e `outro`, texto em `origem_detalhe`; não sobrescreve a origem anotada pelo dono |
 | `testes/testa.mjs` | 47 testes num Postgres em memória (sem Docker): `cd supabase/testes && npm install && npm test` |
 | `ferramentas/` | `extrai.js` + `gera_seed.js`: regeram os dados iniciais a partir do protótipo |
 

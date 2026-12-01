@@ -139,7 +139,7 @@ window.Banco = (() => {
       })),
       cafeDoMes: cdm[0] ? cdm[0].cafe_id : (cafes[0] && cafes[0].id) || null,
       clientes: clientes.map(c => ({
-        id: c.id, nome: c.nome, email: c.email || '', telefone: c.telefone || '', instagram: c.instagram || '', origem: c.origem,
+        id: c.id, nome: c.nome, email: c.email || '', telefone: c.telefone || '', instagram: c.instagram || '', origem: c.origem, origemDetalhe: c.origem_detalhe || '',
         cidade: c.cidade, uf: c.uf, cep: c.cep, endereco: c.endereco, obs: c.obs, desde: c.criado_em,
       })),
       assinaturas: assinaturas.map(a => ({
@@ -191,7 +191,7 @@ window.Banco = (() => {
         apresentacao: c.apresentacao || null, harmonizacao: c.harmoniza || null, etiqueta: c.etiqueta || null }) },
     { t: 'clientes', k: 'id', ops: 'iu', lista: d => d.clientes,
       linha: c => ({ id: c.id, nome: c.nome, email: vazio(String(c.email || '').trim()), telefone: vazio(c.telefone), instagram: vazio(c.instagram),
-        origem: c.origem || 'site', cidade: c.cidade || '', uf: c.uf || '', cep: c.cep || '', endereco: c.endereco || '', obs: c.obs || '' }) },
+        origem: c.origem || 'site', origem_detalhe: c.origemDetalhe || '', cidade: c.cidade || '', uf: c.uf || '', cep: c.cep || '', endereco: c.endereco || '', obs: c.obs || '' }) },
     { t: 'cupons', k: 'codigo', ops: 'iud', lista: d => d.cupons,
       linha: c => ({ codigo: c.codigo, tipo: c.tipo, valor: c.valor, validade: c.validade || null, limite: c.limite ?? null, usos: c.usos || 0,
         ativo: !!c.ativo, primeira: !!c.primeira, embalagem: !!c.embalagem }) },

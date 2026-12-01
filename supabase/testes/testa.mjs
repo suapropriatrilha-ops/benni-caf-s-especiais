@@ -149,6 +149,15 @@ await esperaErro('visitante não lê o registro de pagamentos', () => como('anon
 await espera('dono lê o registro de pagamentos', () => D('select count(*)::int n from pagamentos_mp'), r => r[0].n === 7 || JSON.stringify(r));
 await espera('painel continua mudando a situação (moendo)', async () => { await D(`select mudar_status_pedido(${pA.id},'moendo')`); return q(`select status, (select estoque from cafes where id='n4') e from pedidos where id=${pA.id}`); }, r => (r[0].status === 'moendo' && r[0].e === 2) || JSON.stringify(r));
 
+const P1 = IT([{ cafe_id: 'n4', qtd: 1, peso: 250 }]);
+const cli = (email, extra) => IT({ nome: 'Teste Origem', email, cpf: '12345678909', ...extra });
+const oriDe = (email) => q(`select origem, origem_detalhe d from clientes where email='${email}'`);
+await espera('"Como conheceu": cliente novo fica com Instagram', async () => { await S(`select criar_pedido_site(${P1}, '', ${cli('o1@x.com', { origem: 'instagram' })}, ${ENT}, 19.9, 'Pix')`); return oriDe('o1@x.com'); }, r => (r[0].origem === 'instagram' && r[0].d === '') || JSON.stringify(r));
+await espera('"Outro" guarda o texto digitado', async () => { await S(`select criar_pedido_site(${P1}, '', ${cli('o2@x.com', { origem: 'outro', origem_detalhe: 'Vi na cafeteria do bairro' })}, ${ENT}, 19.9, 'Pix')`); return oriDe('o2@x.com'); }, r => (r[0].origem === 'outro' && r[0].d === 'Vi na cafeteria do bairro') || JSON.stringify(r));
+await espera('sem resposta fica "site"; opção inventada também', async () => { await S(`select criar_pedido_site(${P1}, '', ${cli('o3@x.com', { origem: 'hacker' })}, ${ENT}, 19.9, 'Pix')`); return oriDe('o3@x.com'); }, r => r[0].origem === 'site' || JSON.stringify(r));
+await espera('cliente "site" que responde depois passa a ter a origem', async () => { await S(`select criar_pedido_site(${P1}, '', ${cli('o3@x.com', { origem: 'google' })}, ${ENT}, 19.9, 'Pix')`); return oriDe('o3@x.com'); }, r => r[0].origem === 'google' || JSON.stringify(r));
+await espera('origem anotada pelo dono não é sobrescrita', async () => { await D(`insert into clientes (nome,email,origem) values ('Da Feira','o4@x.com','feira')`); await S(`select criar_pedido_site(${P1}, '', ${cli('o4@x.com', { origem: 'instagram' })}, ${ENT}, 19.9, 'Pix')`); return oriDe('o4@x.com'); }, r => r[0].origem === 'feira' || JSON.stringify(r));
+
 console.log('Permissões de função:');
 await espera('nenhuma função do public executável por anon', () => q(`select p.proname from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname in ('public','privado') and has_function_privilege('anon', p.oid, 'EXECUTE') and p.proname not in ('e_admin', 'status_pedido_site')`), r => r.length === 0 || r.map(x => x.proname).join(','));
 await espera('RLS ligada em todas as tabelas do public', () => q(`select relname from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='public' and c.relkind='r' and not c.relrowsecurity`), r => r.length === 0 || r.map(x => x.relname).join(','));

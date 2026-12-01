@@ -74,6 +74,17 @@ console.log('Modo demonstração:');
   await pg.goto(BASE + '/#/admin/cupons');
   confere('cupons mostram validade e limite', (await pg.textContent('#app')).includes('BEMVINDO10'));
 
+  // "Como conheceu" no Criar conta (modo apresentação)
+  await pg.evaluate(() => { D.sessao = null; salvar(); }); await pg.goto(BASE + '/#/conta'); await pg.waitForSelector('select[name=origem]');
+  const fc = 'form:has(select[name=origem])';
+  await pg.fill(fc + ' input[name=nome]', 'Lia Nova'); await pg.fill(fc + ' input[name=email]', 'lia@nova.com');
+  await pg.selectOption(fc + ' select[name=origem]', 'indicacao'); await pg.fill(fc + ' input[name=origem_detalhe]', 'Minha prima');
+  await pg.click(fc + ' button');
+  confere('Criar conta guarda de onde veio e quem indicou', await pg.evaluate(() => { const c = D.clientes.find(x => x.email === 'lia@nova.com'); return c && c.origem === 'indicacao' && c.origemDetalhe === 'Minha prima'; }));
+  await pg.goto(BASE + '/#/admin/clientes');
+  if (await pg.$('.entrar button')) { await pg.click('.entrar button'); await pg.goto(BASE + '/#/admin/clientes'); }
+  confere('painel filtra por Google, QR da embalagem e Outro', (await pg.textContent('.filtros')).includes('Google') && (await pg.textContent('.filtros')).includes('QR da embalagem') && (await pg.textContent('.filtros')).includes('Outro'));
+
   // 01/12: menu, moagem, produto, etiqueta, inicial
   confere('Assinantes e Café do mês no bloco separado do menu', await pg.evaluate(() => !!document.querySelector('.menu-depois a[href="#/admin/assinantes"]') && !!document.querySelector('.menu-depois a[href="#/admin/cafe-do-mes"]') && ![...document.querySelectorAll('.adm aside > a')].some(a => /assinantes|cafe-do-mes/.test(a.getAttribute('href')))));
   await pg.goto(BASE + '/#/admin/pedidos');
@@ -153,12 +164,14 @@ console.log('Modo banco (Supabase falso):');
   confere('checkout sem dados de exemplo e com o endereço do CEP', await pg.$eval('#form-loja input[name=nome]', e => e.value === '') && await pg.$eval('#form-loja input[name=rua]', e => e.value === 'Avenida Paulista') && await pg.$eval('#form-loja select[name=uf]', e => e.value === 'SP'));
   confere('sem chave pública do Mercado Pago: só Pix', !(await pg.$('#form-loja input[value=cartao]')));
   await pg.fill('#form-loja input[name=nome]', 'Bia Souza'); await pg.fill('#form-loja input[name=email]', 'bia@teste.com'); await pg.fill('#form-loja input[name=cpf]', '123.456.789-09'); await pg.fill('#form-loja input[name=numero]', '1000');
+  confere('"Como conheceu": opcional e o detalhe só aparece no Outro', await pg.$eval('#form-loja select[name=origem]', e => !e.required && e.value === '') && await pg.$eval('#form-loja input[name=origem_detalhe]', e => e.closest('label').hidden));
+  await pg.selectOption('#form-loja select[name=origem]', 'outro'); await pg.fill('#form-loja input[name=origem_detalhe]', 'Vi na cafeteria');
   await pg.click('#form-loja button.btn-cafe'); await pg.waitForSelector('#form-loja .erro');
   confere('pagamento ainda não ligado: motivo e WhatsApp na tela', (await pg.textContent('#form-loja .erro')).includes('ainda não foi ligado') && (await pg.textContent('#form-loja .erro')).includes('WhatsApp'));
   modoCheckout = 'pix';
   await pg.click('#form-loja button.btn-cafe'); await pg.waitForSelector('.pix img');
   const ck = chamadas.filter(c => c.f === 'checkout').pop();
-  confere('checkout manda dados, entrega, frete escolhido e o total visto', ck.b.cliente.nome === 'Bia Souza' && ck.b.entrega.cep === '01310-100' && ck.b.entrega.numero === '1000' && ck.b.servico_id === '2' && Math.abs(ck.b.total_visto - 142.56) < 0.01 && ck.b.pagamento === 'pix', ck.b);
+  confere('checkout manda dados, entrega, frete escolhido e o total visto', ck.b.cliente.origem === 'outro' && ck.b.cliente.origem_detalhe === 'Vi na cafeteria' && ck.b.cliente.nome === 'Bia Souza' && ck.b.entrega.cep === '01310-100' && ck.b.entrega.numero === '1000' && ck.b.servico_id === '2' && Math.abs(ck.b.total_visto - 142.56) < 0.01 && ck.b.pagamento === 'pix', ck.b);
   confere('Pix de verdade: QR e copia e cola na tela', (await pg.textContent('#app')).includes('00020126PIXDETESTE') && (await pg.textContent('#app')).includes('Pedido #1001'));
   await pg.evaluate(() => { window.__statusPedido = { '1001|ch-1': { id: 1001, status: 'pago', nome: 'Bia', email: 'bia@teste.com', subtotal: 106.66, desconto: 0, frete: 35.9, total: 142.56, itens: [{ nome: 'Nº 4 · Frutas Amarelas', qtd: 2, peso: 250, moagem: 'Moído', preco_unit: 53.33 }] } }; });
   await pg.waitForFunction(() => location.hash === '#/pago/1001', null, { timeout: 9000 });
