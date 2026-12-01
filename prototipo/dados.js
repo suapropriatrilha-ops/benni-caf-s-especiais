@@ -130,6 +130,8 @@ window.Banco = (() => {
         processo: c.processo, torra: c.torra, sca: c.sca, perfil: c.perfil, unidade: c.unidade || undefined, notas: c.notas || [],
         descricao: c.descricao, preco: num(c.preco), ...(c.precos ? { precos: numKeys(c.precos) } : {}), ...(c.ficha ? { ficha: c.ficha } : {}),
         estoque: c.estoque, ativo: c.ativo, destaque: c.destaque, cor: c.cor, foto: c.foto,
+        apresentacao: c.apresentacao || null, harmoniza: c.harmonizacao || { combina: [], dicas: [] },
+        etiqueta: c.etiqueta || { conteudo: '', validade: '6 meses após a data de torra' },
       })),
       cafeDoMes: cdm[0] ? cdm[0].cafe_id : (cafes[0] && cafes[0].id) || null,
       clientes: clientes.map(c => ({
@@ -180,7 +182,8 @@ window.Banco = (() => {
       linha: c => ({ id: c.id, nome: c.nome, perfil: c.perfil, produtor_id: vazio(c.produtor), regiao: c.regiao || '', altitude: c.altitude || '',
         variedade: c.variedade || '', processo: c.processo || '', torra: c.torra || '', sca: c.sca ?? null, notas: c.notas || [],
         descricao: c.descricao || '', unidade: c.unidade || null, preco: c.preco, precos: c.precos || null, ficha: c.ficha || null,
-        foto: c.foto || null, cor: c.cor, ativo: !!c.ativo, destaque: !!c.destaque }) },
+        foto: c.foto || null, cor: c.cor, ativo: !!c.ativo, destaque: !!c.destaque,
+        apresentacao: c.apresentacao || null, harmonizacao: c.harmoniza || null, etiqueta: c.etiqueta || null }) },
     { t: 'clientes', k: 'id', ops: 'iu', lista: d => d.clientes,
       linha: c => ({ id: c.id, nome: c.nome, email: vazio(String(c.email || '').trim()), telefone: vazio(c.telefone), instagram: vazio(c.instagram),
         origem: c.origem || 'site', cidade: c.cidade || '', uf: c.uf || '', cep: c.cep || '', endereco: c.endereco || '', obs: c.obs || '' }) },
@@ -298,6 +301,26 @@ window.Banco = (() => {
     return true;
   }
 
+  /* Ação que mexe em mais de uma tabela (venda + estoque, apagar venda, ajuste, situação do pedido):
+     vai para a função do servidor, que grava tudo ou nada. Entra na mesma fila das gravações, então
+     espera o que estava pendente. Devolve true quando deu certo (e a tela já foi relida). */
+  function acao(fn, args) {
+    return new Promise(ok => {
+      fila = fila.then(async () => {
+        try {
+          const { error } = await sb.rpc(fn, args);
+          if (error) throw error;
+          await carregar(); render(); ok(true);
+        } catch (e) {
+          console.error('[Benni] ação recusada:', fn, e);
+          toast('Não deu para gravar: ' + erroHumano(e));
+          try { await carregar(); } catch (e2) { console.error(e2); }
+          render(); ok(false);
+        }
+      });
+    });
+  }
+
   /* ---------------- painel: entrar, sair, senha ---------------- */
   async function confereAdmin() {
     const { data: { session } } = await sb.auth.getSession();
@@ -411,5 +434,5 @@ window.Banco = (() => {
     return true;
   }
 
-  return { ligado, iniciar, salvar, entrar, esqueci, trocarSenha, sair, telaEntrar, fase2, novoId, erroHumano, get admin() { return admin; } };
+  return { ligado, iniciar, salvar, acao, entrar, esqueci, trocarSenha, sair, telaEntrar, fase2, novoId, erroHumano, get admin() { return admin; } };
 })();

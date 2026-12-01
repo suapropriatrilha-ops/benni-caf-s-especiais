@@ -62,6 +62,8 @@ await espera('2 cupons, 4 posts, 2 planos, 1 produtor', () => q('select (select 
 console.log('Visitante (anon):');
 await espera('vê os cafés publicados', () => como('anon', null, () => q('select count(*)::int n from cafes')), r => r[0].n === 11 || JSON.stringify(r));
 await espera('vê os textos do site', () => como('anon', null, () => q('select count(*)::int n from conteudo_site')), r => r[0].n === 1 || JSON.stringify(r));
+await espera('lê apresentação, harmonização e etiqueta dos cafés', () => como('anon', null, () => q(`select apresentacao->>'faixa' f, jsonb_array_length(harmonizacao->'dicas') d, etiqueta->>'validade' v from cafes where id='n4'`)), r => (r[0].f === 'Frutas Amarelas' && r[0].d === 3 && /6 meses/.test(r[0].v)) || JSON.stringify(r));
+await espera('lê os títulos da inicial', () => como('anon', null, () => q(`select jsonb_array_length(dados->'titulos') n, dados#>>'{aviso,texto}' a from conteudo_site`)), r => (r[0].n === 8 && /toda semana/.test(r[0].a)) || JSON.stringify(r));
 await esperaErro('não lê clientes', () => como('anon', null, () => q('select * from clientes')), 'permission denied');
 await esperaErro('não lê pedidos', () => como('anon', null, () => q('select * from pedidos')), 'permission denied');
 await esperaErro('não lê cupons', () => como('anon', null, () => q('select * from cupons')), 'permission denied');
@@ -98,7 +100,8 @@ await espera('cria cliente e pedido (2 × Nº 4) aguardando', async () => {
   return [{ ped }];
 }, r => r[0].ped === 1001 || JSON.stringify(r));
 await espera('marcar pago baixa 2 do estoque', async () => { await D(`select mudar_status_pedido(${ped},'pago')`); return D(`select estoque from cafes where id='n4'`); }, r => r[0].estoque === 8 || JSON.stringify(r));
-await espera('torrando não baixa de novo', async () => { await D(`select mudar_status_pedido(${ped},'torrando')`); return D(`select estoque from cafes where id='n4'`); }, r => r[0].estoque === 8 || JSON.stringify(r));
+await esperaErro('"torrando" não existe mais', () => D(`select mudar_status_pedido(${ped},'torrando')`), 'Situação desconhecida');
+await espera('moendo não baixa de novo', async () => { await D(`select mudar_status_pedido(${ped},'moendo')`); return D(`select estoque from cafes where id='n4'`); }, r => r[0].estoque === 8 || JSON.stringify(r));
 await esperaErro('enviado sem rastreio é barrado', () => D(`select mudar_status_pedido(${ped},'enviado')`), 'rastreio');
 await espera('enviado com rastreio grava em maiúsculas', async () => { await D(`select mudar_status_pedido(${ped},'enviado','qb123br')`); return D(`select rastreio, pago_em is not null p from pedidos where id=${ped}`); }, r => (r[0].rastreio === 'QB123BR' && r[0].p) || JSON.stringify(r));
 await espera('cancelar devolve os 2', async () => { await D(`select mudar_status_pedido(${ped},'cancelado')`); return D(`select estoque from cafes where id='n4'`); }, r => r[0].estoque === 10 || JSON.stringify(r));
@@ -106,6 +109,9 @@ await espera('cancelar de novo não devolve em dobro', async () => { await D(`se
 await espera('ajuste "agora são 4" gera movimento de -6', async () => { await D(`select ajustar_estoque('n4',4,'contagem')`); return D(`select estoque, (select qtd from estoque_movimentos where motivo='Ajuste' order by id desc limit 1) q from cafes where id='n4'`); }, r => (r[0].estoque === 4 && r[0].q === -6) || JSON.stringify(r));
 await esperaErro('movimento não se apaga', () => D(`delete from estoque_movimentos`), 'permission denied');
 await esperaErro('cupom de 150% é recusado', () => D(`insert into cupons (codigo,tipo,valor) values ('X','%',150)`), 'cupons_porcentagem_ate_100');
+await esperaErro('pedido não aceita a situação antiga "torrando"', () => D(`update pedidos set status='torrando'`), 'pedidos_status_check');
+await esperaErro('apresentação precisa ser objeto', () => D(`update cafes set apresentacao='[1]' where id='n4'`), 'cafes_apresentacao_objeto');
+await espera('dono grava barras e harmonização', () => D(`update cafes set ficha=jsonb_set(ficha,'{perfil,corpo}','80'), harmonizacao='{"combina":["Bolo"],"dicas":[]}' where id='n4' returning ficha#>>'{perfil,corpo}' c`), r => r[0].c === '80' || JSON.stringify(r));
 await esperaErro('café novo com estoque já preenchido é recusado', () => D(`insert into cafes (id,nome,perfil,preco,estoque) values ('n10','Teste','frutados',10,5)`), 'começa com estoque zero');
 
 console.log('Permissões de função:');

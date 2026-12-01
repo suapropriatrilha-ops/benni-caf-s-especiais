@@ -63,7 +63,32 @@
     createClient() {
       return {
         from: consulta,
-        rpc: async (fn) => { log.push({ rpc: fn }); return fn === 'sou_admin' ? { data: !!sessao, error: null } : { data: null, error: { message: 'rpc ' + fn } }; },
+        rpc: async (fn, a = {}) => {
+          log.push({ rpc: fn, args: a });
+          if (fn === 'sou_admin') return { data: !!sessao, error: null };
+          if (!sessao) return { data: null, error: { code: '42501', message: 'permission denied for function ' + fn } };
+          const f = falhas.rpc && falhas.rpc[fn]; if (f) return { data: null, error: f };
+          const mov = (cafe_id, qtd, motivo, extra = {}) => { const r = { cafe_id, qtd, motivo, ref: '', ...extra }; aplicaTrigger('estoque_movimentos', r); T.estoque_movimentos.push(r); };
+          const cafe = id => T.cafes.find(c => c.id === id);
+          // imitam as funções das migrations 03 e 06: tudo ou nada, preço do servidor, motivo em português
+          if (fn === 'registrar_venda') {
+            const soma = {}; a.p_itens.forEach(i => soma[i.cafe_id] = (soma[i.cafe_id] || 0) + i.qtd);
+            for (const [id, q] of Object.entries(soma)) if (cafe(id).estoque < q) return { data: null, error: { code: 'P0001', message: `${cafe(id).nome} tem só ${cafe(id).estoque} pacote(s) no estoque.` } };
+            const sub = Object.entries(soma).reduce((s, [id, q]) => s + Number(cafe(id).preco) * q, 0);
+            const id = 'venda-' + (++seq);
+            T.lancamentos.push({ id, data: a.p_data, tipo: 'entrada', canal: a.p_canal, categoria: null, cliente_id: a.p_cliente_id, nome: a.p_nome, itens: a.p_itens, valor: Math.round(Math.max(0, sub - (a.p_desconto || 0)) * 100) / 100, pagamento: a.p_pagamento, descricao: '', resumo: false, criado_em: new Date().toISOString() });
+            Object.entries(soma).forEach(([c, q]) => mov(c, -q, 'Venda', { lancamento_id: id }));
+            return { data: id, error: null };
+          }
+          if (fn === 'apagar_lancamento') {
+            const s = {}; T.estoque_movimentos.filter(m => m.lancamento_id === a.p_id).forEach(m => s[m.cafe_id] = (s[m.cafe_id] || 0) + m.qtd);
+            Object.entries(s).forEach(([c, q]) => q && mov(c, -q, 'Venda apagada'));
+            T.lancamentos = T.lancamentos.filter(l => l.id !== a.p_id); return { data: null, error: null };
+          }
+          if (fn === 'ajustar_estoque') { const d = a.p_novo - cafe(a.p_cafe_id).estoque; if (d) mov(a.p_cafe_id, d, 'Ajuste', { ref: a.p_motivo }); return { data: a.p_novo, error: null }; }
+          if (fn === 'mudar_status_pedido') { const p = T.pedidos.find(x => x.id === a.p_id); p.status = a.p_status; if (a.p_rastreio) p.rastreio = a.p_rastreio.toUpperCase(); return { data: p, error: null }; }
+          return { data: null, error: { message: 'rpc ' + fn } };
+        },
         auth: {
           getSession: async () => ({ data: { session: sessao } }),
           signInWithPassword: async ({ email, password }) => {

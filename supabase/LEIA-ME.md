@@ -24,6 +24,7 @@ que ele mostra antes de confirmar.
 | `migrations/…_estoque_e_acoes.sql` | Estoque por movimento (o saldo é a soma) e as ações do painel: `registrar_venda`, `apagar_lancamento`, `mudar_status_pedido`, `ajustar_estoque` |
 | `migrations/…_fotos.sql` | Bucket `fotos` (público para ver, só o dono envia) |
 | `migrations/…_dados_iniciais.sql` | Cafés, preços, produtor, textos do site, planos, cupons BEMVINDO10 e AMIGO5, posts. **Estoque começa em zero** |
+| `migrations/…_moagem_e_produto.sql` | "torrando" vira **"moendo"** (o café já sai pronto da torra; no pedido ele é moído). Cafés ganham `apresentacao` (card da inicial), `harmonizacao` (combina com / dicas) e `etiqueta`; títulos da inicial e frases das linhas vão para `conteudo_site`. Aplicada em 01/12 |
 | `testes/testa.mjs` | 47 testes num Postgres em memória (sem Docker): `cd supabase/testes && npm install && npm test` |
 | `ferramentas/` | `extrai.js` + `gera_seed.js`: regeram os dados iniciais a partir do protótipo |
 

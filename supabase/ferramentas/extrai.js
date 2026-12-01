@@ -4,9 +4,13 @@ const html = fs.readFileSync(process.argv[2], 'utf8');
 const ini = html.indexOf("const MOAGENS=");
 const fimDados = html.indexOf("/* frete fictício");
 const trecho = html.slice(ini, fimDados);
+// LINHAS: o texto do Gerson, que dá a descrição da inicial a quem não tem texto próprio (01/12)
+const iniL = html.indexOf("const LINHAS=[");
+const linhas = html.slice(iniL, html.indexOf("\n];", iniL) + 3);
 const sandbox = `
   const dia = d => new Date(Date.now() + d*864e5).toISOString();
   const montarPedido = (D,p) => p;
+  ${linhas}
   ${trecho}
   return dadosPadrao();
 `;

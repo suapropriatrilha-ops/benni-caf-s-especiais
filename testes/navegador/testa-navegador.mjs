@@ -15,7 +15,7 @@ const SEED = {
   conteudo_site: [{ id: 1, dados: { ...DADOS.site, instagram_mostrar_no_site: true }, frete_gratis: 200 }],
   planos: Object.entries(DADOS.planos).map(([id, p]) => ({ id, nome: p.nome, descricao: p.desc, precos: p.precos, ativo: true })),
   produtores: DADOS.produtores.map((p, i) => ({ ...p, ordem: i + 1 })),
-  cafes: DADOS.cafes.map((c, i) => ({ id: c.id, nome: c.nome, perfil: c.perfil, produtor_id: null, regiao: c.regiao, altitude: c.altitude, variedade: c.variedade, processo: c.processo, torra: c.torra, sca: c.sca, notas: c.notas, descricao: c.descricao, unidade: c.unidade || null, preco: String(c.preco), precos: c.precos || null, ficha: c.ficha || null, foto: c.foto, cor: c.cor, estoque: 0, ativo: c.ativo, destaque: c.destaque, ordem: i + 1, criado_em: '2026-12-01' })),
+  cafes: DADOS.cafes.map((c, i) => ({ id: c.id, nome: c.nome, perfil: c.perfil, produtor_id: null, regiao: c.regiao, altitude: c.altitude, variedade: c.variedade, processo: c.processo, torra: c.torra, sca: c.sca, notas: c.notas, descricao: c.descricao, unidade: c.unidade || null, preco: String(c.preco), precos: c.precos || null, ficha: c.ficha || null, foto: c.foto, cor: c.cor, apresentacao: c.apresentacao || null, harmonizacao: c.harmoniza || null, etiqueta: c.etiqueta || null, estoque: 0, ativo: c.ativo, destaque: c.destaque, ordem: i + 1, criado_em: '2026-12-01' })),
   cafe_do_mes: [{ mes, cafe_id: 'n4' }],
   instagram_posts: DADOS.posts.map((p, i) => ({ id: 'post-' + i, img: p.img, legenda: p.legenda, cafe_id: p.cafeId || null, no_site: true, data: '2026-11-28', ordem: i + 1 })),
   cupons: [{ codigo: 'BEMVINDO10', tipo: '%', valor: '10', validade: null, limite: 200, usos: 0, ativo: true, primeira: true, embalagem: false, criado_em: '2026-12-01' }],
@@ -41,7 +41,7 @@ async function novaPagina(banco) {
   const pg = await ctx.newPage();
   const erros = [];
   pg.on('pageerror', e => erros.push(e.message));
-  pg.on('console', m => { if (m.type() === 'error' && !/gravação recusada|Failed to load resource/.test(m.text())) erros.push('console: ' + m.text()); });
+  pg.on('console', m => { if (m.type() === 'error' && !/gravação recusada|ação recusada|Failed to load resource/.test(m.text())) erros.push('console: ' + m.text()); });
   await pg.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
   if (banco) {
     await pg.route('**/dados.js', async r => {
@@ -72,6 +72,41 @@ console.log('Modo demonstração:');
   confere('saída gravada no aparelho', await pg.evaluate(n0 => D.lancamentos.length === n0 + 1 && JSON.parse(localStorage.getItem(LS)).lancamentos.length === n0 + 1, n0));
   await pg.goto(BASE + '/#/admin/cupons');
   confere('cupons mostram validade e limite', (await pg.textContent('#app')).includes('BEMVINDO10'));
+
+  // 01/12: menu, moagem, produto, etiqueta, inicial
+  confere('Assinantes e Café do mês no bloco separado do menu', await pg.evaluate(() => !!document.querySelector('.menu-depois a[href="#/admin/assinantes"]') && !!document.querySelector('.menu-depois a[href="#/admin/cafe-do-mes"]') && ![...document.querySelectorAll('.adm aside > a')].some(a => /assinantes|cafe-do-mes/.test(a.getAttribute('href')))));
+  await pg.goto(BASE + '/#/admin/pedidos');
+  const tped = await pg.textContent('#app');
+  confere('Pedidos: fila de moer, sem "torrar"', tped.includes('Fila de moer') && !/torrar|Torrando/.test(tped), tped.match(/.{30}torr.{30}/i));
+  confere('pedido pago: botão "Moer e embalar" ou "Separar e embalar"', /Moer e embalar|Separar e embalar/.test(tped));
+  confere('fila separa o que é em grão', await pg.evaluate(() => filaMoer(D.pedidos).length > 0 && filaMoer(D.pedidos).every(x => typeof x.grao === 'boolean')));
+  await pg.goto(BASE + '/');
+  const tini = await pg.textContent('#app');
+  confere('inicial: sem "Torra toda segunda"', !tini.includes('Torra toda segunda') && tini.includes('Moído na hora'));
+  confere('inicial: título vem da lista do Site', await pg.evaluate(() => D.site.titulos.includes(document.querySelector('.m3-pergunta').textContent)));
+  await pg.goto(BASE + '/#/admin/cafe/n4');
+  if (await pg.$('.entrar button')) { await pg.click('.entrar button'); await pg.goto(BASE + '/#/admin/cafe/n4'); }
+  await pg.waitForSelector('form.ed-cafe');
+  confere('editor: estoque não é campo editável', !(await pg.$('form.ed-cafe input[name=estoque]')));
+  confere('editor: etiqueta desenhada com linha e notas', await pg.evaluate(() => { const s = document.querySelector('#etq-prev svg'); return !!s && s.textContent.includes('Frutados') && s.textContent.includes('Toranja'); }));
+  await pg.$eval('input[name=b_corpo]', e => { e.value = 90; e.dispatchEvent(new Event('input', { bubbles: true })); });
+  await pg.fill('textarea[name=h_combina]', 'Torta de limão\nPão de mel');
+  await pg.fill('input[name=a_tag]', 'Frase nova do card');
+  await pg.fill('input[name=e_val]', '4 meses');
+  await espera(300);
+  confere('editor: a prévia da etiqueta acompanha o que se digita', await pg.evaluate(() => document.querySelector('#etq-prev svg').innerHTML.includes('4 meses')));
+  await pg.click('form.ed-cafe .ed-salvar button.btn-cafe');
+  await espera(200);
+  const n4d = await pg.evaluate(() => cafeP('n4'));
+  confere('editor: grava barras, card, harmonização e etiqueta', n4d.ficha.perfil.corpo === 90 && n4d.apresentacao.tag === 'Frase nova do card' && n4d.harmoniza.combina.join('|') === 'Torta de limão|Pão de mel' && n4d.etiqueta.validade === '4 meses', n4d);
+  await pg.goto(BASE + '/#/cafe/n4');
+  const tcafe = await pg.textContent('#app');
+  confere('página do café mostra "Combina com" do cadastro', tcafe.includes('Combina com') && tcafe.includes('Pão de mel') && tcafe.includes('Dicas para apreciar'));
+  await pg.goto(BASE + '/');
+  await pg.evaluate(() => { M3.linha = 'frutados'; m3Num('n4'); });
+  confere('card da inicial usa a frase nova', await pg.evaluate(() => [...document.querySelectorAll('.m3-cena:not(.m3-oculta) .m3-perfil')].some(e => e.textContent.includes('Frase nova do card'))));
+  confere('café sem ficha não pega a ficha emprestada', await pg.evaluate(() => fichaDe(cafeP('n6')) === null));
+  confere('etiqueta: SVG de 100 × 94 mm', await pg.evaluate(() => /width="100mm" height="94mm"/.test(etiquetaSvg(cafeP('n4'), etqOpcoes(null, cafeP('n4'))))));
   confere('sem erro de JavaScript', erros.length === 0, erros);
   await ctx.close();
 }
@@ -136,6 +171,41 @@ console.log('Modo banco (Supabase falso):');
   await pg.waitForSelector('.adm main form');
   await pg.evaluate(() => { VENDA.itens = [{ cafeId: 'n4', qtd: 2 }]; const f = document.querySelector('.adm main form'); salvaVenda(f); }); await espera(500);
   confere('venda manual: lançamento + baixa de 2 (saldo 10)', await pg.evaluate(() => __tabelas.lancamentos.some(l => l.tipo === 'entrada' && l.itens[0].cafe_id === 'n4') && __tabelas.cafes.find(c => c.id === 'n4').estoque === 10));
+  confere('venda vai pela função do servidor (sem insert solto)', await pg.evaluate(() => __log.some(l => l.rpc === 'registrar_venda') && !__log.some(l => l.t === 'lancamentos' && l.op === 'insert' && l.dados.tipo === 'entrada')));
+  const vid = await pg.evaluate(() => __tabelas.lancamentos.find(l => l.tipo === 'entrada').id);
+  await pg.evaluate(id => apagaLanc(id), vid); await espera(400);
+  confere('apagar venda pela função devolve os 2 (saldo 12)', await pg.evaluate(() => __log.some(l => l.rpc === 'apagar_lancamento') && __tabelas.cafes.find(c => c.id === 'n4').estoque === 12 && D.cafes.find(c => c.id === 'n4').estoque === 12));
+  await pg.goto(BASE + '/#/admin/estoque/entrada?cafe=n4&ajuste=1');
+  await pg.waitForSelector('form input[name=qtd]');
+  await pg.fill('input[name=qtd]', '9'); await pg.click('.adm main form button.btn-cafe'); await espera(400);
+  confere('ajuste pela função: agora são 9', await pg.evaluate(() => __log.some(l => l.rpc === 'ajustar_estoque' && l.args.p_novo === 9) && __tabelas.cafes.find(c => c.id === 'n4').estoque === 9));
+  await pg.evaluate(() => { __falhas.rpc = { registrar_venda: { code: 'P0001', message: 'Nº 4 · Frutas Amarelas tem só 9 pacote(s) no estoque.' } }; VENDA = { itens: [{ cafeId: 'n4', qtd: 1 }], desconto: 0, clienteId: null }; });
+  await pg.goto(BASE + '/#/admin/financeiro/venda'); await pg.waitForSelector('.adm main form');
+  await pg.evaluate(() => salvaVenda(document.querySelector('.adm main form'))); await espera(400);
+  confere('recusa da função aparece com o motivo do servidor', (await toastTxt(pg)).includes('tem só 9 pacote'), await toastTxt(pg));
+  await pg.evaluate(() => { delete __falhas.rpc; VENDA = null; });
+
+  // pedidos e clube: exemplo marcado, sem gravar
+  await pg.goto(BASE + '/#/admin/pedidos');
+  confere('Pedidos mostram exemplo com aviso', (await pg.textContent('#app')).includes('Exemplo.') && await pg.evaluate(() => D.pedidos.length === 0 && pedidosTela().length > 0));
+  const nlog = await pg.evaluate(() => __log.length);
+  await pg.evaluate(() => pedAcao(pedidosTela().find(p => p.status === 'pago').id, 'moendo')); await espera(200);
+  confere('botão em pedido de exemplo só avisa', (await toastTxt(pg)).includes('exemplo') && await pg.evaluate(n => __log.slice(n).every(l => !l.rpc && l.op === 'select'), nlog));
+  await pg.goto(BASE + '/#/admin');
+  confere('Início não soma pedidos de exemplo', (await pg.textContent('.kpis')).includes('R$') && await pg.evaluate(() => D.pedidos.length === 0));
+  await pg.goto(BASE + '/#/admin/assinantes');
+  confere('Assinantes mostram exemplo com aviso', (await pg.textContent('#app')).includes('Exemplo.'));
+
+  // produto no banco: campos novos nas colunas certas
+  await pg.goto(BASE + '/#/admin/cafe/n5'); await pg.waitForSelector('form.ed-cafe');
+  await pg.$eval('input[name=b_acidez]', e => { e.value = 15; });
+  await pg.fill('textarea[name=h_dicas]', 'Dica um\nDica dois');
+  await pg.click('form.ed-cafe .ed-salvar button.btn-cafe'); await espera(500);
+  const n5 = await pg.evaluate(() => __tabelas.cafes.find(c => c.id === 'n5'));
+  confere('produto grava ficha, harmonização e apresentação nas colunas', n5.ficha.perfil.acidez === 15 && n5.harmonizacao.dicas.length === 2 && n5.apresentacao && n5.apresentacao.faixa === 'Frutas Vermelhas', n5);
+  confere('produto não manda estoque', await pg.evaluate(() => !__log.some(l => l.t === 'cafes' && l.op === 'update' && l.dados && 'estoque' in l.dados)));
+  await pg.evaluate(() => { D.site.titulos = ['Título único de teste']; _M3T = null; salvar(); }); await espera(400);
+  confere('títulos da inicial gravados no conteúdo do site', await pg.evaluate(() => __tabelas.conteudo_site[0].dados.titulos[0] === 'Título único de teste'));
 
   // cupom: criar, remover; e erro de código repetido
   await pg.goto(BASE + '/#/admin/cupons');
