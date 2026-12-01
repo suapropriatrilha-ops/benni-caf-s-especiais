@@ -2187,6 +2187,23 @@ function preencheCep(){
     if(!d.rua)d.rua=v.logradouro||'';if(!d.bairro)d.bairro=v.bairro||'';if(!d.cidade)d.cidade=v.localidade||'';if(!d.uf)d.uf=v.uf||'';
     if(location.hash.startsWith('#/checkout')&&CHK.etapa!=='pix')atualizar()}).catch(()=>{});
 }
+/* 01/12 (Edu): quem já comprou neste aparelho não digita tudo de novo nem responde "como conheceu" outra vez.
+   Os dados ficam SÓ no aparelho. O servidor nunca devolve nome ou endereço por CPF ou e-mail:
+   daria para qualquer um descobrir dados de outra pessoa testando CPFs. */
+const LS_CLIENTE='benni_cliente';
+const CAMPOS_PESSOA=['nome','email','cpf','telefone'], CAMPOS_END=['uf','cidade','bairro','rua','numero','complemento'];
+function clienteSalvo(){try{return JSON.parse(localStorage.getItem(LS_CLIENTE)||'null')}catch(e){return null}}
+function lembraCliente(d,cep){try{const s={cep:String(cep||'').replace(/\D/g,''),comprou:true};[...CAMPOS_PESSOA,...CAMPOS_END].forEach(k=>s[k]=(d&&d[k])||'');localStorage.setItem(LS_CLIENTE,JSON.stringify(s))}catch(e){}}
+function esqueceCliente(){try{localStorage.removeItem(LS_CLIENTE)}catch(e){}CHK.dados={};CHK.preenchido=true;toast('Pronto: seus dados foram apagados deste aparelho.');atualizar()}
+function preencheSalvo(){
+  if(CHK.preenchido)return;CHK.preenchido=true;
+  const s=clienteSalvo();if(!s)return;const d=CHK.dados;
+  CAMPOS_PESSOA.forEach(k=>{if(!d[k])d[k]=s[k]||''});
+  /* endereço só se for o mesmo CEP; CEP novo, o endereço vem do próprio CEP */
+  if(s.cep&&s.cep===String(CHK.cep||'').replace(/\D/g,''))CAMPOS_END.forEach(k=>{if(!d[k])d[k]=s[k]||''});
+}
+const jaComprou=()=>!!(clienteSalvo()||{}).comprou;
+function avisoSalvo(){return clienteSalvo()?'<div class="sub" style="font-size:.86rem;margin-top:-8px">Preenchemos com os dados da sua última compra neste aparelho. <button type="button" class="btn-txt" onclick="esqueceCliente()">Não é você? Apagar os dados</button></div>':''}
 function pgCheckoutLoja(){
   if(!D.carrinho.length){ir('#/carrinho');return ''}
   const d=CHK.dados, k=contas(), cartao=!!Banco.mpPublica();
@@ -2202,12 +2219,12 @@ function pgCheckoutLoja(){
       ${CHK.erro?`<div class="erro">${esc(CHK.erro)}</div>`:''}`;
     setTimeout(acompanhaPix,0);
   }else{
-    preencheCep();
+    preencheSalvo();preencheCep();
     const campo=(n,rot,ext='',cls='')=>`<label class="campo ${cls}">${rot}<input name="${n}" value="${esc(d[n]||'')}" ${ext}></label>`;
     corpo=`<h1>Finalizar compra</h1>
     <form id="form-loja" class="bloco" oninput="lerFormLoja(this)" onsubmit="event.preventDefault();lerFormLoja(this);fecharLoja('pix')" style="display:flex;flex-direction:column;gap:16px">
-      <b style="color:var(--cafe)">Seus dados</b>
-      <div class="grade-campos">${campo('nome','Nome completo','required autocomplete="name"','largo')}${campo('email','E-mail','type="email" required autocomplete="email"')}${campo('cpf','CPF','required inputmode="numeric" placeholder="000.000.000-00"')}${campo('telefone','Celular (WhatsApp)','inputmode="tel" autocomplete="tel" placeholder="(11) 90000-0000"')}${campoOrigem(d)}</div>
+      <b style="color:var(--cafe)">Seus dados</b>${avisoSalvo()}
+      <div class="grade-campos">${campo('nome','Nome completo','required autocomplete="name"','largo')}${campo('email','E-mail','type="email" required autocomplete="email"')}${campo('cpf','CPF','required inputmode="numeric" placeholder="000.000.000-00"')}${campo('telefone','Celular (WhatsApp)','inputmode="tel" autocomplete="tel" placeholder="(11) 90000-0000"')}${jaComprou()?'':campoOrigem(d)}</div>
       <b style="color:var(--cafe)">Entrega</b>
       <div class="grade-campos"><label class="campo">CEP<input value="${esc(CHK.cep)}" readonly></label><label class="campo">Estado<select name="uf" required><option value="">UF</option>${UFS.map(u=>`<option ${u===d.uf?'selected':''}>${u}</option>`).join('')}</select></label>${campo('cidade','Cidade','required autocomplete="address-level2"')}${campo('bairro','Bairro','')}${campo('rua','Rua','required autocomplete="address-line1"','largo')}${campo('numero','Número','required')}${campo('complemento','Complemento','placeholder="Apto, bloco… (opcional)"')}</div>
       <b style="color:var(--cafe)">Pagamento</b>
@@ -2232,7 +2249,7 @@ async function fecharLoja(pag,cartao){
       cliente:{nome:d.nome,email:d.email,cpf:d.cpf,telefone:d.telefone,origem:d.origem||'',origem_detalhe:d.origem_detalhe||''},
       entrega:{cep:CHK.cep,uf:d.uf,cidade:d.cidade,bairro:d.bairro,rua:d.rua,numero:d.numero,complemento:d.complemento},
       servico_id:CHK.frete.id,total_visto:Math.round(contas().total*100)/100,pagamento:pag,cartao:cartao||null});
-    CHK.pedido=r.pedido;guardaPedido(r.pedido);
+    CHK.pedido=r.pedido;guardaPedido(r.pedido);lembraCliente(d,CHK.cep);
     if(r.erro){CHK.erro=r.erro;return false}                 /* cartão recusado: o motivo do banco */
     if(pag==='pix'){CHK.pix=r.pix;CHK.etapa='pix';return true}
     concluiLoja(r.aviso||'');return true;                    /* aprovado, ou em análise (com aviso) */
@@ -2320,7 +2337,7 @@ function pgCarrinho(){
 function pgCheckout(){
   if(lojaReal())return pgCheckoutLoja();
   if(!D.carrinho.length){ir('#/carrinho');return ''}
-  const d=CHK.dados, k=contas();
+  preencheSalvo();const d=CHK.dados, k=contas();
   let corpo;
   if(CHK.etapa==='pix'){
     corpo=`<h1>Pague com Pix</h1><div class="pix">${qrFake()}<div><b style="font-size:1.2rem;color:var(--cafe)">${fmt(k.total)}</b><p class="sub">Abra o app do seu banco, escolha Pix e leia o código. Ele vale por 30 minutos.</p><button class="btn btn-linha btn-pq" style="color:var(--cafe)" onclick="toast('Código Pix copiado (exemplo).')">Copiar código Pix</button><p class="sub" style="font-size:.85rem;margin-top:14px">No site publicado, a confirmação chega sozinha do Mercado Pago em segundos.</p><button class="btn btn-oliva" onclick="finalizar('Pix')">Simular Pix pago</button></div></div>
@@ -2329,7 +2346,7 @@ function pgCheckout(){
     corpo=`<h1>Finalizar compra</h1>
     <form class="bloco" onsubmit="event.preventDefault();pagar(this,event.submitter)" style="display:flex;flex-direction:column;gap:16px">
       <b style="color:var(--cafe)">Seus dados</b>
-      <div class="grade-campos"><label class="campo largo">Nome completo<input name="nome" required value="${esc(d.nome||'Gabriela Torres')}"></label><label class="campo">E-mail<input name="email" type="email" required value="${esc(d.email||'gabriela.torres@exemplo.com')}"></label><label class="campo">CPF<input name="cpf" required inputmode="numeric" value="${esc(d.cpf||'123.456.789-09')}"></label>${campoOrigem(d)}</div>
+      <div class="grade-campos"><label class="campo largo">Nome completo<input name="nome" required value="${esc(d.nome||'Gabriela Torres')}"></label><label class="campo">E-mail<input name="email" type="email" required value="${esc(d.email||'gabriela.torres@exemplo.com')}"></label><label class="campo">CPF<input name="cpf" required inputmode="numeric" value="${esc(d.cpf||'123.456.789-09')}"></label>${jaComprou()?'':campoOrigem(d)}</div>
       <b style="color:var(--cafe)">Entrega</b>
       <div class="grade-campos"><label class="campo">CEP<input name="cep" value="${esc(CHK.cep)}" readonly></label><label class="campo">Cidade<input name="cidade" required value="${esc(d.cidade||'São Paulo')}"></label><label class="campo largo">Rua, número e complemento<input name="rua" required value="${esc(d.rua||'Rua dos Exemplos, 100, apto 12')}"></label></div>
       <b style="color:var(--cafe)">Pagamento</b>
@@ -2359,7 +2376,7 @@ function finalizar(pag){
   else if(cli.origem==='site'&&d.origem){cli.origem=d.origem;cli.origemDetalhe=d.origem_detalhe||''}
   cli.doAparelho=true;D.sessao=cli.id;
   const ped={id:D.proxPedido++,clienteId:cli.id,data:new Date().toISOString(),itens:D.carrinho.map(i=>({...i,preco:precoIt(i)})),subtotal:k.sub,desconto:k.desc,frete:k.frete||0,total:Math.round(k.total*100)/100,status:'pago',pagamento:pag,origem:'avulso',rastreio:'',cupom:k.cupom?k.cupom.codigo:null};
-  D.pedidos.unshift(ped);
+  D.pedidos.unshift(ped);lembraCliente(d,CHK.cep);
   D.carrinho.forEach(i=>movEstoque(i.cafeId,-i.qtd,'Venda no site','#'+ped.id));
   if(k.cupom)k.cupom.usos++;
   D.carrinho=[];CHK={cep:'',frete:null,erroCep:'',cupom:'',erroCupom:'',pagamento:'pix',etapa:'dados',erro:'',dados:{}};

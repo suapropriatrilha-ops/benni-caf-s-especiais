@@ -178,6 +178,14 @@ console.log('Modo banco (Supabase falso):');
   await pg.waitForFunction(() => document.querySelector('#app').textContent.includes('Obrigado'));
   confere('pagou: a página muda sozinha para o obrigado, com o resumo', (await pg.textContent('#app')).includes('Pagamento confirmado') && (await pg.textContent('#app')).includes('142,56'));
   confere('carrinho esvaziou depois do pagamento', await pg.evaluate(() => D.carrinho.length === 0));
+  // segunda compra no mesmo aparelho: dados prontos e sem a pergunta de origem
+  await pg.evaluate(() => { D.carrinho = [{ cafeId: 'n4', qtd: 1, peso: 250, moagem: 'Moído' }]; CHK.cep = '01310-100'; CHK.frete = { id: '1', valor: 21.4, prazo: 6 }; });
+  await pg.goto(BASE + '/#/checkout'); await pg.waitForSelector('#form-loja');
+  confere('segunda compra: nome, CPF e endereço já preenchidos', await pg.$eval('#form-loja input[name=nome]', e => e.value === 'Bia Souza') && await pg.$eval('#form-loja input[name=cpf]', e => e.value === '123.456.789-09') && await pg.$eval('#form-loja input[name=numero]', e => e.value === '1000'));
+  confere('segunda compra: não pergunta de novo como conheceu', !(await pg.$('#form-loja select[name=origem]')) && (await pg.textContent('#form-loja')).includes('última compra neste aparelho'));
+  await pg.click('#form-loja button.btn-txt');
+  confere('"Não é você?" apaga os dados e volta a pergunta', await pg.$eval('#form-loja input[name=nome]', e => e.value === '') && !!(await pg.$('#form-loja select[name=origem]')) && await pg.evaluate(() => !localStorage.getItem('benni_cliente')));
+  await pg.evaluate(() => { D.carrinho = []; });
   confere('visitante não tentou gravar nada além do avise-me', await pg.evaluate(() => __log.filter(l => l.op && l.op !== 'select').every(l => l.t === 'avise_me')));
 
   // painel: login
