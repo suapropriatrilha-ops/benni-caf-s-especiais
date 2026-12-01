@@ -1359,21 +1359,9 @@ function conteudoPadrao(DD){
     n5:{faixa:'Frutas Vermelhas',desc:'Um café expressivo, com notas de frutas vermelhas, acidez viva e doçura marcante.',itens:['Notas de frutas vermelhas (cereja, morango, framboesa).','Acidez presente e suculenta.','Doçura natural e equilibrada.','Corpo médio e textura agradável.']},
     n6:{faixa:'Frutado em estudo',desc:'Um novo perfil frutado da BENNI, em fase de seleção e testes, buscando notas diferenciadas e uma experiência única.',itens:['Perfil em estudo.','Notas frutadas a serem definidas.','Acidez e doçura em avaliação.','Em breve, mais informações.']}
   };
-  /* sugestões de partida (01/12), para o dono revisar no painel */
-  const DRIP=['Abra o sachê, prenda as abas na borda da xícara e despeje a água aos poucos, em 3 vezes.','Use de 150 a 180 ml de água a cerca de 92 °C (sem ferver).'];
-  const HA={
-    n1:{combina:['Pão na chapa com manteiga','Bolo de fubá','Queijo minas curado','Chocolate meio amargo'],dicas:['Vai muito bem no espresso, na moka ou num coado mais forte.','Com leite, vira um café com leite encorpado que não some na xícara.','Use água a 90 ou 92 °C para não amargar.']},
-    n2:{combina:['Pão de queijo','Bolo de chocolate','Cookies com castanhas','Doce de leite'],dicas:['Versátil: vai bem no coado, no espresso e na prensa francesa.','Para começar no coado: 10 g de café para 150 ml de água.','Prove puro antes de adoçar: o blend já tem doçura natural.']},
-    n3:{combina:['Pudim de leite','Bolo de laranja','Biscoito amanteigado','Melão e pera'],dicas:['Brilha no coado de filtro de papel ou de pano.','Água a 92 °C, sem ferver, para preservar a doçura.','Experimente sem açúcar: as notas de caramelo aparecem sozinhas.']},
-    n4:{combina:['Torta de limão','Frutas amarelas frescas','Iogurte com granola','Bolo de milho'],dicas:['Prefira métodos de filtro (V60, Chemex, Kalita) para destacar a acidez.','Deixe esfriar um pouco: as frutas ficam mais claras perto dos 60 °C.','Fica excelente gelado, coado direto sobre o gelo.']},
-    n5:{combina:['Cheesecake de frutas vermelhas','Brownie','Chocolate ao leite','Morangos frescos'],dicas:['Coado em V60 ou Hario realça as frutas vermelhas.','Moagem média-fina e cerca de 3 minutos de extração são um bom começo.','Na prensa francesa, o corpo fica mais redondo.']},
-    n7:{combina:['Chocolate 70%','Queijos curados','Frutas secas e castanhas','Sobremesas com especiarias'],dicas:['Tome puro, em xícara pequena e aos poucos: é um café de degustação.','Métodos de filtro mostram melhor as notas licorosas.','Bom para fechar um jantar, no lugar da sobremesa.']},
-    'kit-drip':{combina:[],dicas:[...DRIP,'Prove um de cada linha em dias diferentes para descobrir o seu preferido.']},
-    drip:{combina:[],dicas:DRIP}
-  };
   (DD.cafes||[]).forEach(c=>{
     if(!c.apresentacao)c.apresentacao=AP[c.id]||apresentacaoDaLinha(c)||null;
-    if(!c.harmoniza)c.harmoniza=HA[c.id]||{combina:[],dicas:[]};
+    if(!c.harmoniza)c.harmoniza={combina:[],dicas:[]};  /* 01/12 (Edu): começa em branco, o dono preenche */
     if(!c.etiqueta)c.etiqueta={conteudo:'',validade:'6 meses após a data de torra'};
   });
   if(DD.site){
@@ -1448,6 +1436,8 @@ if(D.cupons&&!D.cupons.some(c=>c.embalagem))D.cupons.splice(1,0,{codigo:'AMIGO5'
 {const b=(D.cupons||[]).find(c=>c.codigo==='BEMVINDO10');if(b&&b.primeira==null)b.primeira=true} /* 16/11: BEMVINDO10 só na 1ª compra */
 /* 01/12 (Edu): o café já vem torrado; no pedido ele é moído. "Torrando" virou "Moendo" */
 (D.pedidos||[]).forEach(p=>{if(p.status==='torrando')p.status='moendo'});
+/* 01/12 (Edu): sem rascunho de harmonização; limpa uma vez o que ficou guardado no aparelho */
+if(!Banco.ligado()&&D.site&&!D.site.haBranco){(D.cafes||[]).forEach(c=>c.harmoniza={combina:[],dicas:[]});D.site.haBranco=true}
 if(D.site&&D.site.aviso&&D.site.aviso.texto==='Frete grátis acima de R$ 200 · Torra fresca toda segunda-feira')D.site.aviso.texto='Frete grátis acima de R$ 200 · Torra fresca toda semana';
 if(D.site&&D.site.heroFoto==='/img/benni-lata.jpg')D.site.heroFoto='/img/benni-kraft.jpg';
 /* 14/11: topo passa a explicar as linhas de sabor */

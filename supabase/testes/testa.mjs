@@ -62,7 +62,7 @@ await espera('2 cupons, 4 posts, 2 planos, 1 produtor', () => q('select (select 
 console.log('Visitante (anon):');
 await espera('vê os cafés publicados', () => como('anon', null, () => q('select count(*)::int n from cafes')), r => r[0].n === 11 || JSON.stringify(r));
 await espera('vê os textos do site', () => como('anon', null, () => q('select count(*)::int n from conteudo_site')), r => r[0].n === 1 || JSON.stringify(r));
-await espera('lê apresentação, harmonização e etiqueta dos cafés', () => como('anon', null, () => q(`select apresentacao->>'faixa' f, jsonb_array_length(harmonizacao->'dicas') d, etiqueta->>'validade' v from cafes where id='n4'`)), r => (r[0].f === 'Frutas Amarelas' && r[0].d === 3 && /6 meses/.test(r[0].v)) || JSON.stringify(r));
+await espera('lê apresentação, harmonização e etiqueta dos cafés', () => como('anon', null, () => q(`select apresentacao->>'faixa' f, jsonb_array_length(harmonizacao->'dicas') d, etiqueta->>'validade' v from cafes where id='n4'`)), r => (r[0].f === 'Frutas Amarelas' && r[0].d === 0 && /6 meses/.test(r[0].v)) || JSON.stringify(r));
 await espera('lê os títulos da inicial', () => como('anon', null, () => q(`select jsonb_array_length(dados->'titulos') n, dados#>>'{aviso,texto}' a from conteudo_site`)), r => (r[0].n === 8 && /toda semana/.test(r[0].a)) || JSON.stringify(r));
 await esperaErro('não lê clientes', () => como('anon', null, () => q('select * from clientes')), 'permission denied');
 await esperaErro('não lê pedidos', () => como('anon', null, () => q('select * from pedidos')), 'permission denied');
