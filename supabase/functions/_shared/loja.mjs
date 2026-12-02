@@ -115,6 +115,9 @@ const MOTIVOS = {
   cc_rejected_other_reason: 'O banco recusou o cartão sem dizer o motivo. Tente outro cartão ou pague com Pix.',
   pending_contingency: 'Estamos processando o pagamento. Em até 2 dias úteis você recebe a confirmação por e-mail.',
   pending_review_manual: 'O pagamento está em análise. Em até 2 dias úteis você recebe a confirmação por e-mail.',
+  // nomes da API de Orders (02/12, vistos no modo de teste)
+  in_process: 'O pagamento está em análise. Em até 2 dias úteis você recebe a confirmação por e-mail.',
+  rejected_by_issuer: 'O banco do cartão recusou a compra. Tente outro cartão ou pague com Pix.',
 };
 // O status_detail da API de Orders vem sem o prefixo "cc_rejected_" (ex. "insufficient_amount").
 export const motivoMP = (detalhe) => {

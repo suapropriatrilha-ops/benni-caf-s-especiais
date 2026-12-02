@@ -49,6 +49,8 @@ confere('nenhuma transportadora atende: motivo claro', !!r.erro && r.opcoes.leng
 confere('motivo de recusa em português (saldo)', motivoMP('cc_rejected_insufficient_amount').includes('saldo'));
 confere('recusa desconhecida ainda diz o que fazer', motivoMP('cc_rejected_xyz').includes('Pix'));
 confere('recusa no formato da API de Orders (sem prefixo)', motivoMP('insufficient_amount').includes('saldo'));
+confere('em análise (Orders) diz que está em análise, não que foi recusado', motivoMP('in_process').includes('análise') && !motivoMP('in_process').includes('não foi aprovado'));
+confere('recusa do banco (Orders) tem mensagem própria', motivoMP('rejected_by_issuer').includes('banco do cartão'));
 // API de Orders (02/12)
 const cp = corpoOrder({ pedido: { id: 1005, total: 115.89 }, cliente: { nome: 'Bia de Souza', email: 'Bia@X.com', cpf: '123.456.789-09' }, pagamento: 'pix' });
 const pp = cp.transactions.payments[0];
