@@ -2288,11 +2288,15 @@ async function montaCartao(){
 /* o pedido recém-criado fica guardado na aba: recarregar a página não perde o Pix nem o obrigado */
 function guardaPedido(p){try{sessionStorage.setItem('benni_pedido',JSON.stringify({id:p.id,chave:p.chave}))}catch(e){}}
 function pedidoGuardado(id){try{const p=JSON.parse(sessionStorage.getItem('benni_pedido')||'null');return p&&String(p.id)===String(id)?p:null}catch(e){return null}}
-let _pixT=null;
+let _pixT=null,_pixN=0;
 function acompanhaPix(){
   clearTimeout(_pixT);
   if(!location.hash.startsWith('#/checkout')||CHK.etapa!=='pix'||!CHK.pedido)return;
   _pixT=setTimeout(async()=>{
+    /* 02/12: rede de segurança. A cada 3 voltas (~12 s) pede ao servidor para conferir
+       a order no Mercado Pago, caso o aviso dele tenha se perdido. Falhar aqui não
+       atrapalha: a consulta ao banco logo abaixo continua. */
+    if(++_pixN%3===2){try{await Banco.funcao('pix-conferir',{pedido:CHK.pedido.id,chave:CHK.pedido.chave})}catch(e){}}
     try{
       const s=await Banco.statusPedido(CHK.pedido.id,CHK.pedido.chave);
       if(s&&['pago','moendo','enviado','entregue'].includes(s.status)){PAGO_LOJA={...s,chave:CHK.pedido.chave};concluiLoja('');return}

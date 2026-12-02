@@ -85,14 +85,21 @@ Teste no navegador, nos dois modos e com um Supabase falso:
 
 ## Loja online: frete (Melhor Envio) e pagamento (Mercado Pago) — 01/12
 
-Três Edge Functions públicas em `supabase/functions/` (regras comuns em `_shared/loja.mjs`,
-testadas em `testes/testa-loja.mjs`):
+Quatro Edge Functions públicas em `supabase/functions/` (regras comuns em `_shared/loja.mjs`,
+testadas em `testes/testa-loja.mjs`). **Desde 02/12 o pagamento usa a API de Orders** do Mercado
+Pago (`/v1/orders`), porque a de Payments está marcada como "será descontinuada". `lerOrder`
+traduz o status da order para o vocabulário que `registrar_pagamento_mp` já entendia.
 
 | Função | O que faz | Sem as chaves |
 |---|---|---|
 | `frete` | Recalcula o carrinho no banco e cota no Melhor Envio | Tabela por região, marcada como estimativa |
-| `checkout` | Confere tudo de novo, cria o pedido "aguardando" e o pagamento (Pix ou cartão) | Responde "pagamento ainda não foi ligado" (503), sem criar pedido |
-| `mp-webhook` | Aviso do Mercado Pago: confere a assinatura, consulta o pagamento na API e só então marca pago/cancelado | Recusa (503) |
+| `checkout` | Confere tudo de novo, cria o pedido "aguardando" e a order (Pix ou cartão) | Responde "pagamento ainda não foi ligado" (503), sem criar pedido |
+| `mp-webhook` | Aviso do Mercado Pago (evento **Order**): confere a assinatura, consulta a order na API e só então marca pago/cancelado | Recusa (503) |
+| `pix-conferir` | **Rede de segurança do Pix**: a tela do QR chama a cada ~12 s com número + chave do pedido; consulta a order e registra se já decidiu. Pix confirma mesmo se o aviso do MP se perder | Não faz nada; a tela segue perguntando ao banco |
+
+Testado de verdade no modo de teste em 02/12: cartão APRO (pago), OTHE (cancelado com motivo),
+CONT (em análise) e Pix (QR gerado; aprovado e confirmado pela `pix-conferir`). Para Pix de teste
+aprovar sozinho, o nome do comprador começa com **APRO**; para cartão, o nome no cartão é APRO/OTHE/CONT.
 
 Publicar: `supabase functions deploy <nome> --no-verify-jwt --project-ref zzdwukfjpnrppuzfxafu`.
 
@@ -107,7 +114,7 @@ supabase secrets set --project-ref zzdwukfjpnrppuzfxafu \
 
 # Mercado Pago — Suas integrações › criar aplicação › Credenciais de TESTE
 supabase secrets set --project-ref zzdwukfjpnrppuzfxafu MP_ACCESS_TOKEN=TEST-...
-#   Webhooks: URL https://zzdwukfjpnrppuzfxafu.supabase.co/functions/v1/mp-webhook , evento "Pagamentos";
+#   Webhooks: URL https://zzdwukfjpnrppuzfxafu.supabase.co/functions/v1/mp-webhook , evento "Order (Mercado Pago)", na aba de TESTE e depois na de produção;
 #   a "assinatura secreta" que ele mostra vai em:
 supabase secrets set --project-ref zzdwukfjpnrppuzfxafu MP_WEBHOOK_SECRET=...
 ```
