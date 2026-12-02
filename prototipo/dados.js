@@ -22,10 +22,10 @@
 /* Preencher quando o projeto Supabase existir (Settings › API).
    A chave aqui é a PUBLICÁVEL (anon/publishable), que é pública por natureza.
    Nunca colocar a service_role/secret neste arquivo. */
-const BANCO_CFG = { url: '', chave: '' };
+const BANCO_CFG = { url: 'https://zzdwukfjpnrppuzfxafu.supabase.co', chave: 'sb_publishable_bN_QRmb04DdjWQPjcJHoKg_RNvYGE8E' };
 /* Chave PÚBLICA do Mercado Pago (Credenciais › Public key). Liga o formulário de cartão.
    Vazia = o site oferece só Pix. Nunca colocar aqui o Access Token. */
-const MP_PUBLICA = '';
+const MP_PUBLICA = 'APP_USR-253e6447-5f7f-45fe-9145-fc3871d37038';
 
 window.Banco = (() => {
   const forcaDemo = /[?&]modo=demo\b/.test(location.search);

@@ -44,11 +44,14 @@ async function novaPagina(banco) {
   pg.on('pageerror', e => erros.push(e.message));
   pg.on('console', m => { if (m.type() === 'error' && !/gravação recusada|ação recusada|função checkout recusou|função conta-codigo recusou|Failed to load resource/.test(m.text())) erros.push('console: ' + m.text()); });
   await pg.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
+  /* 02/12: o dados.js do site já vem ligado no banco real. O teste troca a linha inteira
+     (vazia no modo demonstração, Supabase falso no modo banco) e nunca toca o banco de verdade. */
+  await pg.route('**/dados.js', async r => {
+    const cfg = banco ? "{ url: 'https://fake.supabase.co', chave: 'sb_publishable_fake' }" : "{ url: '', chave: '' }";
+    const txt = fs.readFileSync(path.join(RAIZ, 'dados.js'), 'utf8').replace(/const BANCO_CFG = \{[^}]*\};/, `const BANCO_CFG = ${cfg};`).replace(/const MP_PUBLICA = '[^']*';/, "const MP_PUBLICA = '';");
+    r.fulfill({ contentType: 'text/javascript', body: txt });
+  });
   if (banco) {
-    await pg.route('**/dados.js', async r => {
-      const txt = fs.readFileSync(path.join(RAIZ, 'dados.js'), 'utf8').replace("const BANCO_CFG = { url: '', chave: '' };", "const BANCO_CFG = { url: 'https://fake.supabase.co', chave: 'sb_publishable_fake' };");
-      r.fulfill({ contentType: 'text/javascript', body: txt });
-    });
     await pg.route(/cdn\.jsdelivr\.net\/npm\/@supabase/, r => r.fulfill({ contentType: 'text/javascript', body: `window.__SEED=${JSON.stringify(SEED)};\n${MOCK}` }));
   }
   return { pg, erros, ctx };

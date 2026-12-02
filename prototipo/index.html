@@ -1345,7 +1345,7 @@ const TITULOS_PADRAO=[
   'Muitos sabores, e o tamanho do pedido quem decide é você.',
   'Escolha o sabor. O tamanho do pedido fica por sua conta.'
 ];
-const FRASES_LINHA_PADRAO={classicos:['Clássicos Brasileiros','Robusta, blend ou arábica, de todo dia'],frutados:['Frutados','Vivo, fresco, que acorda'],fermentados:['Intenso e licoroso','Complexo, para tomar com calma']};
+const FRASES_LINHA_PADRAO={classicos:['Clássicos Brasileiros','Robusta, blend ou arábica, de todo dia'],frutados:['Frutados','Vivo, fresco, que acorda'],fermentados:['Fermentados','Complexo, para tomar com calma']};
 function apresentacaoDaLinha(c){
   /* para quem não tem texto próprio: o texto do Gerson em LINHAS[].dif (17/11) */
   const l=LINHAS.find(x=>x.id===c.perfil);if(!l||!l.dif)return null;
@@ -1371,6 +1371,8 @@ function conteudoPadrao(DD){
   if(DD.site){
     if(!Array.isArray(DD.site.titulos)||!DD.site.titulos.length)DD.site.titulos=[...TITULOS_PADRAO];
     if(!DD.site.frasesLinha)DD.site.frasesLinha=JSON.parse(JSON.stringify(FRASES_LINHA_PADRAO));
+    /* 02/12: quem já tinha o protótipo guardado com o título antigo */
+    const fe=DD.site.frasesLinha.fermentados;if(fe&&fe[0]==='Intenso e licoroso')fe[0]='Fermentados';
   }
   return DD;
 }
@@ -1758,7 +1760,8 @@ function pgInicio2(){
 }
 
 /* ===== Modelo 3 da inicial (16/11): escolha pelo sabor, caixa de 4 e gaveta do carrinho ===== */
-let M3={linha:null,cafe:null,moagem:'Em grão',peso:PESO_INI,gaveta:false,ultimo:null};
+/* 02/12: a inicial abre sempre nos Clássicos Brasileiros, no Nº 1 (pedido do Edu). */
+let M3={linha:'classicos',cafe:'n1',moagem:'Em grão',peso:PESO_INI,gaveta:false,ultimo:null};
 /* 30/11: título da inicial alterna a cada vez que a página é aberta (em ordem, não sorteado).
    Escolhido uma vez por carregamento, para não trocar enquanto a pessoa clica. Lista em docs/ideias-titulo-inicial.md. */
 /* 01/12: títulos e frases das linhas vêm do Site no painel (D.site.titulos / D.site.frasesLinha).
