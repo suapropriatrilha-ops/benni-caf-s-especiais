@@ -2277,9 +2277,9 @@ async function montaCartao(){
       callbacks:{
         onReady(){},
         onError(e){console.error('[Benni] formulário do cartão:',e)},
-        onSubmit:(dados)=>new Promise((ok,nao)=>{
+        onSubmit:(dados,extra)=>new Promise((ok,nao)=>{
           const f=document.getElementById('form-loja');lerFormLoja(f);
-          fecharLoja('cartao',{token:dados.token,payment_method_id:dados.payment_method_id,issuer_id:dados.issuer_id,installments:dados.installments}).then(v=>v?ok():nao()).catch(nao);
+          fecharLoja('cartao',{token:dados.token,payment_method_id:dados.payment_method_id,issuer_id:dados.issuer_id,installments:dados.installments,tipo:(extra&&extra.paymentTypeId)||dados.payment_type_id||'credit_card'}).then(v=>v?ok():nao()).catch(nao);
         })
       }
     });

@@ -116,41 +116,66 @@ const MOTIVOS = {
   pending_contingency: 'Estamos processando o pagamento. Em até 2 dias úteis você recebe a confirmação por e-mail.',
   pending_review_manual: 'O pagamento está em análise. Em até 2 dias úteis você recebe a confirmação por e-mail.',
 };
-export const motivoMP = (detalhe) =>
-  MOTIVOS[detalhe] || (String(detalhe || '').startsWith('cc_rejected') ? MOTIVOS.cc_rejected_other_reason : 'O pagamento não foi aprovado. Tente outro cartão ou pague com Pix.');
+// O status_detail da API de Orders vem sem o prefixo "cc_rejected_" (ex. "insufficient_amount").
+export const motivoMP = (detalhe) => {
+  const d = String(detalhe || '');
+  return MOTIVOS[d] || MOTIVOS['cc_rejected_' + d] || (d.startsWith('cc_rejected') ? MOTIVOS.cc_rejected_other_reason : 'O pagamento não foi aprovado. Tente outro cartão ou pague com Pix.');
+};
 
-// Data de validade do Pix no formato que o Mercado Pago pede (horário de Brasília).
-export function expiraEm(minutos, agora = new Date()) {
-  const t = new Date(agora.getTime() + minutos * 60000 - 3 * 3600000);
-  return t.toISOString().replace('Z', '-03:00');
-}
-
-export function corpoPagamento({ pedido, cliente, pagamento, cartao, notificacao }) {
+// 02/12: API de Orders do Mercado Pago (POST /v1/orders), no lugar da de Payments,
+// que o MP marcou como "será descontinuada". Uma order por pedido, com um pagamento só.
+// Valores vão como texto com 2 casas ("115.89"); total_amount = soma dos pagamentos.
+const reais = (v) => (Math.round(Number(v) * 100) / 100).toFixed(2);
+export function corpoOrder({ pedido, cliente, pagamento, cartao }) {
   const [primeiro, ...resto] = String(cliente.nome).trim().split(/\s+/);
+  const valor = reais(pedido.total);
   const payer = {
     email: String(cliente.email).trim().toLowerCase(), first_name: primeiro, last_name: resto.join(' ') || primeiro,
     identification: { type: 'CPF', number: soDig(cliente.cpf) },
   };
-  const base = {
-    transaction_amount: Number(pedido.total),
-    description: `Pedido #${pedido.id} · Benni Cafés`,
-    external_reference: String(pedido.id),
-    notification_url: notificacao,
-    statement_descriptor: 'BENNI CAFES',
-    payer,
-  };
-  if (pagamento === 'pix') return { ...base, payment_method_id: 'pix', date_of_expiration: expiraEm(30) };
+  const metodo = pagamento === 'pix'
+    ? { id: 'pix', type: 'bank_transfer' }
+    : {
+        id: cartao.payment_method_id, type: cartao.tipo === 'debit_card' ? 'debit_card' : 'credit_card',
+        token: cartao.token, installments: Math.min(Math.max(Number(cartao.installments) || 1, 1), 3),
+        statement_descriptor: 'BENNI CAFES',
+      };
+  const pag = { amount: valor, payment_method: metodo };
+  if (pagamento === 'pix') pag.expiration_time = 'PT30M';   // mínimo aceito pelo MP; o banco cancela o pedido aos 35 min
   return {
-    ...base,
-    token: cartao.token, payment_method_id: cartao.payment_method_id,
-    issuer_id: cartao.issuer_id ? Number(cartao.issuer_id) : undefined,
-    installments: Math.min(Math.max(Number(cartao.installments) || 1, 1), 3),
+    type: 'online', processing_mode: 'automatic',
+    total_amount: valor, external_reference: String(pedido.id),
+    description: `Pedido #${pedido.id} · Benni Cafés`,
+    payer, transactions: { payments: [pag] },
+  };
+}
+
+// Order → o vocabulário que registrar_pagamento_mp entende (o mesmo da API antiga).
+const STATUS_ORDER = {
+  processed: 'approved', action_required: 'pending', processing: 'in_process', created: 'in_process',
+  failed: 'rejected', canceled: 'cancelled', expired: 'cancelled', refunded: 'refunded', charged_back: 'charged_back',
+};
+export function lerOrder(o, agora = new Date()) {
+  const p = o?.transactions?.payments?.[0] || {};
+  const pm = p.payment_method || {};
+  const status = STATUS_ORDER[o?.status] || STATUS_ORDER[p.status] || 'pending';
+  const pago = Number(o?.total_paid_amount);
+  return {
+    mpId: String(o?.id || ''), status, statusOrder: o?.status || '',
+    detalhe: p.status_detail || o?.status_detail || '',
+    valor: pago > 0 ? pago : Number(o?.total_amount ?? p.amount ?? 0),
+    metodo: pm.id === 'pix' ? 'pix' : (pm.id || ''),
+    pedido: Number(o?.external_reference),
+    pix: pm.id === 'pix' ? {
+      copia_cola: pm.qr_code || '', qr_base64: pm.qr_code_base64 || '', link: pm.ticket_url || '',
+      expira: p.date_of_expiration || pm.date_of_expiration || new Date(agora.getTime() + 30 * 60000).toISOString(),
+    } : null,
   };
 }
 
 // Assinatura do aviso (x-signature: "ts=...,v1=..."). Manifesto oficial:
 // "id:<data.id>;request-id:<x-request-id>;ts:<ts>;" (partes ausentes saem).
-export async function assinaturaValida(segredo, xSignature, xRequestId, dataId, toleranciaSeg = 0, agora = Date.now()) {
+export async function assinaturaValida(segredo, xSignature, xRequestId, dataId, toleranciaSeg = 0, agora = Date.now(), minusculas = true) {
   if (!segredo || !xSignature) return false;
   const partes = Object.fromEntries(String(xSignature).split(',').map((p) => p.split('=').map((s) => s.trim())));
   if (!partes.ts || !partes.v1) return false;
@@ -158,7 +183,7 @@ export async function assinaturaValida(segredo, xSignature, xRequestId, dataId, 
     const ts = Number(partes.ts) > 1e12 ? Number(partes.ts) : Number(partes.ts) * 1000;
     if (Math.abs(agora - ts) > toleranciaSeg * 1000) return false;
   }
-  const id = /^[a-z0-9]+$/i.test(String(dataId ?? '')) ? String(dataId).toLowerCase() : dataId;
+  const id = minusculas && /^[a-z0-9]+$/i.test(String(dataId ?? '')) ? String(dataId).toLowerCase() : dataId;
   let manifesto = '';
   if (id) manifesto += `id:${id};`;
   if (xRequestId) manifesto += `request-id:${xRequestId};`;

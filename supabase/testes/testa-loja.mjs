@@ -1,7 +1,7 @@
 // Testa as regras das Edge Functions (supabase/functions/_shared/loja.mjs) no Node,
 // com o Melhor Envio simulado. Uso: cd supabase/testes && npm test
 import crypto from 'node:crypto';
-import { aplicaGratis, assinaturaValida, corpoPagamento, cotar, expiraEm, freteTabela, montarProdutos, motivoMP, opcoesME, emailCodigo, enviarEmail, emailPedido, drenarEmails } from '../functions/_shared/loja.mjs';
+import { aplicaGratis, assinaturaValida, corpoOrder, cotar, lerOrder, freteTabela, montarProdutos, motivoMP, opcoesME, emailCodigo, enviarEmail, emailPedido, drenarEmails } from '../functions/_shared/loja.mjs';
 
 let ok = 0, falhas = 0;
 const confere = (n, c, info) => { if (c) { ok++; console.log('  ✓', n); } else { falhas++; console.log('  ✗', n, info !== undefined ? '→ ' + JSON.stringify(info).slice(0, 300) : ''); } };
@@ -48,11 +48,32 @@ confere('nenhuma transportadora atende: motivo claro', !!r.erro && r.opcoes.leng
 
 confere('motivo de recusa em português (saldo)', motivoMP('cc_rejected_insufficient_amount').includes('saldo'));
 confere('recusa desconhecida ainda diz o que fazer', motivoMP('cc_rejected_xyz').includes('Pix'));
-confere('Pix expira em 30 min no horário de Brasília', expiraEm(30, new Date('2026-12-01T15:00:00Z')) === '2026-12-01T12:30:00.000-03:00', expiraEm(30, new Date('2026-12-01T15:00:00Z')));
-const cp = corpoPagamento({ pedido: { id: 1005, total: 115.89 }, cliente: { nome: 'Bia de Souza', email: 'Bia@X.com', cpf: '123.456.789-09' }, pagamento: 'pix', notificacao: 'https://h/mp-webhook' });
-confere('corpo do Pix: valor do pedido, referência e CPF só números', cp.transaction_amount === 115.89 && cp.external_reference === '1005' && cp.payment_method_id === 'pix' && cp.payer.identification.number === '12345678909' && cp.payer.last_name === 'de Souza' && cp.payer.email === 'bia@x.com', cp);
-const cc = corpoPagamento({ pedido: { id: 1, total: 10 }, cliente: { nome: 'Ana', email: 'a@b.c', cpf: '1' }, pagamento: 'cartao', cartao: { token: 'tok', payment_method_id: 'visa', issuer_id: '25', installments: 12 } });
-confere('cartão: usa só o token e limita a 3 parcelas', cc.token === 'tok' && cc.installments === 3 && cc.issuer_id === 25 && !('card_number' in cc), cc);
+confere('recusa no formato da API de Orders (sem prefixo)', motivoMP('insufficient_amount').includes('saldo'));
+// API de Orders (02/12)
+const cp = corpoOrder({ pedido: { id: 1005, total: 115.89 }, cliente: { nome: 'Bia de Souza', email: 'Bia@X.com', cpf: '123.456.789-09' }, pagamento: 'pix' });
+const pp = cp.transactions.payments[0];
+confere('order do Pix: online, automática, valor em texto, referência e CPF só números',
+  cp.type === 'online' && cp.processing_mode === 'automatic' && cp.total_amount === '115.89' && pp.amount === '115.89' && cp.external_reference === '1005'
+  && pp.payment_method.id === 'pix' && pp.payment_method.type === 'bank_transfer' && pp.expiration_time === 'PT30M'
+  && cp.payer.identification.number === '12345678909' && cp.payer.last_name === 'de Souza' && cp.payer.email === 'bia@x.com', cp);
+confere('valor redondo vai com 2 casas', corpoOrder({ pedido: { id: 1, total: 10 }, cliente: { nome: 'A', email: 'a@b.c', cpf: '1' }, pagamento: 'pix' }).total_amount === '10.00');
+const cc = corpoOrder({ pedido: { id: 1, total: 10 }, cliente: { nome: 'Ana', email: 'a@b.c', cpf: '1' }, pagamento: 'cartao', cartao: { token: 'tok', payment_method_id: 'visa', issuer_id: '25', installments: 12 } });
+const cm = cc.transactions.payments[0].payment_method;
+confere('cartão: só o token, crédito por padrão, limita a 3 parcelas, sem validade de Pix',
+  cm.token === 'tok' && cm.id === 'visa' && cm.type === 'credit_card' && cm.installments === 3 && !('expiration_time' in cc.transactions.payments[0]) && !JSON.stringify(cc).includes('card_number'), cc);
+confere('cartão de débito vai como debit_card', corpoOrder({ pedido: { id: 1, total: 10 }, cliente: { nome: 'A', email: 'a@b.c', cpf: '1' }, pagamento: 'cartao', cartao: { token: 't', payment_method_id: 'debelo', tipo: 'debit_card' } }).transactions.payments[0].payment_method.type === 'debit_card');
+
+const ordPix = { id: 'ORD01ABC', status: 'action_required', status_detail: 'waiting_transfer', external_reference: '1005', total_amount: '115.89', total_paid_amount: '0.00',
+  transactions: { payments: [{ id: 'PAY01', status: 'action_required', status_detail: 'waiting_transfer', amount: '115.89', payment_method: { id: 'pix', type: 'bank_transfer', qr_code: '000201...', qr_code_base64: 'iVBOR', ticket_url: 'https://mp/t' } }] } };
+const lp = lerOrder(ordPix, new Date('2026-12-02T15:00:00Z'));
+confere('order de Pix aguardando: pendente, com QR, pedido e prazo', lp.status === 'pending' && lp.mpId === 'ORD01ABC' && lp.pedido === 1005 && lp.metodo === 'pix' && lp.valor === 115.89
+  && lp.pix.copia_cola === '000201...' && lp.pix.qr_base64 === 'iVBOR' && lp.pix.link === 'https://mp/t' && lp.pix.expira === '2026-12-02T15:30:00.000Z', lp);
+const la = lerOrder({ ...ordPix, status: 'processed', status_detail: 'accredited', total_paid_amount: '115.89' });
+confere('order processada vira aprovado com o valor pago', la.status === 'approved' && la.valor === 115.89, la);
+const ordCartao = (st, det) => ({ id: 'ORD02', status: st, status_detail: det, external_reference: '7', total_amount: '50.00',
+  transactions: { payments: [{ status: st, status_detail: det, payment_method: { id: 'master', type: 'credit_card' } }] } });
+confere('cartão recusado: rejected com o motivo do pagamento', lerOrder(ordCartao('failed', 'insufficient_amount')).status === 'rejected' && lerOrder(ordCartao('failed', 'insufficient_amount')).detalhe === 'insufficient_amount' && !lerOrder(ordCartao('failed', 'x')).pix);
+confere('em análise vira in_process; cancelada e estornada mantêm o sentido', lerOrder(ordCartao('processing', 'in_process')).status === 'in_process' && lerOrder(ordCartao('canceled', 'expired')).status === 'cancelled' && lerOrder(ordCartao('refunded', 'refunded')).status === 'refunded' && lerOrder(ordCartao('charged_back', 'in_process')).status === 'charged_back');
 
 // assinatura do aviso, calculada como o Mercado Pago faz
 const SEG = 'segredo-de-teste', ts = String(Date.now());
@@ -61,6 +82,10 @@ confere('assinatura certa é aceita', await assinaturaValida(SEG, `ts=${ts},v1=$
 confere('assinatura com outro id é recusada', !(await assinaturaValida(SEG, `ts=${ts},v1=${v1}`, 'req-1', '999')));
 confere('segredo errado é recusado', !(await assinaturaValida('outro', `ts=${ts},v1=${v1}`, 'req-1', '123456')));
 confere('sem cabeçalho é recusado', !(await assinaturaValida(SEG, null, 'req-1', '123456')));
+const vOrd = crypto.createHmac('sha256', SEG).update(`id:ord01abc;request-id:req-2;ts:${ts};`).digest('hex');
+confere('id de order (ORD...) vai em minúsculas no manifesto', await assinaturaValida(SEG, `ts=${ts},v1=${vOrd}`, 'req-2', 'ORD01ABC'));
+const vOrdM = crypto.createHmac('sha256', SEG).update(`id:ORD01ABC;request-id:req-2;ts:${ts};`).digest('hex');
+confere('segunda tentativa com o id como veio', !(await assinaturaValida(SEG, `ts=${ts},v1=${vOrdM}`, 'req-2', 'ORD01ABC')) && await assinaturaValida(SEG, `ts=${ts},v1=${vOrdM}`, 'req-2', 'ORD01ABC', 0, Date.now(), false));
 confere('aviso velho é recusado com tolerância', !(await assinaturaValida(SEG, `ts=${ts},v1=${v1}`, 'req-1', '123456', 300, Date.now() + 3600e3)));
 
 console.log('E-mail do código:');

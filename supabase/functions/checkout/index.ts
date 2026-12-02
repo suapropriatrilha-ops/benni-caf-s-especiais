@@ -1,13 +1,13 @@
 // Fechamento da compra. Público (compra sem conta).
 //  1. confere tudo de novo no banco (preço, estoque, cupom) e cota o frete de novo
 //  2. cria o pedido "aguardando" (criar_pedido_site)
-//  3. cria o pagamento no Mercado Pago: Pix (devolve o QR) ou cartão (o número
-//     do cartão nunca passa por aqui: chega só o token gerado pelo formulário
-//     do próprio Mercado Pago no navegador)
+//  3. cria a order no Mercado Pago (API de Orders desde 02/12): Pix (devolve o QR)
+//     ou cartão (o número do cartão nunca passa por aqui: chega só o token gerado
+//     pelo formulário do próprio Mercado Pago no navegador)
 //  4. registra a resposta (registrar_pagamento_mp): cartão aprovado já vira "pago";
 //     o Pix fica aguardando o aviso (mp-webhook).
 import { createClient } from 'npm:@supabase/supabase-js@2';
-import { corpoPagamento, cors, cotar, emailsEmSegundoPlano, motivoMP, resposta, soDig } from '../_shared/loja.mjs';
+import { corpoOrder, cors, cotar, emailsEmSegundoPlano, lerOrder, motivoMP, resposta, soDig } from '../_shared/loja.mjs';
 
 const URL_SB = Deno.env.get('SUPABASE_URL')!;
 const sb = createClient(URL_SB, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } });
@@ -56,36 +56,42 @@ Deno.serve(async (req) => {
     if (ePed) return resposta(400, { erro: ePed.message }, cab);
     pedido = ped;
 
-    // 3) pagamento
-    const corpo = corpoPagamento({ pedido: ped, cliente, pagamento, cartao, notificacao: `${URL_SB}/functions/v1/mp-webhook` });
-    const r = await fetch('https://api.mercadopago.com/v1/payments', {
+    // 3) pagamento: uma order com um pagamento só
+    const r = await fetch('https://api.mercadopago.com/v1/orders', {
       method: 'POST',
       headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json', 'X-Idempotency-Key': `benni-${ped.id}-${pagamento}` },
-      body: JSON.stringify(corpo),
+      body: JSON.stringify(corpoOrder({ pedido: ped, cliente, pagamento, cartao })),
       signal: AbortSignal.timeout(20000),
     });
-    const pg = await r.json().catch(() => ({}));
-    if (!r.ok || !pg.id) {
-      console.error('[checkout] Mercado Pago recusou a criação:', r.status, JSON.stringify(pg).slice(0, 500));
-      await sb.rpc('registrar_pagamento_mp', { p_pedido: ped.id, p_mp_id: `falha-${ped.id}`, p_status: 'cancelled', p_detalhe: String(pg.message || r.status), p_valor: ped.total, p_metodo: pagamento });
+    const resp = await r.json().catch(() => ({}));
+    // cartão recusado pode voltar como erro HTTP com a order dentro (status "failed")
+    const o = resp?.id ? resp : (resp?.data?.id ? resp.data : null);
+    if (!o) {
+      console.error('[checkout] Mercado Pago recusou a criação:', r.status, JSON.stringify(resp).slice(0, 800));
+      const det = String(resp?.errors?.[0]?.code || resp?.message || r.status).slice(0, 200);
+      await sb.rpc('registrar_pagamento_mp', { p_pedido: ped.id, p_mp_id: `falha-${ped.id}`, p_status: 'cancelled', p_detalhe: det, p_valor: ped.total, p_metodo: pagamento });
       const msg = pagamento === 'cartao' ? 'O Mercado Pago não aceitou os dados do cartão. Confira e tente de novo, ou pague com Pix.' : 'Não deu para gerar o Pix agora. Tente de novo em instantes.';
-      return resposta(502, { erro: msg, detalhe: pg.message || null }, cab);
+      return resposta(502, { erro: msg, detalhe: det }, cab);
     }
+    const l = lerOrder(o);
 
     // 4) registra o que o Mercado Pago respondeu (cartão costuma vir decidido na hora)
     const { data: resultado } = await sb.rpc('registrar_pagamento_mp', {
-      p_pedido: ped.id, p_mp_id: String(pg.id), p_status: pg.status, p_detalhe: pg.status_detail || '',
-      p_valor: pg.transaction_amount, p_metodo: pg.payment_method_id || pagamento,
+      p_pedido: ped.id, p_mp_id: l.mpId, p_status: l.status, p_detalhe: l.detalhe,
+      p_valor: l.valor, p_metodo: l.metodo || pagamento,
     });
 
-    if (pg.status === 'approved') emailsEmSegundoPlano(sb, (k) => Deno.env.get(k));   // "Pedido confirmado" (cartão)
-    const base = { pedido: { id: ped.id, chave: ped.chave, total: ped.total }, status: pg.status, resultado };
+    if (l.status === 'approved') emailsEmSegundoPlano(sb, (k) => Deno.env.get(k));   // "Pedido confirmado" (cartão)
+    const base = { pedido: { id: ped.id, chave: ped.chave, total: ped.total }, status: l.status, resultado };
     if (pagamento === 'pix') {
-      const t = pg.point_of_interaction?.transaction_data || {};
-      return resposta(200, { ...base, pix: { copia_cola: t.qr_code, qr_base64: t.qr_code_base64, link: t.ticket_url, expira: pg.date_of_expiration } }, cab);
+      if (!l.pix?.copia_cola) {
+        console.error('[checkout] order de Pix sem QR:', JSON.stringify(o).slice(0, 800));
+        return resposta(502, { erro: 'Não deu para gerar o Pix agora. Tente de novo em instantes.', detalhe: l.statusOrder }, cab);
+      }
+      return resposta(200, { ...base, pix: l.pix }, cab);
     }
-    if (pg.status === 'rejected') return resposta(200, { ...base, erro: motivoMP(pg.status_detail) }, cab);
-    if (pg.status !== 'approved') return resposta(200, { ...base, aviso: motivoMP(pg.status_detail) }, cab);
+    if (l.status === 'rejected' || l.status === 'cancelled') return resposta(200, { ...base, erro: motivoMP(l.detalhe) }, cab);
+    if (l.status !== 'approved') return resposta(200, { ...base, aviso: motivoMP(l.detalhe) }, cab);
     return resposta(200, base, cab);
   } catch (e) {
     console.error('[checkout] falhou:', e, 'pedido:', pedido?.id);
