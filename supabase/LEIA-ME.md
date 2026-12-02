@@ -8,7 +8,10 @@ Já feito em 01/12: as 5 migrations aplicadas (`db push`), cadastro aberto desli
 senha mínima de 10, endereço do site e redirecionamento em `config.toml`
 (enviado com `supabase config push`). Conferido pela API pública: o visitante lê o
 catálogo e é barrado em clientes, em gravação no catálogo e nas funções do painel.
-Falta a partir do passo 3 abaixo.
+Feito em 02/12: passos 3, 4 e 6. O dono (Gerson) tem conta no Auth e está em `admins`, com a
+senha provisória entregue fora do repo. O site está **ligado no banco** (`BANCO_CFG`), e a Public
+Key do Mercado Pago está em `MP_PUBLICA`. `MP_ACCESS_TOKEN` e `MP_WEBHOOK_SECRET` estão nos
+segredos. Os testes de navegador trocam as duas linhas sozinhos e nunca tocam o banco real.
 
 ⚠️ **`supabase config push` manda o `config.toml` inteiro.** Valor que não está no arquivo
 volta ao padrão local, e esse padrão é mais frouxo que o do projeto (em 01/12 ele desligou
