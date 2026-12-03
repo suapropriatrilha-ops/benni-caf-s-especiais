@@ -398,6 +398,8 @@ console.log('Modo banco (Supabase falso):');
   confere('página do pedido: data completa, quem comprou, entrega, valores e histórico da etiqueta', det.includes('Pedido #1043') && det.includes('Quem comprou') && det.includes(nome) && det.includes('Entrega') && det.includes('Total pago pelo cliente') && det.includes('Postado na transportadora') && det.includes('Etiqueta paga'));
   confere('página do pedido mantém os botões do cartão (etiqueta)', !!(await pg.$('#etq-1043')));
   if (process.env.PRINTS) await print(pg, 'pedido-detalhe');
+  await pg.goto(BASE + '/#/admin/financeiro'); await pg.waitForSelector('.tab');
+  confere('Financeiro: etiqueta paga entra como saída automática', (await pg.textContent('#app')).includes('Etiqueta do pedido #1043'));
 
   // tela Envios
   await pg.goto(BASE + '/#/admin/envios');

@@ -120,7 +120,7 @@ window.Banco = (() => {
     ]);
     const [clientes, assinaturas, cupons, pedidos, avise, lanc, movs, pagProb, envios] = priv;
     /* etiqueta ativa de cada pedido (a mais nova que não foi cancelada nem expirou) */
-    const envioDe = id => { const e = envios.find(x => Number(x.pedido_id) === Number(id) && x.status !== 'cancelada' && x.status !== 'expirada'); return e ? { meId: e.me_id, status: e.status, preco: num(e.preco), servico: e.servico_nome || '', rastreio: e.rastreio || '', rastreioUrl: e.rastreio_url || '', credito: e.credito || null } : null; };
+    const envioDe = id => { const e = envios.find(x => Number(x.pedido_id) === Number(id) && x.status !== 'cancelada' && x.status !== 'expirada'); return e ? { meId: e.me_id, status: e.status, preco: num(e.preco), servico: e.servico_nome || '', rastreio: e.rastreio || '', rastreioUrl: e.rastreio_url || '', credito: e.credito || null, criadoEm: e.criado_em || null } : null; };
 
     if (!site.length) throw Object.assign(new Error('conteudo_site está vazio: as migrations de dados iniciais não rodaram.'), { code: 'PGRST205' });
     const s = site[0], dados = s.dados || {};

@@ -3652,7 +3652,7 @@ function admEnvios(){
     <section class="painel"><h2>Quem envia</h2>${falha(ENV.cfg,'os dados da loja')}
       <p class="sub" style="margin:-4px 0 12px">Sai como remetente na etiqueta e é o ponto de partida do frete.</p>
       <form id="form-rem" onsubmit="event.preventDefault();envSalvarRem(this)"><div class="grade">
-        ${campo('nome','Nome de quem envia','required')}${campo('documento','CPF ou CNPJ','required inputmode="numeric"')}${campo('telefone','Telefone (a transportadora exige)','required inputmode="tel"')}${campo('email','E-mail','type="email"')}
+        ${campo('nome','Nome de quem envia','required')}${campo('documento','CPF ou CNPJ','required inputmode="numeric"')}${campo('telefone','Telefone','required inputmode="tel"')}${campo('email','E-mail','type="email"')}
         ${campo('cep','CEP','required inputmode="numeric"')}${campo('rua','Rua','required')}${campo('numero','Número')}${campo('complemento','Complemento')}
         ${campo('bairro','Bairro','required')}${campo('cidade','Cidade','required')}${campo('uf','UF','required maxlength="2"')}
       </div><button class="btn btn-cafe btn-pq" style="margin-top:12px">Salvar dados da loja</button></form></section>
@@ -4076,8 +4076,10 @@ function mesRef(off){const d=new Date();return new Date(d.getFullYear(),d.getMon
 function noMes(iso,ref){const d=new Date(iso);return d.getMonth()===ref.getMonth()&&d.getFullYear()===ref.getFullYear()}
 function movimentosFin(){
   const site=D.pedidos.filter(p=>!['cancelado','aguardando'].includes(p.status)).map(p=>({id:'p'+p.id,data:p.data,tipo:'entrada',canal:p.origem==='clube'?'clube':'site',clienteId:p.clienteId,valor:p.total,descricao:`Pedido #${p.id} · ${p.itens.map(i=>i.qtd+'× '+(cafeP(i.cafeId)?.nome||'')).join(', ')}`,auto:true}));
+  /* 03/12: etiqueta paga no Melhor Envio é custo da loja; sem isto o frete cobrado do cliente entrava como receita e o custo sumia */
+  const etq=D.pedidos.filter(p=>p.envio&&p.envio.status!=='carrinho'&&p.envio.preco>0).map(p=>({id:'e'+p.id,data:p.envio.criadoEm||p.data,tipo:'saida',categoria:'Frete e Correios',valor:p.envio.preco,descricao:'Etiqueta do pedido #'+p.id+(p.envio.servico?' · '+p.envio.servico:''),auto:true}));
   const man=(D.lancamentos||[]).map(l=>({...l,descricao:l.descricao||(l.itens||[]).map(i=>i.qtd+'× '+(cafeP(i.cafeId)?.nome||'')).join(', ')}));
-  return [...site,...man].sort((a,b)=>new Date(b.data)-new Date(a.data));
+  return [...site,...etq,...man].sort((a,b)=>new Date(b.data)-new Date(a.data));
 }
 const veioDoInsta=m=>m.canal==='instagram'||(m.clienteId&&cliP(m.clienteId)?.origem==='instagram');
 const nomeMov=m=>m.clienteId?(cliP(m.clienteId)?.nome||''):(m.nome||'');
