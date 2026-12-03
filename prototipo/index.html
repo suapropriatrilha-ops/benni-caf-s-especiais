@@ -2236,7 +2236,9 @@ function cupomValido(cod,sub){
 }
 function contas(){
   const sub=D.carrinho.reduce((s,i)=>s+precoIt(i)*i.qtd,0);
-  const cv=cupomValido(CHK.cupom,sub), desc=cv.cupom?cv.desconto:0, base=sub-desc;
+  /* loja real: o desconto vem do servidor (o visitante não lê a tabela de cupons) */
+  const srv=lojaReal()&&CHK.cupom&&CHK.orc&&CHK.orc.cupom===CHK.cupom?CHK.orc:null;
+  const cv=lojaReal()?(srv?{cupom:{codigo:srv.cupom},desconto:+srv.desconto||0}:{}):cupomValido(CHK.cupom,sub), desc=cv.cupom?cv.desconto:0, base=sub-desc;
   const frete=CHK.frete==null?null:(lojaReal()?CHK.frete.valor:(base>=FRETE_GRATIS?0:CHK.frete.valor)); /* na loja real o servidor já aplicou o frete grátis */
   return{sub,desc,base,frete,total:base+(frete||0),cupom:cv.cupom||null};
 }
@@ -2256,8 +2258,17 @@ function blocoResumo(botao){
     ${botao}</aside>`;
 }
 function calcFrete(cep){if(lojaReal())return cotaLoja(cep);const f=freteCep(cep);CHK.cep=cep;if(f.erro){CHK.erroCep=f.erro;CHK.frete=null}else{CHK.erroCep='';CHK.frete=f}atualizar()}
-function aplicaCupom(cod){const k=contas();const cv=cupomValido(cod,k.sub);CHK.cupom=cv.erro?'':cod.trim().toUpperCase();CHK.erroCupom=cv.erro||'';if(cv.cupom)toast(`Cupom ${cv.cupom.codigo} aplicado.`);if(lojaReal()&&CHK.cep)return cotaLoja(CHK.cep);atualizar()}
-function mudaQtd(i,d){const it=D.carrinho[i],c=cafeP(it.cafeId);it.qtd+=d;if(it.qtd>c.estoque){it.qtd=c.estoque;toast(`Temos só ${c.estoque} pacotes desse café agora.`)}if(it.qtd<=0)D.carrinho.splice(i,1);salvar();if(lojaReal()&&CHK.cep&&D.carrinho.length)return cotaLoja(CHK.cep);atualizar()}
+/* loja real: confere o cupom no servidor; com CEP, a cotação já traz o desconto */
+function confereCupomLoja(cod){
+  cod=String(cod||'').trim().toUpperCase();
+  if(!cod){CHK.cupom='';CHK.erroCupom='';CHK.orc=null;if(CHK.cep)return cotaLoja(CHK.cep);return atualizar()}
+  CHK.erroCupom='';
+  return Banco.funcao('frete',{itens:itensServidor(),cupom:cod,email:(CHK.dados&&CHK.dados.email)||null})
+    .then(r=>{const novo=CHK.cupom!==r.cupom;CHK.cupom=r.cupom||'';CHK.orc=r;if(novo&&r.cupom)toast(`Cupom ${r.cupom} aplicado.`);if(CHK.cep)return cotaLoja(CHK.cep);atualizar()})
+    .catch(e=>{CHK.cupom='';CHK.orc=null;CHK.erroCupom=e.message;if(CHK.cep)return cotaLoja(CHK.cep);atualizar()});
+}
+function aplicaCupom(cod){if(lojaReal())return confereCupomLoja(cod);const k=contas();const cv=cupomValido(cod,k.sub);CHK.cupom=cv.erro?'':cod.trim().toUpperCase();CHK.erroCupom=cv.erro||'';if(cv.cupom)toast(`Cupom ${cv.cupom.codigo} aplicado.`);if(lojaReal()&&CHK.cep)return cotaLoja(CHK.cep);atualizar()}
+function mudaQtd(i,d){const it=D.carrinho[i],c=cafeP(it.cafeId);it.qtd+=d;if(it.qtd>c.estoque){it.qtd=c.estoque;toast(`Temos só ${c.estoque} pacotes desse café agora.`)}if(it.qtd<=0)D.carrinho.splice(i,1);salvar();if(lojaReal()&&CHK.cep&&D.carrinho.length)return cotaLoja(CHK.cep);if(lojaReal()&&CHK.cupom&&D.carrinho.length)return confereCupomLoja(CHK.cupom);atualizar()}
 /* ============ Loja de verdade (modo banco, 01/12) ============
    Frete pelo servidor (Melhor Envio, ou a tabela da loja enquanto ele não está ligado)
    e pagamento pelo Mercado Pago: Pix com QR de verdade e cartão no formulário seguro
@@ -2272,7 +2283,7 @@ function cotaLoja(cep){
   if(n.length!==8){CHK.erroCep='O CEP precisa ter 8 números.';CHK.frete=null;CHK.opcoes=null;atualizar();return}
   CHK.cotando=true;CHK.erroCep='';atualizar();
   Banco.funcao('frete',{cep:n,itens:itensServidor(),cupom:CHK.cupom||null,email:(CHK.dados&&CHK.dados.email)||null,opcoes:extrasFrete()})
-    .then(r=>{CHK.opcoes=r.opcoes||[];CHK.estimativa=!!r.estimativa;CHK.opcionais=r.opcionais||null;if(r.extras)CHK.extras=r.extras;const igual=CHK.frete&&CHK.opcoes.find(o=>o.id===CHK.frete.id);CHK.frete=igual||CHK.opcoes[0]||null})
+    .then(r=>{CHK.orc=r;if(CHK.cupom&&r.cupom!==CHK.cupom){CHK.erroCupom='O cupom deixou de valer para este carrinho.';CHK.cupom=''}CHK.opcoes=r.opcoes||[];CHK.estimativa=!!r.estimativa;CHK.opcionais=r.opcionais||null;if(r.extras)CHK.extras=r.extras;const igual=CHK.frete&&CHK.opcoes.find(o=>o.id===CHK.frete.id);CHK.frete=igual||CHK.opcoes[0]||null})
     .catch(e=>{CHK.frete=null;CHK.opcoes=null;CHK.erroCep=e.message})
     .finally(()=>{CHK.cotando=false;atualizar()});
 }

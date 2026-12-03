@@ -44,7 +44,7 @@ async function novaPagina(banco) {
   const pg = await ctx.newPage();
   const erros = [];
   pg.on('pageerror', e => erros.push(e.message));
-  pg.on('console', m => { if (m.type() === 'error' && !/gravação recusada|ação recusada|função checkout recusou|função conta-codigo recusou|função envios recusou|rpc salvar_envio_config|rpc salvar_embalagens|Failed to load resource/.test(m.text())) erros.push('console: ' + m.text()); });
+  pg.on('console', m => { if (m.type() === 'error' && !/gravação recusada|ação recusada|função checkout recusou|função conta-codigo recusou|função envios recusou|função frete recusou: 400 .erro: Não encontramos o cupom|rpc salvar_envio_config|rpc salvar_embalagens|Failed to load resource/.test(m.text())) erros.push('console: ' + m.text()); });
   await pg.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
   /* 02/12: o dados.js do site já vem ligado no banco real. O teste troca a linha inteira
      (vazia no modo demonstração, Supabase falso no modo banco) e nunca toca o banco de verdade. */
@@ -159,7 +159,12 @@ console.log('Modo banco (Supabase falso):');
   const chamadas = [];
   let modoCheckout = 'desligado';
   let ofereceAviso = false;   // painel › Envios: o que a loja oferece ao cliente
-  await pg.route('**/functions/v1/frete', async r => { const b = JSON.parse(r.request().postData()); chamadas.push({ f: 'frete', b }); const ar = b.opcoes && b.opcoes.aviso && ofereceAviso ? 6.5 : 0; r.fulfill({ contentType: 'application/json', body: JSON.stringify({ opcoes: [{ id: '1', nome: 'PAC', empresa: 'Correios', valor: 21.4 + ar, prazo: 6 }, { id: '2', nome: 'SEDEX', empresa: 'Correios', valor: 35.9 + ar, prazo: 2 }], estimativa: false, subtotal: 106.66, desconto: 0, base: 106.66, gratis: false, opcionais: { aviso: ofereceAviso, mao_propria: false } }) }); });
+  await pg.route('**/functions/v1/frete', async r => { const b = JSON.parse(r.request().postData()); chamadas.push({ f: 'frete', b });
+    const cup = b.cupom ? String(b.cupom).toUpperCase() : null;
+    if (cup && cup !== 'BEMVINDO10') return r.fulfill({ status: 400, contentType: 'application/json', body: JSON.stringify({ erro: `Não encontramos o cupom ${cup}. Confira se digitou certinho.` }) });
+    const desc = cup ? 10.67 : 0;
+    if (!b.cep) return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ subtotal: 106.66, desconto: desc, base: 106.66 - desc, cupom: cup, gratis: false }) });
+    const ar = b.opcoes && b.opcoes.aviso && ofereceAviso ? 6.5 : 0; r.fulfill({ contentType: 'application/json', body: JSON.stringify({ opcoes: [{ id: '1', nome: 'PAC', empresa: 'Correios', valor: 21.4 + ar, prazo: 6 }, { id: '2', nome: 'SEDEX', empresa: 'Correios', valor: 35.9 + ar, prazo: 2 }], estimativa: false, subtotal: 106.66, desconto: desc, base: 106.66 - desc, cupom: cup, gratis: false, opcionais: { aviso: ofereceAviso, mao_propria: false } }) }); });
   await pg.route('**/functions/v1/checkout', async r => {
     const b = JSON.parse(r.request().postData()); chamadas.push({ f: 'checkout', b });
     if (modoCheckout === 'desligado') return r.fulfill({ status: 503, contentType: 'application/json', body: JSON.stringify({ codigo: 'mp_desligado', erro: 'O pagamento pelo site ainda não foi ligado. Fale com a gente pelo WhatsApp para fechar seu pedido.' }) });
@@ -169,9 +174,17 @@ console.log('Modo banco (Supabase falso):');
   await pg.route('**/viacep.com.br/**', r => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ logradouro: 'Avenida Paulista', bairro: 'Bela Vista', localidade: 'São Paulo', uf: 'SP' }) }));
   await pg.evaluate(() => { D.carrinho = [{ cafeId: 'n4', qtd: 2, peso: 250, moagem: 'Moído' }]; });
   await pg.goto(BASE + '/#/carrinho'); await pg.waitForSelector('.resumo input[name=cep]');
+  // cupom na loja real: conferido pelo servidor (o visitante não lê a tabela de cupons)
+  await pg.evaluate(() => { D.cupons = []; });
+  await pg.fill('.resumo input[name=cupom]', 'xyz'); await pg.click('.resumo form.linha-form:has(input[name=cupom]) button'); await espera(300);
+  confere('cupom errado: o motivo do servidor aparece no carrinho', (await pg.textContent('.resumo')).includes('Não encontramos o cupom XYZ'), await pg.textContent('.resumo'));
+  await pg.fill('.resumo input[name=cupom]', 'bemvindo10'); await pg.click('.resumo form.linha-form:has(input[name=cupom]) button'); await espera(300);
+  confere('cupom certo sem CEP: desconto vem do servidor mesmo sem a lista de cupons', chamadas.some(c => c.f === 'frete' && !c.b.cep && c.b.cupom === 'BEMVINDO10') && await pg.evaluate(() => Math.abs(contas().desc - 10.67) < 0.01) && (await pg.textContent('.resumo')).includes('Cupom BEMVINDO10'), await pg.textContent('.resumo'));
+  await pg.fill('.resumo input[name=cupom]', ''); await pg.click('.resumo form.linha-form:has(input[name=cupom]) button'); await espera(200);
+  confere('apagar o cupom tira o desconto', await pg.evaluate(() => contas().desc === 0 && CHK.cupom === ''));
   await pg.fill('.resumo input[name=cep]', '01310-100'); await pg.click('.resumo form.linha-form button');
   await pg.waitForSelector('.frete-op');
-  const fr = chamadas.find(c => c.f === 'frete');
+  const fr = chamadas.find(c => c.f === 'frete' && c.b.cep);
   confere('frete vai ao servidor só com o que comprar (sem preço)', fr && fr.b.cep === '01310100' && fr.b.itens[0].cafe_id === 'n4' && fr.b.itens[0].peso === 250 && !('preco' in fr.b.itens[0]), fr);
   confere('mostra PAC e SEDEX e já escolhe o mais barato', (await pg.$$('.frete-op')).length === 2 && await pg.evaluate(() => CHK.frete.id === '1'));
   await pg.click('.frete-op:nth-child(2) input'); await espera(100);
