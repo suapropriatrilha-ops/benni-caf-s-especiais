@@ -2,7 +2,7 @@
 // com Melhor Envio e banco simulados. Uso: cd supabase/testes && npm test
 import { createHmac } from 'node:crypto';
 import { processarAviso } from '../functions/_shared/envio.mjs';
-import { agencias, atualizarEnvios, cancelarEtiquetas, conferirPagamento, gerarEtiquetas, pagarEtiquetas, imprimirEtiquetas, linkCarrinho, saldo, servicos } from '../functions/_shared/envio-acoes.mjs';
+import { agencias, opcoesDoPedido, atualizarEnvios, cancelarEtiquetas, conferirPagamento, gerarEtiquetas, pagarEtiquetas, imprimirEtiquetas, linkCarrinho, saldo, servicos } from '../functions/_shared/envio-acoes.mjs';
 
 let ok = 0, falhas = 0;
 const confere = (n, c, info) => { if (c) { ok++; console.log('  ✓', n); } else { falhas++; console.log('  ✗', n, info !== undefined ? '→ ' + JSON.stringify(info).slice(0, 400) : ''); } };
@@ -256,6 +256,23 @@ console.log('Revisão final (03/12):');
   const r = await pagarEtiquetas([1054, 1055], { me, db, cfg: {} });
   const ck = chamadas.find((c) => c.cam.endsWith('/checkout'));
   confere('pagar em lote não paga etiqueta de pedido cancelado', r.pago === true && ck.corpo.orders.join() === 'u-k', ck && ck.corpo);
+}
+
+console.log('Escolher transportadora para pedido cotado pela tabela:');
+{
+  const db = bancoFalso([ped(1060, { entrega: { ...ped(1).entrega, servico: { id: 'tabela', nome: 'Entrega padrão' } } })]);
+  const COT2 = [{ id: 1, name: 'PAC', company: { name: 'Correios' }, error: 'Transportadora não atende este trecho.' }, { id: 3, name: '.Package', company: { name: 'Jadlog' }, price: '15.28', custom_price: '15.28', delivery_time: 4 }, { id: 4, name: '.Com', company: { name: 'Jadlog' }, price: '15.40', delivery_time: 3 }];
+  const { me, chamadas } = meFalso({ 'POST /api/v2/me/shipment/calculate': COT2 });
+  const r = await opcoesDoPedido(1060, { me, db, cfg: { remetente: REM, servicos: [] } });
+  confere('lista só as que atendem o CEP, com preço e prazo', r.ok && r.lista.length === 2 && r.lista[0].id === 3 && r.lista[0].empresa === 'Jadlog' && r.lista[0].preco === 15.28 && r.lista[0].prazo === 4, r);
+  confere('cota do CEP da loja para o do pedido', chamadas[0].corpo.from.postal_code === '08771910' && chamadas[0].corpo.to.postal_code === '01310100', chamadas[0].corpo);
+  const r2 = await opcoesDoPedido(1060, { me, db, cfg: { remetente: REM, servicos: [4] } });
+  confere('respeita as transportadoras ligadas na tela Envios', r2.ok && r2.lista.length === 1 && r2.lista[0].id === 4, r2);
+  const m3 = meFalso({ 'POST /api/v2/me/shipment/calculate': [COT2[0]] });
+  const r3 = await opcoesDoPedido(1060, { me: m3.me, db, cfg: { remetente: REM, servicos: [] } });
+  confere('nenhuma atende: diz isso com o motivo do Melhor Envio', !r3.ok && /Nenhuma transportadora/.test(r3.erro) && /não atende este trecho/.test(r3.erro), r3);
+  const r4 = await opcoesDoPedido(1060, { me, db, cfg: { remetente: {} } });
+  confere('sem a loja preenchida: pede para preencher Envios', !r4.ok && /Envios/.test(r4.erro), r4);
 }
 
 console.log(`\n${ok} ok · ${falhas} falha(s)`);

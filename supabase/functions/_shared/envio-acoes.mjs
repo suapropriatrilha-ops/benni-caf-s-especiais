@@ -250,3 +250,30 @@ export async function atualizarEnvios(deps) {
   }
   return { conferidos: lista.length, mudaram, erros };
 }
+
+// ---------------------------------------------------------------- escolher transportadora
+// Pedido cotado pela tabela da loja (sem transportadora): cota agora e devolve só as que
+// atendem o CEP, entre as ligadas na tela Envios (cfg.servicos vazio = todas).
+export async function opcoesDoPedido(id, deps) {
+  const rem = deps.cfg.remetente;
+  if (!remetentePronto(rem)) return { ok: false, erro: SEM_LOJA };
+  const [{ p }] = await lerPedidos([id], deps);
+  if (!p) return { ok: false, erro: `Pedido #${id} não encontrado.` };
+  const ent = p.entrega || {}, opcoes = ent.servico?.opcoes || {};
+  const cot = await deps.me('POST', '/api/v2/me/shipment/calculate', {
+    from: { postal_code: soDig(rem.cep) }, to: { postal_code: soDig(ent.cep) },
+    products: montarProdutos(p.itens, p.embalagens || {}),
+    options: { receipt: !!opcoes.aviso, own_hand: !!opcoes.mao_propria },
+  });
+  if (!cot.ok) return { ok: false, erro: cot.erro };
+  const ligadas = (deps.cfg.servicos || []).map(Number);
+  const todas = (Array.isArray(cot.dados) ? cot.dados : []).filter((s) => !ligadas.length || ligadas.includes(Number(s.id)));
+  const lista = todas.filter((s) => !s.error && Number(s.custom_price ?? s.price) > 0).map((s) => ({
+    id: Number(s.id), nome: s.name, empresa: s.company?.name || '', preco: Number(s.custom_price ?? s.price), prazo: Number(s.custom_delivery_time ?? s.delivery_time) || null,
+  })).sort((a, b) => a.preco - b.preco);
+  if (!lista.length) {
+    const motivos = [...new Set(todas.map((s) => s.error).filter(Boolean))].join(' ');
+    return { ok: false, erro: `Nenhuma transportadora atende o CEP do pedido #${id}.${motivos ? ' Melhor Envio: ' + motivos : ''}` };
+  }
+  return { ok: true, lista };
+}

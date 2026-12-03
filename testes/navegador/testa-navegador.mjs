@@ -274,6 +274,8 @@ console.log('Modo banco (Supabase falso):');
     const corpo = JSON.parse(r.request().postData() || '{}');
     chamadasEnvios.push({ ...corpo, auth: r.request().headers()['authorization'] });
     const resp = (o) => r.fulfill({ contentType: 'application/json', body: JSON.stringify(o) });
+    if (corpo.acao === 'gerar' && corpo.pedidos[0] === 1045) return resp({ resultados: [corpo.servico_id ? { pedido: 1045, ok: true, envio: { me_id: 'u-1045', status: 'carrinho', preco: 15.28 } } : { pedido: 1045, ok: false, codigo: 'sem_servico', erro: 'Pedido #1045: escolha a transportadora.' }] });
+    if (corpo.acao === 'opcoes') return resp({ ok: true, lista: [{ id: 3, nome: '.Package', empresa: 'Jadlog', preco: 15.28, prazo: 4 }, { id: 4, nome: '.Com', empresa: 'Jadlog', preco: 15.4, prazo: 1 }] });
     if (corpo.acao === 'gerar' && corpo.pedidos[0] === 1044) return resp({ resultados: [{ pedido: 1044, ok: false, erro: 'Falta ou está errado: CPF do cliente.' }] });
     if (corpo.acao === 'gerar') { await pg.evaluate(() => window.__T.envios.push({ id: 'e1', pedido_id: 1043, me_id: 'u-1043', status: 'carrinho', preco: 18.4, servico_nome: 'Jadlog .Package', rastreio: '', rastreio_url: '', credito: null, criado_em: new Date().toISOString() })); return resp({ resultados: [{ pedido: 1043, ok: true, envio: { me_id: 'u-1043', status: 'carrinho', preco: 18.4 } }] }); }
     if (corpo.acao === 'pagar') return resp({ pago: false, falta: 8.4, saldo: 10, pix: { valor: 8.4, copia_cola: 'PIXCOPIAECOLA', qr_url: '', link: '', expira: '2099-12-04T09:55:45' } });
@@ -286,8 +288,8 @@ console.log('Modo banco (Supabase falso):');
     const cid = '22222222-2222-4222-8222-222222222222';
     window.__T.envios = window.__T.envios || [];
     window.__T.clientes.push({ id: cid, nome: 'Caio Lima', email: 'caio@teste.com', cidade: 'São Paulo', uf: 'SP', origem: 'site', criado_em: '2026-12-01T10:00:00Z' });
-    for (const id of [1043, 1044]) {
-      window.__T.pedidos.push({ id, cliente_id: cid, status: 'pago', origem: 'avulso', pagamento: 'Pix', criado_em: '2026-12-03T10:00:00Z', subtotal: 53.33, desconto: 0, frete: 0, total: 53.33, rastreio: '', entrega: { cep: '01310100', servico: { id: '3', nome: '.Package', empresa: 'Jadlog' } } });
+    for (const id of [1043, 1044, 1045]) {
+      window.__T.pedidos.push({ id, cliente_id: cid, status: 'pago', origem: 'avulso', pagamento: 'Pix', criado_em: '2026-12-03T10:00:00Z', subtotal: 53.33, desconto: 0, frete: 0, total: 53.33, rastreio: '', entrega: { cep: '01310100', servico: id === 1045 ? { id: 'tabela', nome: 'Entrega padrão' } : { id: '3', nome: '.Package', empresa: 'Jadlog' } } });
       (window.__T.pedido_itens = window.__T.pedido_itens || []).push({ id: id * 10, pedido_id: id, cafe_id: 'n4', qtd: 1, peso: 250, moagem: 'Moído', preco_unit: 53.33 });
     }
     window.__semRecarregar = true; window.ETQ_CONF_MS = 150;
@@ -311,6 +313,15 @@ console.log('Modo banco (Supabase falso):');
   confere('quando o crédito cai, a janela fecha sozinha e o card passa a "Imprimir etiqueta"', (await toastTxt(pg)).includes('paga') && chamadasEnvios.some(c => c.acao === 'pagar_conferir'), await toastTxt(pg));
   await pg.click('#etq-1044 button:has-text("Gerar etiqueta")'); await espera(400);
   confere('erro do Melhor Envio aparece no toast com o motivo', (await toastTxt(pg)).includes('CPF do cliente'), await toastTxt(pg));
+  await pg.click('#etq-1045 button:has-text("Gerar etiqueta")');
+  await pg.waitForSelector('#janela-etq.on input[name=etq-serv]');
+  await print(pg, 'etq-escolher');
+  const jan = await pg.textContent('#janela-etq');
+  confere('pedido cotado pela tabela: a janela lista as transportadoras que atendem o CEP, com preço e prazo', jan.includes('15,28') && jan.includes('4 dias úteis') && jan.includes('1 dia útil') && chamadasEnvios.some(c => c.acao === 'opcoes' && c.pedidos.join() === '1045'), jan);
+  await pg.check('#janela-etq input[value="4"]');
+  await pg.click('#janela-etq button:has-text("Gerar etiqueta")'); await espera(400);
+  const ult = chamadasEnvios.filter(c => c.acao === 'gerar').pop();
+  confere('"Gerar etiqueta" na janela gera com a escolhida e não reabre a janela', ult.servico_id === 4 && !(await pg.$('#janela-etq.on')) && (await toastTxt(pg)).includes('#1045'), { ult, toast: await toastTxt(pg) });
   await pg.click('#ped-1043 .acao button.btn-txt:has-text("Cancelar")'); await espera(150);
   confere('cancelar pedido com etiqueta paga avisa e oferece cancelar a etiqueta junto', (await pg.textContent('#ped-1043')).includes('não cancela a etiqueta') && !!(await pg.$('#ped-1043 button:has-text("Cancelar etiqueta também")')));
   await pg.evaluate(() => { CONF = null; ETQ_SEL.add(1043); ETQ_SEL.add(1044); atualizar(); });
@@ -332,7 +343,7 @@ console.log('Modo banco (Supabase falso):');
   await pg.fill('#form-emb [name="250_peso"]', '0,32'); await pg.click('#form-emb button.btn-cafe'); await espera(300);
   confere('medidas da embalagem salvas', await pg.evaluate(() => __log.some(l => l.rpc === 'salvar_embalagens' && String(l.args.p['250'].peso) === '0.32')));
   await pg.evaluate(async () => {
-    window.__T.pedidos = window.__T.pedidos.filter(p => p.id !== 1043 && p.id !== 1044); window.__T.envios = [];
+    window.__T.pedidos = window.__T.pedidos.filter(p => p.id !== 1043 && p.id !== 1044 && p.id !== 1045); window.__T.envios = [];
     window.__T.clientes = window.__T.clientes.filter(c => c.email !== 'caio@teste.com'); await Banco.recarregar(); ir('#/admin');
   });
   await espera(200);

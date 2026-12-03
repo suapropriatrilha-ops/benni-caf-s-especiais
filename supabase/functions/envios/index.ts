@@ -8,7 +8,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 import { cors, lerConfigEnvio, resposta } from '../_shared/loja.mjs';
 import { meChamar } from '../_shared/envio.mjs';
 import {
-  agencias, cancelarEtiquetas, conferirPagamento, gerarEtiquetas, imprimirEtiquetas, linkCarrinho, pagarEtiquetas, saldo, servicos,
+  agencias, cancelarEtiquetas, opcoesDoPedido, conferirPagamento, gerarEtiquetas, imprimirEtiquetas, linkCarrinho, pagarEtiquetas, saldo, servicos,
 } from '../_shared/envio-acoes.mjs';
 
 const sb = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } });
@@ -46,7 +46,8 @@ Deno.serve(async (req) => {
   try {
     const corpo = await req.json().catch(() => ({}));
     const pedidos: number[] = (Array.isArray(corpo.pedidos) ? corpo.pedidos : []).map(Number).filter((n: number) => Number.isInteger(n) && n > 0).slice(0, 50);
-    const cfg = { remetente: (await lerConfigEnvio(sb)).remetente, ambiente: cfgME().meAmbiente };
+    const conf = await lerConfigEnvio(sb);
+    const cfg = { remetente: conf.remetente, servicos: conf.servicos, ambiente: cfgME().meAmbiente };
     const deps = { me: (m: string, c: string, b?: unknown) => meChamar(cfgME(), m, c, b), db, cfg };
     const exigePedidos = () => { if (!pedidos.length) throw Object.assign(new Error('Escolha ao menos um pedido.'), { status: 400 }); };
 
@@ -56,6 +57,7 @@ Deno.serve(async (req) => {
       case 'cancelar': exigePedidos(); return resposta(200, { resultados: await cancelarEtiquetas(pedidos, deps) }, cab);
       case 'pagar': exigePedidos(); return resposta(200, await pagarEtiquetas(pedidos, deps), cab);
       case 'pagar_conferir': exigePedidos(); return resposta(200, await conferirPagamento(pedidos, deps), cab);
+      case 'opcoes': exigePedidos(); return resposta(200, await opcoesDoPedido(pedidos[0], deps), cab);
       case 'saldo': return resposta(200, await saldo(deps), cab);
       case 'servicos': return resposta(200, await servicos(deps), cab);
       case 'agencias': return resposta(200, await agencias(corpo.empresa, deps), cab);

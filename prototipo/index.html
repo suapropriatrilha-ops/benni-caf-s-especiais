@@ -1553,6 +1553,7 @@ const ICO={
   menu:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',
   folha:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 26C6 13 14 6 27 5c-1 13-8 21-21 21z"/><path d="M6 26 18 14"/></svg>',
   fogo:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4c1 6 8 8 8 15a8 8 0 0 1-16 0c0-4 2-6 4-8 0 3 1 5 3 5 0-5-1-8 1-12z"/></svg>',
+  caminhao:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M13 16V6H2v10h2.6M8.4 16h6.2M13 9h4.5l3.5 3.8V16h-2.6"/><circle cx="6.5" cy="16.5" r="1.9"/><circle cx="16.5" cy="16.5" r="1.9"/></svg>',
   caixa:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 10l12-5 12 5v13l-12 5-12-5z"/><path d="M4 10l12 5 12-5M16 15v13"/></svg>',
   whats:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.4a.5.5 0 0 0 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.1 5.1 0 0 0 1.1 2.7 11.7 11.7 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.2c0-.1-.2-.2-.5-.3z"/></svg>',
   casa:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9H4z"/></svg>',
@@ -3086,7 +3087,7 @@ function contaAss(acao,v){
 }
 
 /* ============ PAINEL DO DONO ============ */
-const MENU_ADM=[['','Início','casa'],['pedidos','Pedidos','lista'],['envios','Envios','caixa'],['clientes','Clientes','gente'],['cafes','Produtos','grao'],['estoque','Estoque','caixa'],['financeiro','Financeiro','dinheiro'],['cupons','Cupons','cupom'],['qr','QR das embalagens','tela'],['instagram','Instagram','insta'],['site','Site','tela']];
+const MENU_ADM=[['','Início','casa'],['pedidos','Pedidos','lista'],['envios','Envios','caminhao'],['clientes','Clientes','gente'],['cafes','Produtos','grao'],['estoque','Estoque','caixa'],['financeiro','Financeiro','dinheiro'],['cupons','Cupons','cupom'],['qr','QR das embalagens','tela'],['instagram','Instagram','insta'],['site','Site','tela']];
 /* 01/12 (Edu): o clube fica separado no menu, porque não vai ser mexido agora */
 const MENU_ADM_DEPOIS=[['assinantes','Assinantes','ciclo'],['cafe-do-mes','Café do mês','estrela']];
 const linkAdm=(atual,abertos)=>([h,t,i])=>`<a href="#/admin${h?'/'+h:''}" ${atual===h?'aria-current="true"':''}>${ICO[i]}${t}${h==='pedidos'&&abertos?`<span class="cont num">${abertos}</span>`:''}</a>`;
@@ -3238,23 +3239,31 @@ function janela(html){
   j.innerHTML=`<div class="janela" role="dialog" aria-modal="true">${html}</div>`;j.classList.add('on');
 }
 function fecharJanela(){clearInterval(ETQ_TIMER);ETQ_TIMER=null;const j=document.getElementById('janela-etq');if(j){j.classList.remove('on');j.innerHTML=''}}
-async function etqGerar(ids,servicoId){
+/* fila: pedidos que ainda esperam a escolha da transportadora (um por vez, cada um tem seu CEP) */
+async function etqGerar(ids,servicoId,fila=[]){
   const r=await etqChamar({acao:'gerar',pedidos:ids,...(servicoId?{servico_id:servicoId}:{})});if(!r)return;
-  const res=r.resultados||[], ok=res.filter(x=>x.ok), ruins=res.filter(x=>!x.ok), semServ=ruins.filter(x=>x.codigo==='sem_servico');
+  const res=r.resultados||[], ok=res.filter(x=>x.ok), ruins=res.filter(x=>!x.ok);
+  /* transportadora escolhida à mão que falhou vira erro na tela, não reabre a janela */
+  const semServ=servicoId?[]:ruins.filter(x=>x.codigo==='sem_servico'), outros=ruins.filter(x=>!semServ.includes(x));
   ok.forEach(x=>ETQ_SEL.delete(x.pedido));
   await Banco.recarregar();
-  if(semServ.length)return etqEscolherServico(semServ.map(x=>x.pedido),semServ.map(x=>x.erro).join(' '),ok.length);
-  toast(ruins.length?(ok.length?`${ok.length} no carrinho. `:'')+ruins.map(x=>x.erro).join(' '):ok.length===1?`Etiqueta do pedido #${ok[0].pedido} no carrinho do Melhor Envio. Falta pagar.`:`${ok.length} etiquetas no carrinho do Melhor Envio. Falta pagar.`);
+  const msg=outros.length?(ok.length?`${ok.length} no carrinho. `:'')+outros.map(x=>x.erro).join(' '):ok.length===1?`Etiqueta do pedido #${ok[0].pedido} no carrinho do Melhor Envio. Falta pagar.`:ok.length?`${ok.length} etiquetas no carrinho do Melhor Envio. Falta pagar.`:'';
+  if(msg)toast(msg);
+  const proximos=[...semServ.map(x=>x.pedido),...fila];
+  if(proximos.length)etqEscolherServico(proximos);
 }
-/* frete pela tabela da loja (sem transportadora) ou transportadora que deixou de atender: o dono escolhe */
-async function etqEscolherServico(ids,motivo,jaFeitos){
-  let falhaServ='';
-  if(!ETQ_SERV){const r=await etqChamar({acao:'servicos'},{silencioso:true});if(r&&r.ok)ETQ_SERV=r.lista;else falhaServ=(r&&r.erro)||'Sem resposta do servidor.'}
-  const lista=ETQ_SERV||[];
-  janela(`<h2>Escolha a transportadora</h2><p class="sub" style="margin:0">${esc(motivo)}</p>${jaFeitos?`<p class="sub" style="margin:0">${jaFeitos} etiqueta${jaFeitos>1?'s foram':' foi'} para o carrinho.</p>`:''}
-    ${lista.length?`<select id="etq-serv" aria-label="Transportadora">${lista.map(s=>`<option value="${s.id}">${esc(s.empresa)} · ${esc(s.nome)}</option>`).join('')}</select>
-    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-cafe btn-pq" onclick="const v=+document.getElementById('etq-serv').value;fecharJanela();etqGerar([${ids.join(',')}],v)">Gerar com esta</button><button class="btn-txt" onclick="fecharJanela()">Agora não</button></div>`
-    :`<p class="sub">Não deu para buscar as transportadoras: ${esc(falhaServ||'o Melhor Envio não devolveu nenhuma.')}</p><button class="btn-txt" onclick="fecharJanela()">Fechar</button>`}`);
+/* Pedido sem transportadora (frete calculado pela tabela da loja, antes do Melhor Envio estar ligado):
+   cota agora e mostra só as que atendem o CEP, com preço e prazo. Nos pedidos novos quem escolhe é o cliente. */
+async function etqEscolherServico(ids){
+  const [id,...resto]=ids;
+  janela(`<h2>Pedido #${id}: escolha a transportadora</h2><p class="sub" style="margin:0">Cotando para o CEP do cliente…</p>`);
+  const r=await etqChamar({acao:'opcoes',pedidos:[id]},{silencioso:true});
+  const pular=resto.length?`<button class="btn-txt" onclick="fecharJanela();etqEscolherServico([${resto.join(',')}])">Pular este pedido</button>`:'';
+  if(!r||!r.ok)return janela(`<h2>Pedido #${id}</h2><p style="margin:0">${esc((r&&r.erro)||'Sem resposta do servidor.')}</p><div style="display:flex;gap:12px;flex-wrap:wrap">${pular}<button class="btn-txt" onclick="fecharJanela()">Fechar</button></div>`);
+  janela(`<h2>Pedido #${id}: escolha a transportadora</h2>
+    <p class="sub" style="margin:0">Este pedido foi feito antes do Melhor Envio estar ligado, então o frete saiu da tabela da loja e o cliente não escolheu transportadora. Estas atendem o CEP dele:</p>
+    <div class="marcas" style="display:flex;flex-direction:column;gap:8px">${r.lista.map((s,i)=>`<label style="display:flex;gap:8px;align-items:center"><input type="radio" name="etq-serv" value="${s.id}" ${i?'':'checked'}>${esc(s.empresa)} · ${esc(s.nome)} · <b>${fmt(s.preco)}</b>${s.prazo?` · ${s.prazo} ${s.prazo>1?'dias úteis':'dia útil'}`:''}</label>`).join('')}</div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center"><button class="btn btn-cafe btn-pq" onclick="const v=+document.querySelector('[name=etq-serv]:checked').value;fecharJanela();etqGerar([${id}],v,[${resto.join(',')}])">Gerar etiqueta</button>${pular}<button class="btn-txt" onclick="fecharJanela()">Agora não</button></div>`);
 }
 async function etqPagar(ids){
   const r=await etqChamar({acao:'pagar',pedidos:ids});if(!r)return;
