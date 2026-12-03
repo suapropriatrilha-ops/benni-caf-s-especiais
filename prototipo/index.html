@@ -3001,7 +3001,7 @@ async function saiContaLoja(){
 const ETAPAS_CONTA=['Pago','Preparando','Postado','Entregue'];
 function etapasConta(p){
   const i={pago:0,moendo:1,enviado:2,entregue:3}[p.status];
-  const url=p.rastreio_url||(p.rastreio?'https://www.melhorrastreio.com.br/rastreio/'+encodeURIComponent(p.rastreio):'');
+  const url=soHttps(p.rastreio_url)||(p.rastreio?'https://www.melhorrastreio.com.br/rastreio/'+encodeURIComponent(p.rastreio):'');
   const ras=p.rastreio?`<span class="sub" style="font-size:.88rem">Rastreio: <b>${esc(p.rastreio)}</b></span>`:'';
   const botao=url&&(p.status==='enviado'||p.status==='entregue')?`<a class="btn btn-linha btn-pq" style="color:var(--cafe)" href="${esc(url)}" target="_blank" rel="noopener">Acompanhar entrega</a>`:'';
   const aviso=p.envio_status==='nao_entregue'?'<span class="sub" style="font-size:.88rem;color:var(--alerta)">A transportadora não conseguiu entregar. Fale com a gente pelo WhatsApp.</span>':'';
@@ -3213,6 +3213,7 @@ function cardPedAdm(p){
    Depois de cada ação a tela relê o banco (Banco.recarregar): aparece sem F5. */
 let ETQ_SEL=new Set(), ETQ_OCUP=false, ETQ_SERV=null, ETQ_TIMER=null;
 const ETQ_ST={carrinho:'No carrinho',paga:'Etiqueta paga',gerada:'Etiqueta gerada',postada:'Postado',entregue:'Entregue',nao_entregue:'Não entregue'};
+const soHttps=u=>/^https:\/\//i.test(String(u||''))?String(u):'';
 const etqLigada=()=>Banco.ligado()&&!ehExemplo(pedidosTela());
 function blocoEtiqueta(p){
   const e=p.envio, des=ETQ_OCUP?' disabled':'';
@@ -3253,11 +3254,13 @@ async function etqGerar(ids,servicoId){
 }
 /* frete pela tabela da loja (sem transportadora) ou transportadora que deixou de atender: o dono escolhe */
 async function etqEscolherServico(ids,motivo,jaFeitos){
-  if(!ETQ_SERV){const r=await etqChamar({acao:'servicos'},{silencioso:true});ETQ_SERV=r&&r.ok?r.lista:[]}
+  let falhaServ='';
+  if(!ETQ_SERV){const r=await etqChamar({acao:'servicos'},{silencioso:true});if(r&&r.ok)ETQ_SERV=r.lista;else falhaServ=(r&&r.erro)||'Sem resposta do servidor.'}
+  const lista=ETQ_SERV||[];
   janela(`<h2>Escolha a transportadora</h2><p class="sub" style="margin:0">${esc(motivo)}</p>${jaFeitos?`<p class="sub" style="margin:0">${jaFeitos} etiqueta${jaFeitos>1?'s foram':' foi'} para o carrinho.</p>`:''}
-    ${ETQ_SERV.length?`<select id="etq-serv" aria-label="Transportadora">${ETQ_SERV.map(s=>`<option value="${s.id}">${esc(s.empresa)} · ${esc(s.nome)}</option>`).join('')}</select>
+    ${lista.length?`<select id="etq-serv" aria-label="Transportadora">${lista.map(s=>`<option value="${s.id}">${esc(s.empresa)} · ${esc(s.nome)}</option>`).join('')}</select>
     <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-cafe btn-pq" onclick="const v=+document.getElementById('etq-serv').value;fecharJanela();etqGerar([${ids.join(',')}],v)">Gerar com esta</button><button class="btn-txt" onclick="fecharJanela()">Agora não</button></div>`
-    :`<p class="sub">Não deu para buscar as transportadoras agora. Tente de novo em instantes.</p><button class="btn-txt" onclick="fecharJanela()">Fechar</button>`}`);
+    :`<p class="sub">Não deu para buscar as transportadoras: ${esc(falhaServ||'o Melhor Envio não devolveu nenhuma.')}</p><button class="btn-txt" onclick="fecharJanela()">Fechar</button>`}`);
 }
 async function etqPagar(ids){
   const r=await etqChamar({acao:'pagar',pedidos:ids});if(!r)return;
@@ -3269,9 +3272,9 @@ function etqJanelaPix(ids,r){
   const pix=r.pix, exp=pix.expira?new Date(pix.expira):null;
   janela(`<h2>Falta crédito na carteira</h2>
     <p style="margin:0">O saldo do Melhor Envio é ${fmt(r.saldo||0)}. Pague este Pix de <b>${fmt(pix.valor)}</b> para completar.</p>
-    ${pix.qr_url?`<img src="${esc(pix.qr_url)}" alt="QR do Pix">`:''}
+    ${soHttps(pix.qr_url)?`<img src="${esc(soHttps(pix.qr_url))}" alt="QR do Pix">`:''}
     <label class="campo" style="margin:0">Pix copia e cola<textarea readonly onclick="this.select()">${esc(pix.copia_cola)}</textarea></label>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn btn-cafe btn-pq" onclick="navigator.clipboard.writeText(${esc(JSON.stringify(pix.copia_cola))}).then(()=>toast('Código copiado.'),()=>toast('Não deu para copiar: selecione o texto e copie.'))">Copiar código</button>${pix.link?`<a class="btn-txt" href="${esc(pix.link)}" target="_blank" rel="noopener">Abrir o Pix</a>`:''}</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn btn-cafe btn-pq" onclick="navigator.clipboard.writeText(${esc(JSON.stringify(pix.copia_cola))}).then(()=>toast('Código copiado.'),()=>toast('Não deu para copiar: selecione o texto e copie.'))">Copiar código</button>${soHttps(pix.link)?`<a class="btn-txt" href="${esc(soHttps(pix.link))}" target="_blank" rel="noopener">Abrir o Pix</a>`:''}</div>
     <p class="sub" style="margin:0">Assim que o crédito cair, a etiqueta é paga sozinha. Pode deixar esta janela aberta.${exp&&!isNaN(exp)?` Vale até ${exp.toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}.`:''}</p>
     <p class="sub" id="etq-pix-status" style="margin:0" aria-live="polite">Esperando o pagamento…</p>
     <button class="btn-txt" onclick="fecharJanela()">Fechar (pago depois pelo botão)</button>`);
@@ -3284,7 +3287,7 @@ function etqJanelaPix(ids,r){
 }
 /* abre a aba antes do pedido ao servidor: depois do await o navegador bloquearia a janela */
 function abaNova(){const w=window.open('','_blank');if(w)w.document.write('<p style="font:16px Arial;padding:24px">Abrindo o Melhor Envio…</p>');return w}
-function etqLevar(w,url){if(w&&!w.closed){w.location.href=url;return}janela(`<h2>Pronto</h2><p style="margin:0">O navegador bloqueou a nova aba.</p><a class="btn btn-cafe btn-pq" href="${esc(url)}" target="_blank" rel="noopener" onclick="fecharJanela()">Abrir no Melhor Envio</a>`)}
+function etqLevar(w,url){url=soHttps(url);if(!url){if(w)w.close();return toast('O Melhor Envio devolveu um endereço inválido.')}if(w&&!w.closed){w.location.href=url;return}janela(`<h2>Pronto</h2><p style="margin:0">O navegador bloqueou a nova aba.</p><a class="btn btn-cafe btn-pq" href="${esc(url)}" target="_blank" rel="noopener" onclick="fecharJanela()">Abrir no Melhor Envio</a>`)}
 async function etqImprimir(ids){
   const w=abaNova(), r=await etqChamar({acao:'imprimir',pedidos:ids});
   if(!r||!r.url){if(w)w.close();if(r)toast(r.erro||'Nenhuma etiqueta pronta para imprimir.');return}
@@ -3298,13 +3301,13 @@ async function etqCancelar(ids,{quieto=false}={}){
   await Banco.recarregar();
   if(ruins.length)toast(ruins.map(x=>x.erro).join(' '));
   else if(!quieto)toast((res.length>1?'Etiquetas canceladas.':'Etiqueta cancelada.')+(estorno?' O valor volta para a carteira do Melhor Envio em até 12 h.':''));
-  return !ruins.length;
+  return ruins.length?false:{estorno};
 }
 async function pedCancelarComEtq(id){
-  if(!await etqCancelar([id],{quieto:true}))return;
+  const c=await etqCancelar([id],{quieto:true});if(!c)return;
   await pedAcao(id,'cancelado');
   if(D.pedidos.find(x=>x.id===id)?.status!=='cancelado')return;
-  toast(`Pedido #${id} e etiqueta cancelados. O estoque voltou e o valor da etiqueta volta para a carteira em até 12 h.`);
+  toast(`Pedido #${id} e etiqueta cancelados. O estoque voltou${c.estorno?' e o valor da etiqueta volta para a carteira em até 12 h':''}.`);
 }
 /* ---------------- tela Envios (03/12) ----------------
    Quem envia, transportadoras e opcionais da loja, medidas dos pacotes, saldo e agências.
@@ -3370,7 +3373,7 @@ function admEnvios(){
     <section class="painel"><h2>Quem envia</h2>${falha(ENV.cfg,'os dados da loja')}
       <p class="sub" style="margin:-4px 0 12px">Sai como remetente na etiqueta e é o ponto de partida do frete.</p>
       <form id="form-rem" onsubmit="event.preventDefault();envSalvarRem(this)"><div class="grade">
-        ${campo('nome','Nome de quem envia','required')}${campo('documento','CPF ou CNPJ','required inputmode="numeric"')}${campo('telefone','Telefone','inputmode="tel"')}${campo('email','E-mail','type="email"')}
+        ${campo('nome','Nome de quem envia','required')}${campo('documento','CPF ou CNPJ','required inputmode="numeric"')}${campo('telefone','Telefone (a transportadora exige)','required inputmode="tel"')}${campo('email','E-mail','type="email"')}
         ${campo('cep','CEP','required inputmode="numeric"')}${campo('rua','Rua','required')}${campo('numero','Número')}${campo('complemento','Complemento')}
         ${campo('bairro','Bairro','required')}${campo('cidade','Cidade','required')}${campo('uf','UF','required maxlength="2"')}
       </div><button class="btn btn-cafe btn-pq" style="margin-top:12px">Salvar dados da loja</button></form></section>

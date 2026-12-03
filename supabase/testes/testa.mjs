@@ -275,7 +275,11 @@ await semGatilho(`update envios set conferido_em = null, atualizado_em = now() w
 await espera('mexida há pouco não entra', paraConferir, r => !r.some(e => e.me_id === ME4) || JSON.stringify(r));
 await semGatilho(`update envios set conferido_em = null, atualizado_em = now() - interval '1 hour' where status in ('carrinho', 'cancelada', 'entregue')`);
 await espera('aviso repetido sem novidade não renova a data da etiqueta', async () => { await semGatilho(`update envios set atualizado_em = now() - interval '2 hours' where me_id='${ME4}'`); await S(`select envio_aplicar('${ME4}', 'paga', '', '', 'cron', '{}')`); return q(`select atualizado_em < now() - interval '1 hour' velho from envios where me_id='${ME4}'`); }, r => r[0].velho === true || JSON.stringify(r));
-await espera('carrinho, cancelada e entregue nunca entram', paraConferir, r => !r.some(e => ['carrinho', 'cancelada', 'entregue'].includes(e.status)) || JSON.stringify(r));
+await espera('cancelada, entregue e carrinho de 1 h não entram', paraConferir, r => !r.some(e => ['carrinho', 'cancelada', 'entregue'].includes(e.status)) || JSON.stringify(r));
+await semGatilho(`update envios set conferido_em = null, atualizado_em = now() - interval '3 hours' where status = 'carrinho'`);
+await espera('carrinho parado há 3 h entra (pode ter sido pago no site do Melhor Envio ou expirado)', paraConferir, r => r.some(e => e.status === 'carrinho') || JSON.stringify(r));
+await semGatilho(`update envios set status = 'nao_entregue', conferido_em = null, atualizado_em = now() - interval '1 hour' where me_id = '${ME4}'`);
+await espera('não entregue entra (reentrega)', paraConferir, r => r.some(e => e.me_id === ME4 && e.status === 'nao_entregue') || JSON.stringify(r));
 await esperaErro('visitante não pede a lista do cron', () => AN(`select envio_para_conferir(50)`), 'permission denied');
 
 console.log('Medidas das embalagens (painel › Envios):');

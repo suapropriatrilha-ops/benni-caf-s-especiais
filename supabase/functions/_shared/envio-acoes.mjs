@@ -21,6 +21,7 @@ async function lerPedidos(ids, deps) {
 
 // ---------------------------------------------------------------- gerar (carrinho)
 export async function gerarEtiquetas(ids, deps, { servicoId } = {}) {
+  ids = [...new Set(ids.map(Number))];
   const rem = deps.cfg.remetente;
   if (!remetentePronto(rem)) return ids.map((id) => ({ pedido: Number(id), ok: false, erro: SEM_LOJA }));
   const saida = [];
@@ -52,10 +53,21 @@ export async function gerarEtiquetas(ids, deps, { servicoId } = {}) {
       pedido: { id, cliente: p.cliente, entrega: ent }, itens: p.itens, remetente: rem, servicoId: serv, opcoes, volumes,
     }));
     if (!cart.ok || !cart.dados?.id) { saida.push({ pedido: id, ok: false, erro: cart.erro || 'O Melhor Envio não devolveu a etiqueta.' }); continue; }
-    const envio = await deps.db.registrar({
-      pedido: id, meId: cart.dados.id, protocolo: cart.dados.protocol || '', servicoId: serv,
-      servicoNome: nomeServ, preco: Number(cart.dados.price ?? s?.custom_price ?? s?.price ?? 0),
-    });
+    // a etiqueta já existe no Melhor Envio; se o banco não a aceitar, ela sai de lá para não sobrar paga à toa
+    const apagaNovo = () => deps.me('DELETE', `/api/v2/me/cart/${cart.dados.id}`);
+    let envio;
+    try {
+      envio = await deps.db.registrar({
+        pedido: id, meId: cart.dados.id, protocolo: cart.dados.protocol || '', servicoId: serv,
+        servicoNome: nomeServ, preco: Number(cart.dados.price ?? s?.custom_price ?? s?.price ?? 0),
+      });
+    } catch (e) {
+      await apagaNovo();
+      saida.push({ pedido: id, ok: false, erro: `Pedido #${id}: a etiqueta não foi gravada (${e.message}). Tente de novo.` });
+      continue;
+    }
+    // duas abas ou clique repetido: vale a que já estava gravada, a nova sai do carrinho
+    if (envio?.ja_existia && envio.me_id !== cart.dados.id) await apagaNovo();
     saida.push({ pedido: id, ok: true, envio });
   }
   return saida;
@@ -135,7 +147,7 @@ export function lerPixCredito(dados, valor) {
 
 async function noCarrinho(ids, deps) {
   const lista = await lerPedidos(ids, deps);
-  const envios = lista.map((x) => x.p?.envio).filter(Boolean);
+  const envios = lista.filter((x) => x.p && x.p.status !== 'cancelado').map((x) => x.p.envio).filter(Boolean);
   return { carrinho: envios.filter((e) => e.status === 'carrinho'), jaPagas: envios.filter((e) => ['paga', 'gerada', 'postada', 'entregue'].includes(e.status)) };
 }
 
@@ -154,11 +166,14 @@ export async function pagarEtiquetas(ids, deps) {
   const soma = carrinho.reduce((s, e) => s + Number(e.preco || 0), 0);
   const sd = await saldo(deps);
   if (!sd.ok) return { pago: false, erro: sd.erro };
+  let recusa = '';
   if (sd.saldo + 0.004 >= soma) {
     const r = await pagarComSaldo(carrinho, deps);
     if (r.pago || !/Saldo insuficiente/.test(r.erro || '')) return r;
+    recusa = r.erro + ' ';
   }
   const falta = centavosCima(soma - sd.saldo);
+  if (falta < 0.01) return { pago: false, erro: recusa + 'A carteira mostra ' + sd.saldo.toFixed(2).replace('.', ',') + ' para ' + soma.toFixed(2).replace('.', ',') + ' em etiquetas (o preço pode ter mudado ou há saldo reservado). Confira no site do Melhor Envio.' };
   const guardado = carrinho.map((e) => e.credito).find((c) => c && Math.abs(Number(c.valor) - falta) < 0.005 && new Date(c.expira) > new Date());
   if (guardado) return { pago: false, pix: guardado, falta, saldo: sd.saldo };
   const b = await deps.me('POST', '/api/v2/me/balance', { gateway: 'yapay-transparente', value: falta.toFixed(2), slug: 'pix' });
@@ -210,6 +225,8 @@ export async function saldo(deps) {
 export const linkCarrinho = (ambiente) => `${meBase(ambiente)}/carrinho`;
 
 // ---------------------------------------------------------------- rodada do cron
+// mesma ordem de privado.envio_ordem: finais (não entregue, cancelada, expirada) valem 9
+const ORDEM = { carrinho: 1, paga: 2, gerada: 3, postada: 4, entregue: 5, nao_entregue: 9, cancelada: 9, expirada: 9 };
 // deps.db.paraConferir() → [{ me_id, status, rastreio }] (já marcados como conferidos no banco)
 export async function atualizarEnvios(deps) {
   const lista = await deps.db.paraConferir();
@@ -225,7 +242,8 @@ export async function atualizarEnvios(deps) {
       const d = lerEnvioME({ ...info, id: e.me_id });
       if (!d.status) continue;
       const rastreioNovo = d.rastreio && d.rastreio.toUpperCase() !== String(e.rastreio || '').toUpperCase();
-      if (d.status === e.status && !rastreioNovo) continue;
+      const avanca = (ORDEM[d.status] || 0) > (ORDEM[e.status] || 0) || (e.status === 'nao_entregue' && d.status === 'entregue');
+      if (!avanca && !rastreioNovo) continue;
       await deps.db.aplicar(e.me_id, d.status, d.rastreio, d.rastreioUrl, 'cron', info);
       mudaram++;
     }

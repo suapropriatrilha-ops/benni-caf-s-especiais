@@ -218,6 +218,44 @@ console.log('Aviso do Melhor Envio (webhook) e rodada do cron:');
   const m3 = meFalso({ 'POST /api/v2/me/shipment/tracking': { ok: false, status: 500, erro: 'fora do ar' } });
   const r3 = await atualizarEnvios({ me: m3.me, db: { paraConferir: async () => lista, aplicar: async () => ({}) } });
   confere('cron: Melhor Envio fora do ar volta o erro sem quebrar', r3.mudaram === 0 && r3.erros[0] === 'fora do ar', r3);
+  const ap4 = [];
+  const l4 = [{ me_id: 'g', status: 'gerada', rastreio: '' }, { me_id: 'c', status: 'carrinho', rastreio: '' }, { me_id: 'n', status: 'nao_entregue', rastreio: 'QB1' }, { me_id: 'x', status: 'carrinho', rastreio: '' }];
+  const m4 = meFalso({ 'POST /api/v2/me/shipment/tracking': { g: { status: 'released' }, c: { status: 'released' }, n: { status: 'delivered', tracking: 'QB1' }, x: { status: 'expired' } } });
+  const r4 = await atualizarEnvios({ me: m4.me, db: { paraConferir: async () => l4, aplicar: async (m, st) => { ap4.push(m + ':' + st); } } });
+  confere('cron: "released" para uma gerada (o ME não muda até postar) não grava nada', !ap4.some((x) => x.startsWith('g:')), ap4);
+  confere('cron: carrinho pago no site do Melhor Envio vira paga; expirado vira expirada', ap4.includes('c:paga') && ap4.includes('x:expirada'), ap4);
+  confere('cron: não entregue que depois foi entregue vira entregue', ap4.includes('n:entregue') && r4.mudaram === 3, { ap4, r4 });
+}
+
+console.log('Revisão final (03/12):');
+{
+  const db = bancoFalso([ped(1050)]);
+  db.registrar = async (r) => ({ me_id: 'uuid-antiga', status: 'carrinho', ja_existia: true });
+  const { me, chamadas } = meFalso({ 'POST /api/v2/me/shipment/calculate': COT, 'POST /api/v2/me/cart': { id: 'uuid-nova', price: 16.99 }, 'DELETE /api/v2/me/cart/uuid-nova': '' });
+  const r = await gerarEtiquetas([1050, 1050], { me, db, cfg: { remetente: REM } });
+  confere('duas abas: a etiqueta que sobrou no carrinho do Melhor Envio é apagada e vale a que já existia', r.length === 1 && r[0].envio.me_id === 'uuid-antiga' && chamadas.some((c) => c.met === 'DELETE' && c.cam.endsWith('/uuid-nova')) && chamadas.filter((c) => c.cam === '/api/v2/me/cart').length === 1, { r, chamadas: chamadas.map((c) => c.met + ' ' + c.cam) });
+}
+{
+  const db = bancoFalso([ped(1051), ped(1052)]);
+  db.registrar = async (r) => { if (r.pedido === 1051) throw new Error('banco fora do ar'); return { me_id: r.meId, status: 'carrinho' }; };
+  let n = 0;
+  const { me, chamadas } = meFalso({ 'POST /api/v2/me/shipment/calculate': COT, 'POST /api/v2/me/cart': () => ({ id: 'uuid-' + (++n), price: 16.99 }), 'DELETE /api/v2/me/cart/': '' });
+  const r = await gerarEtiquetas([1051, 1052], { me, db, cfg: { remetente: REM } });
+  const a = r.find((x) => x.pedido === 1051), b = r.find((x) => x.pedido === 1052);
+  confere('banco falha num pedido: ele volta com o motivo, o carrinho criado é apagado e o outro segue', !a.ok && /banco fora do ar/.test(a.erro) && b.ok && chamadas.some((c) => c.met === 'DELETE' && c.cam.endsWith('/uuid-1')), { r, chamadas: chamadas.map((c) => c.met + ' ' + c.cam) });
+}
+{
+  const db = bancoFalso([carr(1053, 'u-z', 18.4)]);
+  const { me, chamadas } = meFalso({ 'GET /api/v2/me/balance': { balance: 20 }, 'POST /api/v2/me/shipment/checkout': { ok: false, status: 422, erro: 'Saldo insuficiente na carteira do Melhor Envio.' } });
+  const r = await pagarEtiquetas([1053], { me, db, cfg: {} });
+  confere('saldo parece suficiente mas o ME recusa: mostra o motivo, sem Pix de zero ou negativo', r.pago === false && /Saldo insuficiente/.test(r.erro) && !chamadas.some((c) => c.met === 'POST' && c.cam === '/api/v2/me/balance'), r);
+}
+{
+  const db = bancoFalso([carr(1054, 'u-k', 18.4, {}), ped(1055, { status: 'cancelado', envio: { me_id: 'u-c', status: 'carrinho', preco: 18.4 } })]);
+  const { me, chamadas } = meFalso({ 'GET /api/v2/me/balance': { balance: 50 }, 'POST /api/v2/me/shipment/checkout': { purchase: { status: 'paid' } } });
+  const r = await pagarEtiquetas([1054, 1055], { me, db, cfg: {} });
+  const ck = chamadas.find((c) => c.cam.endsWith('/checkout'));
+  confere('pagar em lote não paga etiqueta de pedido cancelado', r.pago === true && ck.corpo.orders.join() === 'u-k', ck && ck.corpo);
 }
 
 console.log(`\n${ok} ok · ${falhas} falha(s)`);
