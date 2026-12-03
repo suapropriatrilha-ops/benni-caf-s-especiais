@@ -1,7 +1,7 @@
 // Testa as regras das Edge Functions (supabase/functions/_shared/loja.mjs) no Node,
 // com o Melhor Envio simulado. Uso: cd supabase/testes && npm test
 import crypto from 'node:crypto';
-import { aplicaGratis, assinaturaValida, corpoOrder, cotar, lerConfigEnvio, opcoesPermitidas, lerOrder, freteTabela, montarProdutos, motivoMP, opcoesME, emailCodigo, enviarEmail, emailPedido, drenarEmails } from '../functions/_shared/loja.mjs';
+import { aplicaGratis, assinaturaValida, cepOrigemDe, corpoOrder, cotar, lerConfigEnvio, opcoesPermitidas, lerOrder, freteTabela, montarProdutos, motivoMP, opcoesME, emailCodigo, enviarEmail, emailPedido, drenarEmails } from '../functions/_shared/loja.mjs';
 
 let ok = 0, falhas = 0;
 const confere = (n, c, info) => { if (c) { ok++; console.log('  ✓', n); } else { falhas++; console.log('  ✗', n, info !== undefined ? '→ ' + JSON.stringify(info).slice(0, 300) : ''); } };
@@ -138,6 +138,11 @@ confere('manda cada e-mail e marca como enviado', r1.enviados === 2 && marcados.
 marcados.length = 0;
 const r2 = await drenarEmails(sbFalso([{ id: 3, tipo: 'enviado', para: 'a@b.com', pedido: PED }]), { chave: 'k', remetente: 'r' }, async () => ({ ok: false, status: 500, json: async () => ({}) }));
 confere('falha fica marcada com o motivo (volta para a fila)', r2.falhas === 1 && marcados[0].p_id === 3 && /Não conseguimos/.test(marcados[0].p_erro));
+
+console.log('CEP de origem da cotação:');
+confere('vale o CEP da loja preenchido no painel (o mesmo da etiqueta)', cepOrigemDe({ remetente: { cep: '08771910' } }, '13560000') === '08771910');
+confere('sem a loja preenchida: o CEP de reserva do servidor', cepOrigemDe({ remetente: {} }, '13560000') === '13560000' && cepOrigemDe({}, '13560000') === '13560000');
+confere('CEP do painel incompleto não vale', cepOrigemDe({ remetente: { cep: '0877' } }, '13560000') === '13560000');
 
 console.log(`\n${ok} ok · ${falhas} falha(s)`);
 process.exit(falhas ? 1 : 0);

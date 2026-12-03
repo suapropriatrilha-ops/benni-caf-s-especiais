@@ -3,13 +3,13 @@
 // do banco (orcar_carrinho), o frete do Melhor Envio. Sem token do Melhor
 // Envio, ou se ele cair, devolve a tabela por região marcada como estimativa.
 import { createClient } from 'npm:@supabase/supabase-js@2';
-import { cors, cotar, lerConfigEnvio, opcoesPermitidas, resposta, soDig } from '../_shared/loja.mjs';
+import { cepOrigemDe, cors, cotar, lerConfigEnvio, opcoesPermitidas, resposta, soDig } from '../_shared/loja.mjs';
 
 const sb = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } });
 // transportadoras: as do painel (Envios); sem lista lá, a reserva ME_SERVICOS
-const cfg = (servicos: number[]) => ({
+const cfg = (servicos: number[], cepPainel?: string) => ({
   meToken: Deno.env.get('ME_TOKEN'), meAmbiente: Deno.env.get('ME_AMBIENTE') || 'sandbox',
-  cepOrigem: Deno.env.get('ME_CEP_ORIGEM'), contato: Deno.env.get('ME_CONTATO'),
+  cepOrigem: cepOrigemDe({ remetente: { cep: cepPainel } }, Deno.env.get('ME_CEP_ORIGEM')), contato: Deno.env.get('ME_CONTATO'),
   servicos: servicos.length ? servicos : Deno.env.get('ME_SERVICOS'),
 });
 
@@ -25,7 +25,7 @@ Deno.serve(async (req) => {
     if (error) return resposta(400, { erro: error.message }, cab);
     const env = await lerConfigEnvio(sb);
     const extras = opcoesPermitidas(opcoes, env.opcionais);
-    const cot = await cotar(c, orc, cfg(env.servicos), fetch, extras);
+    const cot = await cotar(c, orc, cfg(env.servicos, env.remetente?.cep), fetch, extras);
     if (cot.erro) return resposta(422, { erro: cot.erro }, cab);
     return resposta(200, {
       opcoes: cot.opcoes, estimativa: cot.estimativa,

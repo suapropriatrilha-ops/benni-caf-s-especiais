@@ -319,3 +319,10 @@ export function emailsEmSegundoPlano(sb, env) {
   if (er && typeof er.waitUntil === 'function') er.waitUntil(tarefa);
   return tarefa;
 }
+
+// CEP de onde sai a cotação: o da loja no painel › Envios (o mesmo que vai na etiqueta,
+// para o frete cobrado bater com o custo dela); sem ele, a reserva ME_CEP_ORIGEM.
+export function cepOrigemDe(cfgEnvio, reserva) {
+  const cep = soDig(cfgEnvio?.remetente?.cep);
+  return cep.length === 8 ? cep : soDig(reserva);
+}

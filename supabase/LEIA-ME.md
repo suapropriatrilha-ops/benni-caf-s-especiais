@@ -154,16 +154,46 @@ Sem a chave, a tela diz que o acesso ainda não foi ligado e mostra o WhatsApp. 
 - Agendamentos (`select * from cron.job`): `benni-cancela-pix-vencido` (10 min) e `benni-emails-reserva`
   (2 min, só chama a função se houver e-mail esperando). Ver falhas: `select * from privado.emails_fila where erro <> ''`.
 
-## Envios pelo Melhor Envio (em construção desde 03/12)
+## Envios pelo Melhor Envio (03/12)
 
-Plano: `docs/superpowers/plans/2026-12-03-melhor-envio.md`. Regras em `functions/_shared/envio.mjs`
-(testes: `testes/testa-envio.mjs`). Banco: `privado.envio_config` (remetente, transportadoras,
-opcionais), `public.envios` (uma etiqueta ativa por pedido), `public.envio_eventos` (todo aviso),
-`privado.aplicar_envio` (só avança; postada/entregue movem o pedido e disparam o e-mail).
+Plano: `docs/superpowers/plans/2026-12-03-melhor-envio.md`. Ligar na conta do Gerson:
+`docs/melhor-envio-ligar-producao.md`.
 
-Segredos hoje (03/12): `ME_TOKEN` da **conta de TESTE** do Edu no sandbox, `ME_AMBIENTE=sandbox`,
-`ME_CEP_ORIGEM=08771910` (perto do Gerson, trocar pelo CEP real). `ME_CONTATO` não definido: vai o
-padrão `contato@bennicafe.com.br`. O token do painel vence em 1 ano (campo `exp` do JWT: 12/2027).
+**Onde fica cada coisa**
+
+- Regras puras: `functions/_shared/envio.mjs` (carrinho com declaração de conteúdo, erros em
+  português, leitura do rastreio, assinatura do aviso) e `functions/_shared/envio-acoes.mjs`
+  (gerar, pagar, imprimir, cancelar, rodada do cron). Testes no Node: `testa-envio.mjs` e
+  `testa-acoes.mjs`, com Melhor Envio e banco simulados.
+- Funções: `envios` (painel; só quem está em `admins`), `me-webhook` (aviso do Melhor Envio,
+  confere `X-ME-Signature` com `ME_APP_SECRET`), `envios-atualizar` (pg_cron
+  `benni-envios-atualizar`, a cada 30 min). `frete` e `checkout` cotam a partir do CEP da tela
+  Envios (o mesmo da etiqueta); `ME_CEP_ORIGEM` só vale enquanto a tela estiver vazia.
+- Banco: `privado.envio_config` (remetente, transportadoras, opcionais), `conteudo_site.embalagens`
+  (medidas; `ler/salvar_embalagens`, só o dono), `public.envios` (uma etiqueta ativa por pedido,
+  índice `envios_um_ativo_por_pedido`), `public.envio_eventos` (todo aviso, até de etiqueta
+  desconhecida), `privado.aplicar_envio` (só avança; postada/entregue movem o pedido e disparam o
+  e-mail). Atalhos do servidor `envio_*` só para `service_role`.
+- Painel: card do pedido (Gerar · Pagar · Imprimir · Cancelar etiqueta, lote, janela do Pix) e a tela
+  **Envios**. Minha conta: etapas e "Acompanhar entrega" (`conta_dados` traz `envio_status` e
+  `rastreio_url`).
+
+**Regras que não são óbvias**
+
+- O webhook só avisa etiquetas criadas por um **aplicativo** do Melhor Envio. Com token pessoal,
+  quem acompanha é o cron. `envio_para_conferir` trava cada etiqueta 25 min, então chamar a função
+  de novo não gasta API.
+- `atualizado_em` de `envios` só muda quando algo além de `conferido_em` muda (gatilho com `when`).
+- Cancelar etiqueta paga marca "cancelada" na hora; o Melhor Envio confirma depois e o valor volta à
+  carteira em até 12 h.
+- Sem saldo, o painel pede um Pix de crédito com o que falta (arredondado para cima) e reaproveita o
+  mesmo Pix enquanto o valor bater e ele não vencer.
+
+**Segredos hoje (03/12):** `ME_TOKEN` da **conta de TESTE** do Edu no sandbox, `ME_AMBIENTE=sandbox`,
+`ME_CEP_ORIGEM=08771910` (perto do Gerson). `ME_CONTATO` não definido (vai
+`contato@bennicafe.com.br`). `ME_APP_SECRET` não definido: o `me-webhook` recusa tudo até ter.
+**O token do painel vence em 12/2027** (campo `exp` do JWT). Ao trocar pelo do Gerson, anotar aqui
+a nova data.
 
 ### Melhor Envio: o que a doc não diz (visto no sandbox em 03/12)
 
@@ -191,4 +221,5 @@ padrão `contato@bennicafe.com.br`. O token do painel vence em 1 ano (campo `exp
   `qrcode_path` (imagem) e `url_payment`; validade em `max_days_to_keep_waiting_payment` (~1 dia).
   `mercado-pago` está "descontinuado"; `pagarme`/`pix` são inválidos.
 - **Webhook:** não há API para cadastrar (`/api/v2/me/webhooks` devolve a página HTML). Cadastro só no
-  painel, num aplicativo da Área Dev. Formato da assinatura ainda não visto.
+  painel, num aplicativo da Área Dev. Formato da assinatura ainda não visto (o código aceita
+  base64 e hex do HMAC-SHA256; quando chegar o primeiro aviso, conferir no log e restringir).

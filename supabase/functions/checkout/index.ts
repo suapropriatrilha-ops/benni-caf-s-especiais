@@ -7,14 +7,14 @@
 //  4. registra a resposta (registrar_pagamento_mp): cartão aprovado já vira "pago";
 //     o Pix fica aguardando o aviso (mp-webhook).
 import { createClient } from 'npm:@supabase/supabase-js@2';
-import { corpoOrder, cors, cotar, emailsEmSegundoPlano, lerConfigEnvio, lerOrder, motivoMP, opcoesPermitidas, resposta, soDig } from '../_shared/loja.mjs';
+import { cepOrigemDe, corpoOrder, cors, cotar, emailsEmSegundoPlano, lerConfigEnvio, lerOrder, motivoMP, opcoesPermitidas, resposta, soDig } from '../_shared/loja.mjs';
 import { cpfValido } from '../_shared/envio.mjs';
 
 const URL_SB = Deno.env.get('SUPABASE_URL')!;
 const sb = createClient(URL_SB, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } });
-const cfgFrete = (servicos: number[]) => ({
+const cfgFrete = (servicos: number[], cepPainel?: string) => ({
   meToken: Deno.env.get('ME_TOKEN'), meAmbiente: Deno.env.get('ME_AMBIENTE') || 'sandbox',
-  cepOrigem: Deno.env.get('ME_CEP_ORIGEM'), contato: Deno.env.get('ME_CONTATO'),
+  cepOrigem: cepOrigemDe({ remetente: { cep: cepPainel } }, Deno.env.get('ME_CEP_ORIGEM')), contato: Deno.env.get('ME_CONTATO'),
   servicos: servicos.length ? servicos : Deno.env.get('ME_SERVICOS'),
 });
 
@@ -43,7 +43,7 @@ Deno.serve(async (req) => {
     if (cep.length !== 8) return resposta(400, { erro: 'O CEP precisa ter 8 números.' }, cab);
     const env = await lerConfigEnvio(sb);
     const pedidas = opcoesPermitidas(opcoes, env.opcionais);
-    const cot = await cotar(cep, orc, cfgFrete(env.servicos), fetch, pedidas);
+    const cot = await cotar(cep, orc, cfgFrete(env.servicos, env.remetente?.cep), fetch, pedidas);
     // na tabela (estimativa) não há opcionais: não grava o que não foi cobrado
     const extras = cot.estimativa ? { aviso: false, mao_propria: false } : pedidas;
     if (cot.erro) return resposta(422, { erro: cot.erro }, cab);
