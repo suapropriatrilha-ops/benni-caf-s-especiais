@@ -268,9 +268,9 @@ const semGatilho = async (sql) => { await q('set session_replication_role = repl
 const paraConferir = async () => (await S(`select envio_para_conferir(50) d`))[0].d || [];
 await semGatilho(`update envios set atualizado_em = now() - interval '1 hour', conferido_em = null where me_id='${ME4}'`);
 await espera('etiqueta paga parada há 1 h entra na conferência', paraConferir, r => r.some(e => e.me_id === ME4 && e.status === 'paga') || JSON.stringify(r));
-await espera('conferida agora: não volta na próxima rodada (25 min)', paraConferir, r => !r.some(e => e.me_id === ME4) || JSON.stringify(r));
-await semGatilho(`update envios set conferido_em = now() - interval '26 minutes' where me_id='${ME4}'`);
-await espera('passados 25 min volta', paraConferir, r => r.some(e => e.me_id === ME4) || JSON.stringify(r));
+await espera('conferida agora: não volta na próxima rodada (8 min)', paraConferir, r => !r.some(e => e.me_id === ME4) || JSON.stringify(r));
+await semGatilho(`update envios set conferido_em = now() - interval '9 minutes' where me_id='${ME4}'`);
+await espera('passados 8 min volta', paraConferir, r => r.some(e => e.me_id === ME4) || JSON.stringify(r));
 await semGatilho(`update envios set conferido_em = null, atualizado_em = now() where me_id='${ME4}'`);
 await espera('mexida há pouco não entra', paraConferir, r => !r.some(e => e.me_id === ME4) || JSON.stringify(r));
 await semGatilho(`update envios set conferido_em = null, atualizado_em = now() - interval '1 hour' where status in ('carrinho', 'cancelada', 'entregue')`);

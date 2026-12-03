@@ -3285,6 +3285,7 @@ function admPedidos(){
   const linhaFeita=x=>{const g=FILA_G.push(x)-1,c=cafeP(x.cafeId)||{nome:x.cafeId};return `<div class="t feito"><div class="cafe-mini">${saco(c)}<div><b>${esc(c.nome)}</b><div class="mini sub" style="font-size:.82rem">${esc(x.rot)}${x.quando?' · '+new Date(x.quando).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):''}</div>${peds2(x,g,false)}</div></div><b class="q num">${x.qtd}</b><button class="btn-txt fila-ok" onclick="baixaGrupo(${g},false)">Desfazer</button></div>`};
   const pacHoje=hoje.reduce((s,x)=>s+x.qtd,0);
   const moer=fila.filter(x=>!x.grao), grao=fila.filter(x=>x.grao);
+  setTimeout(()=>etqAtualizarSeVelho(),0);
   return layoutAdm('pedidos',`<div class="tit"><div><h1>Pedidos</h1><p>Pago → Moendo → Enviado → Entregue. O café já sai da torra pronto: no pedido ele é moído (ou só separado, se for em grão) e embalado. Ao marcar como enviado, o cliente recebe o rastreio por e-mail.</p></div></div>
     ${ex?avisoExemplo('Os pedidos de verdade chegam aqui quando a compra pelo site for ligada (próxima fase). Até lá, esta tela mostra como vai ficar, e os botões não gravam nada.'):''}
     <div class="duas">
@@ -3346,6 +3347,20 @@ function blocoEtiqueta(p){
   else if(e.rastreio)acoes=`<span class="sub" style="font-size:.86rem">Rastreio <b style="color:var(--cafe)">${esc(e.rastreio)}</b></span>`;
   return cab+trilhaEtq(e.status)+(acoes?`<div class="etq-acoes">${acoes}</div>`:'');
 }
+/* 03/12 (Edu): a situação da etiqueta aparece sem esperar o cron. Ao abrir Pedidos e a cada 2 min com a
+   tela aberta, pergunta ao Melhor Envio pelas etiquetas em andamento; se alguma andou, relê o banco. */
+let ETQ_ATUAL_EM=0, ETQ_ATUAL_RODANDO=false;
+function etqAtualizarSeVelho(forcar){
+  if(!etqLigada()||ETQ_ATUAL_RODANDO||ETQ_OCUP||(!forcar&&Date.now()-ETQ_ATUAL_EM<120000))return;
+  const ids=D.pedidos.filter(p=>p.envio&&['carrinho','paga','gerada','postada','nao_entregue'].includes(p.envio.status)).map(p=>p.id).slice(0,50);
+  if(!ids.length)return;ETQ_ATUAL_EM=Date.now();
+  ETQ_ATUAL_RODANDO=true;
+  Banco.funcaoAdmin('envios',{acao:'atualizar',pedidos:ids})
+    .then(async r=>{if(r&&r.mudaram){await Banco.recarregar();Banco.funcao('enviar-emails',{}).catch(()=>{})}})
+    .catch(e=>console.warn('[etiqueta] atualizar situação:',e.message))
+    .finally(()=>{ETQ_ATUAL_RODANDO=false});
+}
+setInterval(()=>{if(location.hash.startsWith('#/admin/pedidos'))etqAtualizarSeVelho()},30000);
 function etqMarca(id,on){if(on)ETQ_SEL.add(id);else ETQ_SEL.delete(id);atualizar()}
 function barraLote(){
   const ids=[...ETQ_SEL].filter(id=>D.pedidos.some(p=>p.id===id));

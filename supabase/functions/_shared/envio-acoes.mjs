@@ -290,3 +290,15 @@ export async function opcoesDoPedido(id, deps) {
   }
   return { ok: true, lista };
 }
+
+// ---------------------------------------------------------------- atualizar pelo painel
+// Ao abrir Pedidos (e a cada 2 min com a tela aberta) o painel pergunta a situação das etiquetas
+// em andamento, sem esperar o cron. Mesma regra do cron: só grava o que avança ou rastreio novo.
+const EM_ANDAMENTO = ['carrinho', 'paga', 'gerada', 'postada', 'nao_entregue'];
+export async function atualizarPedidos(ids, deps) {
+  const lista = (await lerPedidos(ids, deps)).map((x) => x.p?.envio)
+    .filter((e) => e && e.me_id && EM_ANDAMENTO.includes(e.status))
+    .map((e) => ({ me_id: e.me_id, status: e.status, rastreio: e.rastreio || '' }));
+  if (!lista.length) return { conferidos: 0, mudaram: 0, erros: [] };
+  return atualizarEnvios({ ...deps, db: { ...deps.db, paraConferir: async () => lista } });
+}

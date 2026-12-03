@@ -8,7 +8,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 import { cors, lerConfigEnvio, resposta } from '../_shared/loja.mjs';
 import { meChamar } from '../_shared/envio.mjs';
 import {
-  agencias, cancelarEtiquetas, opcoesDoPedido, conferirPagamento, gerarEtiquetas, imprimirEtiquetas, linkCarrinho, pagarEtiquetas, saldo, servicos,
+  agencias, atualizarPedidos, cancelarEtiquetas, opcoesDoPedido, conferirPagamento, gerarEtiquetas, imprimirEtiquetas, linkCarrinho, pagarEtiquetas, saldo, servicos,
 } from '../_shared/envio-acoes.mjs';
 
 const sb = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } });
@@ -58,6 +58,7 @@ Deno.serve(async (req) => {
       case 'pagar': exigePedidos(); return resposta(200, await pagarEtiquetas(pedidos, deps), cab);
       case 'pagar_conferir': exigePedidos(); return resposta(200, await conferirPagamento(pedidos, deps), cab);
       case 'opcoes': exigePedidos(); return resposta(200, await opcoesDoPedido(pedidos[0], deps), cab);
+      case 'atualizar': exigePedidos(); return resposta(200, await atualizarPedidos(pedidos, deps), cab);
       case 'saldo': return resposta(200, await saldo(deps), cab);
       case 'servicos': return resposta(200, await servicos(deps), cab);
       case 'agencias': return resposta(200, await agencias(corpo.empresa, deps), cab);

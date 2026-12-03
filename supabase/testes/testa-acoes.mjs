@@ -2,7 +2,7 @@
 // com Melhor Envio e banco simulados. Uso: cd supabase/testes && npm test
 import { createHmac } from 'node:crypto';
 import { processarAviso } from '../functions/_shared/envio.mjs';
-import { agencias, opcoesDoPedido, atualizarEnvios, cancelarEtiquetas, conferirPagamento, gerarEtiquetas, pagarEtiquetas, imprimirEtiquetas, linkCarrinho, saldo, servicos } from '../functions/_shared/envio-acoes.mjs';
+import { agencias, atualizarPedidos, opcoesDoPedido, atualizarEnvios, cancelarEtiquetas, conferirPagamento, gerarEtiquetas, pagarEtiquetas, imprimirEtiquetas, linkCarrinho, saldo, servicos } from '../functions/_shared/envio-acoes.mjs';
 
 let ok = 0, falhas = 0;
 const confere = (n, c, info) => { if (c) { ok++; console.log('  ✓', n); } else { falhas++; console.log('  ✗', n, info !== undefined ? '→ ' + JSON.stringify(info).slice(0, 400) : ''); } };
@@ -266,6 +266,17 @@ console.log('Revisão final (03/12):');
   const r = await pagarEtiquetas([1054, 1055], { me, db, cfg: {} });
   const ck = chamadas.find((c) => c.cam.endsWith('/checkout'));
   confere('pagar em lote não paga etiqueta de pedido cancelado', r.pago === true && ck.corpo.orders.join() === 'u-k', ck && ck.corpo);
+}
+
+console.log('Atualizar pelo painel:');
+{
+  const db = bancoFalso([ped(1070, { envio: { me_id: 'u-a', status: 'gerada', rastreio: '' } }), ped(1071, { envio: { me_id: 'u-b', status: 'entregue', rastreio: 'X' } }), ped(1072)]);
+  const { me, chamadas } = meFalso({ 'POST /api/v2/me/shipment/tracking': { 'u-a': { status: 'posted', tracking: 'QB1' } } });
+  const r = await atualizarPedidos([1070, 1071, 1072], { me, db, cfg: {} });
+  const tr = chamadas.find((c) => c.cam.endsWith('/tracking'));
+  confere('pergunta só das etiquetas em andamento e grava a que andou', r.mudaram === 1 && tr.corpo.orders.join() === 'u-a' && db.apl.some((x) => x.meId === 'u-a' && x.status === 'postada'), { r, orders: tr && tr.corpo.orders, apl: db.apl });
+  const vazio = await atualizarPedidos([1071, 1072], { me, db, cfg: {} });
+  confere('nada em andamento: nem chama o Melhor Envio', vazio.conferidos === 0 && chamadas.filter((c) => c.cam.endsWith('/tracking')).length === 1, vazio);
 }
 
 console.log('Escolher transportadora para pedido cotado pela tabela:');

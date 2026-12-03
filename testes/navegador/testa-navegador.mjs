@@ -304,6 +304,7 @@ console.log('Modo banco (Supabase falso):');
     if (corpo.acao === 'pagar') return resp({ pago: false, falta: 8.4, saldo: 10, pix: { valor: 8.4, copia_cola: 'PIXCOPIAECOLA', qr_url: '', link: '', expira: '2099-12-04T09:55:45' } });
     if (corpo.acao === 'pagar_conferir') { if (!(await pg.evaluate(() => window.__pixPago))) return resp({ pago: false }); await pg.evaluate(() => { window.__T.envios.find(e => e.me_id === 'u-1043').status = 'paga'; }); return resp({ pago: true }); }
     if (corpo.acao === 'servicos') return resp({ ok: true, lista: [{ id: 1, nome: 'PAC', empresa: 'Correios', empresa_id: 1 }, { id: 3, nome: '.Package', empresa: 'Jadlog', empresa_id: 2 }] });
+    if (corpo.acao === 'atualizar') { const andou = await pg.evaluate(() => { if (!window.__andou) return false; window.__andou = false; window.__T.envios.find(e => e.me_id === 'u-1043').status = 'postada'; return true; }); return resp({ conferidos: corpo.pedidos.length, mudaram: andou ? 1 : 0, erros: [] }); }
     if (corpo.acao === 'saldo') return resp({ ok: true, saldo: 9983.01, reservado: 0 });
     return r.fulfill({ status: 400, contentType: 'application/json', body: JSON.stringify({ erro: 'ação não simulada: ' + corpo.acao }) });
   });
@@ -369,6 +370,13 @@ console.log('Modo banco (Supabase falso):');
   confere('"Moído" na linha dá baixa em todos os pedidos dela', fila2.includes('Nada para moer agora') && /Moídos hoje\s*3 pacotes/.test(fila2), fila2);
   await pg.click('.moidos-hoje .fila-ok'); await espera(300);
   confere('"Desfazer" devolve para a fila', !(await pg.textContent('.torra-fixa')).includes('Moídos hoje') && (await toastTxt(pg)).includes('voltaram'), await toastTxt(pg));
+
+  // situação da etiqueta sem esperar o cron (Edu, 03/12)
+  await pg.goto(BASE + '/#/admin/pedidos'); await pg.waitForSelector('#etq-1043'); await espera(300);
+  confere('abrir Pedidos pergunta ao Melhor Envio pelas etiquetas em andamento', chamadasEnvios.some(c => c.acao === 'atualizar' && c.pedidos.includes(1043)));
+  await pg.evaluate(() => { window.__andou = true; etqAtualizarSeVelho(true); });
+  await pg.waitForFunction(() => (document.querySelector('#etq-1043 .trilha li.agora') || {}).textContent === 'Postada', null, { timeout: 4000 });
+  confere('etiqueta que andou no Melhor Envio aparece como Postada sem recarregar a página', await pg.evaluate(() => window.__semRecarregar === true));
 
   // tela Envios
   await pg.goto(BASE + '/#/admin/envios');
