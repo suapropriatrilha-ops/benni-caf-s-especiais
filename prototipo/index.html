@@ -741,11 +741,24 @@ label.campo{display:flex;flex-direction:column;gap:6px;font-family:var(--f-mono)
 .cafe-mini{display:flex;align-items:center;gap:10px}
 .cafe-mini .saco{width:34px;flex:none}
 .cafe-mini img.foto-cafe{width:40px;height:40px;object-fit:cover}
-.ped-adm{border:1px solid var(--tinta);padding:14px 16px;display:grid;grid-template-columns:auto 1fr auto;gap:6px 16px;align-items:center;background:#FBF7EE}
-.ped-adm+.ped-adm{margin-top:10px}
-.ped-adm .id{font-family:var(--f-mono);font-weight:600;color:var(--oliva)}
-.ped-adm .itens-l{grid-column:1/-1;font-size:.9rem;color:var(--suave)}
-.ped-adm .acao{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;align-items:center;border-top:1px dashed var(--linha);padding-top:10px;margin-top:4px}
+/* 03/12: cartão do pedido como guia de despacho. Faixa à esquerda na cor do status, cabeçalho com
+   quem e para onde, itens em lista, e a etiqueta numa "guia" com a trilha do envio. */
+.ped-adm{--st:var(--linha);position:relative;border:1px solid var(--tinta);border-left:6px solid var(--st);background:#FBF7EE;padding:0}
+.ped-adm+.ped-adm{margin-top:14px}
+.ped-adm.st-pago{--st:var(--ouro)}.ped-adm.st-moendo{--st:var(--cafe)}.ped-adm.st-enviado{--st:var(--oliva)}.ped-adm.st-entregue{--st:var(--ok)}.ped-adm.st-cancelado{--st:var(--alerta)}.ped-adm.st-aguardando{--st:var(--fraco)}
+.ped-adm.st-cancelado{opacity:.78}
+.ped-topo{display:grid;grid-template-columns:auto 1fr auto;gap:4px 14px;align-items:center;padding:14px 18px 10px}
+.ped-adm .id{font-family:var(--f-mono);font-weight:600;font-size:.82rem;color:var(--oliva);letter-spacing:.04em}
+.ped-adm .quem b{font-family:var(--f-tit);font-weight:500;font-size:1.18rem;letter-spacing:-.005em}
+.ped-adm .quem span{display:block;font-size:.84rem;color:var(--suave);margin-top:1px}
+.ped-itens{list-style:none;margin:0;padding:0 18px 10px;display:flex;flex-direction:column;gap:2px;font-size:.93rem}
+.ped-itens li{display:flex;gap:8px;align-items:baseline}
+.ped-itens .q{font-family:var(--f-mono);font-weight:600;font-size:.8rem;min-width:22px;color:var(--oliva)}
+.ped-itens .det{color:var(--suave);font-size:.84rem}
+.ped-meta{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline;padding:8px 18px 12px;font-size:.84rem;color:var(--suave);border-top:1px dashed var(--linha)}
+.ped-meta .total{margin-left:auto;font-family:var(--f-tit);font-weight:500;font-size:1.25rem;color:var(--tinta)}
+.ped-meta .grat{color:var(--ok);font-weight:600}
+.ped-adm .acao{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:12px 18px;background:rgba(233,224,206,.45);border-top:1px solid var(--linha)}
 .ped-adm .acao input{border:1px solid var(--tinta);background:#fff;padding:8px 12px;font-size:.88rem;min-width:200px;flex:1;max-width:280px}
 /* etiqueta do Melhor Envio (03/12) */
 .conta .etapas{list-style:none;display:flex;margin:10px 0 0;padding:0;font-size:.82rem;counter-reset:etapa}
@@ -753,19 +766,77 @@ label.campo{display:flex;flex-direction:column;gap:6px;font-family:var(--f-mono)
 .conta .etapas li+li{margin-left:4px}
 .conta .etapas li.feito{border-color:var(--oliva);color:var(--tinta)}
 .conta .etapas li.agora{border-color:var(--cafe);color:var(--cafe);font-weight:700}
-.ped-adm .id label{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
-.ped-adm .id input[type=checkbox]{width:16px;height:16px;accent-color:var(--cafe)}
-.ped-adm .etq{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:.9rem}
+.ped-adm .id label{display:inline-flex;align-items:center;gap:7px;cursor:pointer}
+.ped-adm .id input[type=checkbox]{width:17px;height:17px;accent-color:var(--cafe);margin:0}
+/* a guia da etiqueta: borda tracejada como recorte, para separar o que é do Melhor Envio */
+.ped-adm .etq{margin:0 18px 14px;padding:12px 14px;border:1px dashed var(--kraft2);background:var(--papel);display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:.9rem}
 .ped-adm .etq:empty{display:none}
-.ped-adm .aviso-etq{flex-basis:100%;background:var(--aviso-bg);padding:8px 10px;font-size:.88rem}
-.lote-etq{display:flex;gap:10px;flex-wrap:wrap;align-items:center;border:1px solid var(--tinta);background:var(--aviso-bg);padding:10px 14px;margin-bottom:12px}
-.janela-fundo{position:fixed;inset:0;background:rgba(30,20,10,.5);display:none;align-items:center;justify-content:center;z-index:80;padding:16px}
-.janela-fundo.on{display:flex}
-.janela{background:#FBF7EE;border:1px solid var(--tinta);padding:22px;max-width:440px;width:100%;max-height:92vh;overflow:auto;display:flex;flex-direction:column;gap:12px}
-.janela h2{margin:0;font-size:1.2rem}
+.etq-cab{flex-basis:100%;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline}
+.etq-cab .serv{font-weight:600}
+.etq-cab .custo{margin-left:auto;font-size:.84rem;color:var(--suave)}
+.etq-cab .custo b{color:var(--tinta);font-family:var(--f-mono);font-size:.86rem}
+.trilha{flex-basis:100%;list-style:none;margin:2px 0 4px;padding:0;display:grid;grid-template-columns:repeat(5,1fr);font-size:.72rem;color:var(--fraco)}
+.trilha li{position:relative;padding-top:16px;text-align:center}
+.trilha li::before{content:"";position:absolute;top:4px;left:50%;width:9px;height:9px;margin-left:-4.5px;border-radius:50%;background:var(--papel);box-shadow:inset 0 0 0 2px var(--kraft2);z-index:1}
+.trilha li+li::after{content:"";position:absolute;top:8px;right:50%;width:100%;border-top:2px dotted var(--kraft2)}
+.trilha li.feito{color:var(--suave)}
+.trilha li.feito::before{background:var(--oliva);box-shadow:none}
+.trilha li.feito::after,.trilha li.agora::after{border-top:2px solid var(--oliva)}
+.trilha li.agora{color:var(--tinta);font-weight:700}
+.trilha li.agora::before{background:var(--cafe);box-shadow:0 0 0 3px var(--aviso-bg);width:11px;height:11px;margin-left:-5.5px;top:3px}
+.ped-adm .etq .btn-txt{font-size:.86rem}
+.etq-acoes{display:flex;gap:10px;flex-wrap:wrap;align-items:center;flex-basis:100%}
+.etq-acoes .fim{margin-left:auto}
+.ped-adm .aviso-etq{flex-basis:100%;background:var(--aviso-bg);padding:8px 10px;font-size:.88rem;border-left:3px solid var(--ouro)}
+.lote-etq{position:sticky;top:52px;z-index:5;display:flex;gap:10px;flex-wrap:wrap;align-items:center;background:var(--cafe);color:var(--papel);padding:10px 14px;margin-bottom:14px;box-shadow:0 6px 18px rgba(28,24,20,.18)}
+.lote-etq .btn-linha{color:var(--papel)!important}
+.lote-etq .btn-linha:hover{background:rgba(242,235,221,.12)}
+.lote-etq .btn-txt{color:var(--kraft2)}
+/* janelas */
+.janela-fundo{position:fixed;inset:0;background:rgba(20,14,8,.55);display:none;align-items:center;justify-content:center;z-index:80;padding:16px}
+.janela-fundo.on{display:flex;animation:jan-fundo .18s ease-out}
+.janela{position:relative;background:#FBF7EE;border:1px solid var(--tinta);max-width:480px;width:100%;max-height:92vh;overflow:auto;display:flex;flex-direction:column;box-shadow:0 24px 60px rgba(15,13,11,.35),8px 8px 0 var(--kraft2)}
+.janela-fundo.on .janela{animation:jan-sobe .22s cubic-bezier(.2,.8,.3,1)}
+@keyframes jan-fundo{from{opacity:0}}
+@keyframes jan-sobe{from{opacity:0;transform:translateY(10px) scale(.985)}}
+@media (prefers-reduced-motion:reduce){.janela-fundo.on,.janela-fundo.on .janela{animation:none}}
+.jan-cab{background:var(--cafe);color:var(--papel);padding:16px 54px 14px 22px;position:relative}
+.jan-cab .rot{color:var(--ouro);display:block;margin-bottom:4px}
+.jan-cab h2{margin:0;font-family:var(--f-tit);font-weight:400;font-size:1.45rem;line-height:1.15;color:var(--papel)}
+.jan-x{position:absolute;top:10px;right:10px;width:36px;height:36px;border:0;background:none;color:var(--kraft2);font-size:1.5rem;line-height:1;cursor:pointer}
+.jan-x:hover{color:var(--papel);background:rgba(242,235,221,.1)}
+.jan-x:focus-visible,.opc-serv input:focus-visible+span{outline:2px solid var(--ouro);outline-offset:2px}
+.jan-corpo{padding:18px 22px;display:flex;flex-direction:column;gap:14px}
+.jan-corpo>p{margin:0}
+.jan-pe{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:flex-end;padding:14px 22px;border-top:1px solid var(--linha);background:rgba(233,224,206,.45)}
+.jan-pe .btn-txt:first-child{margin-right:auto}
 .janela textarea{width:100%;min-height:84px;font:12px var(--f-mono);border:1px solid var(--tinta);padding:8px;background:#fff;resize:none}
-.janela img{width:200px;height:200px;align-self:center;image-rendering:pixelated}
+.janela img{width:200px;height:200px;align-self:center;image-rendering:pixelated;padding:10px;background:#fff;border:1px solid var(--tinta)}
 .janela select{border:1px solid var(--tinta);background:#fff;padding:8px}
+.carregando{display:flex;align-items:center;gap:10px;color:var(--suave)}
+.carregando::before{content:"";width:14px;height:14px;border:2px solid var(--kraft2);border-top-color:var(--cafe);border-radius:50%;animation:gira .8s linear infinite}
+@keyframes gira{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.carregando::before{animation:none}}
+/* escolha da transportadora: cada opção é um bilhete clicável */
+.opc-serv{display:flex;flex-direction:column;gap:8px}
+.opc-serv label{position:relative;cursor:pointer}
+.opc-serv input{position:absolute;opacity:0;pointer-events:none}
+.opc-serv label>span{display:grid;grid-template-columns:1fr auto;gap:2px 14px;align-items:center;border:1px solid var(--linha);background:#fff;padding:12px 14px 12px 40px;transition:border-color .12s,background .12s}
+.opc-serv label>span::before{content:"";position:absolute;left:14px;top:50%;width:16px;height:16px;margin-top:-8px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--suave);background:#fff}
+.opc-serv input:checked+span{border-color:var(--tinta);background:var(--papel);box-shadow:inset 3px 0 0 var(--cafe)}
+.opc-serv input:checked+span::before{box-shadow:inset 0 0 0 5px var(--cafe)}
+.opc-serv label:hover>span{border-color:var(--suave)}
+.opc-serv .emp{font-weight:600}
+.opc-serv .nome{color:var(--suave);font-weight:400}
+.opc-serv .preco{grid-row:1/3;grid-column:2;font-family:var(--f-tit);font-size:1.3rem;font-weight:500;text-align:right}
+.opc-serv .prazo{font-size:.82rem;color:var(--suave)}
+.opc-serv .opc-selo{display:inline-block;margin-left:6px;font-family:var(--f-mono);font-size:.62rem;letter-spacing:.08em;text-transform:uppercase;padding:2px 6px;background:var(--ok-bg);color:var(--ok);vertical-align:2px}
+.pix-valor{text-align:center;font-family:var(--f-tit);font-size:2.2rem;font-weight:400;line-height:1}
+.pix-valor small{display:block;font-family:var(--f-txt);font-size:.82rem;color:var(--suave);margin-top:6px}
+.pix-espera{display:flex;align-items:center;gap:10px;font-size:.9rem;color:var(--suave)}
+.pix-espera::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--ouro);animation:pulsa 1.4s ease-in-out infinite}
+@keyframes pulsa{50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.pix-espera::before{animation:none}}
 .envios-cfg .grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px 14px}
 .envios-cfg .marcas{display:flex;flex-direction:column;gap:6px}
 .envios-cfg .marcas label{display:flex;gap:8px;align-items:center}
@@ -795,8 +866,9 @@ label.campo{display:flex;flex-direction:column;gap:6px;font-family:var(--f-mono)
   .adm aside a svg{display:none}
   .adm aside .ver-site{margin:0;border:0;padding:0;display:flex}
   .adm aside .menu-depois .rot-depois{display:none}
-  .ped-adm{grid-template-columns:1fr auto}
-  .ped-adm .quando{grid-column:1/-1;order:3}
+  .ped-topo{grid-template-columns:auto 1fr;padding:12px 14px 8px}.ped-topo .st-l{grid-column:1/-1}
+  .ped-itens,.ped-meta{padding-inline:14px}.ped-adm .etq{margin-inline:14px}.ped-adm .acao{padding-inline:14px}
+  .trilha{font-size:.64rem}
 }
 
 .toast{position:fixed;left:50%;bottom:max(24px,env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;z-index:90;background:var(--tinta);color:var(--papel);padding:12px 20px;font-weight:500;font-size:.92rem;box-shadow:0 12px 30px -10px rgba(0,0,0,.5);transition:opacity .25s,transform .25s;max-width:calc(100vw - 32px);text-align:center;pointer-events:none}
@@ -3196,9 +3268,12 @@ function cardPedAdm(p){
   const podeCanc=['aguardando','pago','moendo'].includes(p.status);
   if(podeCanc)acao+=CONF===p.id?`${etqViva?`<span class="aviso-etq">Este pedido tem etiqueta ${e.status==='carrinho'?'no carrinho do Melhor Envio':'paga'} (${fmt(e.preco)}). Cancelar o pedido não cancela a etiqueta.</span><button class="btn btn-pq" style="background:var(--alerta);color:#fff;margin-left:auto" onclick="pedCancelarComEtq(${p.id})">Cancelar etiqueta também</button>`:''}<button class="btn btn-pq" style="background:var(--alerta);color:#fff;${etqViva?'':'margin-left:auto'}" onclick="pedAcao(${p.id},'cancelado')">${etqViva?'Cancelar só o pedido':'Confirmar cancelamento'}</button><button class="btn-txt" onclick="CONF=null;atualizar()">Desistir</button>`:`<button class="btn-txt" style="margin-left:auto" onclick="CONF=${p.id};atualizar()">Cancelar</button>`;
   const selecionavel=etqLigada()&&(['pago','moendo'].includes(p.status)||etqViva);
-  return `<article class="ped-adm" id="ped-${p.id}"><span class="id">${selecionavel?`<label><input type="checkbox" aria-label="Selecionar pedido #${p.id}" ${ETQ_SEL.has(p.id)?'checked':''} onchange="etqMarca(${p.id},this.checked)">#${p.id}</label>`:`#${p.id}`}</span><div><b>${esc(c.nome||'')}</b> <span class="sub" style="font-size:.86rem">· ${esc(c.cidade||'')}${c.uf?' · '+esc(c.uf):''}</span></div><div style="text-align:right">${st(ST_PED,p.status)}</div>
-    <div class="itens-l">${p.itens.map(i=>`${i.qtd}× ${esc(cafeP(i.cafeId)?.nome||'')} (${esc(rotIt(i))})`).join(' · ')}</div>
-    <div class="itens-l quando" style="display:flex;gap:14px;flex-wrap:wrap"><span>${fData(p.data)}</span><span>${p.origem==='clube'?'Clube':p.origem==='embalagem'?'<b style="color:var(--oliva)">QR da embalagem</b> · '+esc(p.pagamento):p.origem==='embalagem-extra'?'<b style="color:var(--oliva)">QR da embalagem · pedido a mais</b> · entrega a combinar':'Avulso · '+p.pagamento}</span><b class="num" style="color:var(--cafe)">${fmt(p.total)}</b>${p.cupom?`<span>Cupom ${esc(p.cupom)}</span>`:''}${p.frete===0&&p.origem!=='clube'?'<span>Frete grátis</span>':''}${e?`<span title="O que a loja paga ao Melhor Envio${e.servico?' ('+esc(e.servico)+')':''}">Etiqueta ${fmt(e.preco)}${p.frete>0?` · cobrado ${fmt(p.frete)}`:''}</span>`:''}</div>
+  const origem=p.origem==='clube'?'Clube':p.origem==='embalagem'?'<b style="color:var(--oliva)">QR da embalagem</b> · '+esc(p.pagamento):p.origem==='embalagem-extra'?'<b style="color:var(--oliva)">QR da embalagem, pedido a mais</b> · entrega a combinar':'Avulso · '+esc(p.pagamento);
+  const onde=[c.cidade,c.uf].filter(Boolean).map(esc).join(' · ');
+  return `<article class="ped-adm st-${p.status}" id="ped-${p.id}">
+    <header class="ped-topo"><span class="id">${selecionavel?`<label><input type="checkbox" aria-label="Selecionar pedido #${p.id}" ${ETQ_SEL.has(p.id)?'checked':''} onchange="etqMarca(${p.id},this.checked)">#${p.id}</label>`:`#${p.id}`}</span><div class="quem"><b>${esc(c.nome||'')}</b>${onde?`<span>${onde}</span>`:''}</div><div class="st-l">${st(ST_PED,p.status)}</div></header>
+    <ul class="ped-itens">${p.itens.map(i=>`<li><span class="q">${i.qtd}×</span><span>${esc(cafeP(i.cafeId)?.nome||'')} <span class="det">${esc(rotIt(i))}</span></span></li>`).join('')}</ul>
+    <div class="ped-meta"><span>${fData(p.data)}</span><span>${origem}</span>${p.cupom?`<span>Cupom ${esc(p.cupom)}</span>`:''}${p.frete===0&&p.origem!=='clube'?'<span class="grat">Frete grátis</span>':p.frete>0?`<span>Frete ${fmt(p.frete)}</span>`:''}<b class="total num">${fmt(p.total)}</b></div>
     ${etqLigada()?`<div class="etq" id="etq-${p.id}">${blocoEtiqueta(p)}</div>`:''}
     ${acao?`<div class="acao">${acao}</div>`:''}</article>`;
 }
@@ -3208,22 +3283,32 @@ function cardPedAdm(p){
    Depois de cada ação a tela relê o banco (Banco.recarregar): aparece sem F5. */
 let ETQ_SEL=new Set(), ETQ_OCUP=false, ETQ_SERV=null, ETQ_TIMER=null;
 const ETQ_ST={carrinho:'No carrinho',paga:'Etiqueta paga',gerada:'Etiqueta gerada',postada:'Postado',entregue:'Entregue',nao_entregue:'Não entregue'};
+const ETQ_TRILHA=[['carrinho','No carrinho'],['paga','Paga'],['gerada','Pronta'],['postada','Postada'],['entregue','Entregue']];
 const soHttps=u=>/^https:\/\//i.test(String(u||''))?String(u):'';
 const etqLigada=()=>Banco.ligado()&&!ehExemplo(pedidosTela());
+function trilhaEtq(st){
+  const i=ETQ_TRILHA.findIndex(x=>x[0]===st);
+  if(i<0)return '';
+  return `<ol class="trilha" aria-label="Situação da etiqueta: ${ETQ_TRILHA[i][1]}">${ETQ_TRILHA.map((x,k)=>`<li class="${k<i?'feito':k===i?'agora':''}">${x[1]}</li>`).join('')}</ol>`;
+}
 function blocoEtiqueta(p){
   const e=p.envio, des=ETQ_OCUP?' disabled':'';
-  if(!e)return ['pago','moendo'].includes(p.status)?`<button class="btn btn-linha btn-pq" style="color:var(--cafe)"${des} onclick="etqGerar([${p.id}])">Gerar etiqueta</button>`:'';
-  const cancelar=`<button class="btn-txt"${des} onclick="etqCancelar([${p.id}])">Cancelar etiqueta</button>`;
-  if(e.status==='carrinho')return `<button class="btn btn-cafe btn-pq"${des} onclick="etqPagar([${p.id}])">Pagar etiqueta (${fmt(e.preco)})</button><a class="btn-txt" href="javascript:void 0" onclick="etqAbrirCarrinho()">ou pagar no Melhor Envio</a>${cancelar}`;
-  if(e.status==='paga'||e.status==='gerada')return `<button class="btn btn-cafe btn-pq"${des} onclick="etqImprimir([${p.id}])">Imprimir etiqueta</button><span class="sub">${esc(e.servico)}</span>${cancelar}`;
-  return `<span class="sub">${ETQ_ST[e.status]||esc(e.status)}${e.servico?' · '+esc(e.servico):''}${e.rastreio?` · Rastreio <b style="color:var(--cafe)">${esc(e.rastreio)}</b>`:''}</span>`;
+  if(!e)return ['pago','moendo'].includes(p.status)?`<span class="sub" style="font-size:.86rem">Sem etiqueta ainda.</span><button class="btn btn-linha btn-pq" style="color:var(--cafe);margin-left:auto"${des} onclick="etqGerar([${p.id}])">Gerar etiqueta</button>`:'';
+  const cab=`<div class="etq-cab"><span class="serv">${esc(e.servico||'Melhor Envio')}</span><span class="custo" title="O que a loja paga ao Melhor Envio">Etiqueta <b>${fmt(e.preco)}</b>${p.frete>0?` · cliente pagou ${fmt(p.frete)}`:''}</span></div>`;
+  const cancelar=`<button class="btn-txt fim"${des} onclick="etqCancelar([${p.id}])">Cancelar etiqueta</button>`;
+  let acoes='';
+  if(e.status==='carrinho')acoes=`<button class="btn btn-cafe btn-pq"${des} onclick="etqPagar([${p.id}])">Pagar etiqueta (${fmt(e.preco)})</button><a class="btn-txt" href="javascript:void 0" onclick="etqAbrirCarrinho()">ou pagar no Melhor Envio</a>${cancelar}`;
+  else if(e.status==='paga'||e.status==='gerada')acoes=`<button class="btn btn-cafe btn-pq"${des} onclick="etqImprimir([${p.id}])">Imprimir etiqueta</button>${cancelar}`;
+  else if(e.status==='nao_entregue')acoes=`<span class="aviso-etq">A transportadora não conseguiu entregar. Confira o rastreio${e.rastreio?` (<b>${esc(e.rastreio)}</b>)`:''} e fale com o cliente.</span>`;
+  else if(e.rastreio)acoes=`<span class="sub" style="font-size:.86rem">Rastreio <b style="color:var(--cafe)">${esc(e.rastreio)}</b></span>`;
+  return cab+trilhaEtq(e.status)+(acoes?`<div class="etq-acoes">${acoes}</div>`:'');
 }
 function etqMarca(id,on){if(on)ETQ_SEL.add(id);else ETQ_SEL.delete(id);atualizar()}
 function barraLote(){
   const ids=[...ETQ_SEL].filter(id=>D.pedidos.some(p=>p.id===id));
   if(!etqLigada()||!ids.length)return '';
   const lista=`[${ids.join(',')}]`;
-  return `<div class="lote-etq"><b>${ids.length} selecionado${ids.length>1?'s':''}:</b><button class="btn btn-linha btn-pq" style="color:var(--cafe)" onclick="etqGerar(${lista})">Gerar</button>·<button class="btn btn-linha btn-pq" style="color:var(--cafe)" onclick="etqPagar(${lista})">Pagar</button>·<button class="btn btn-linha btn-pq" style="color:var(--cafe)" onclick="etqImprimir(${lista})">Imprimir</button><button class="btn-txt" style="margin-left:auto" onclick="ETQ_SEL.clear();atualizar()">Limpar seleção</button></div>`;
+  return `<div class="lote-etq"><b>${ids.length} selecionado${ids.length>1?'s':''}</b><button class="btn btn-linha btn-pq" onclick="etqGerar(${lista})">Gerar</button><button class="btn btn-linha btn-pq" onclick="etqPagar(${lista})">Pagar</button><button class="btn btn-linha btn-pq" onclick="etqImprimir(${lista})">Imprimir</button><button class="btn-txt" style="margin-left:auto" onclick="ETQ_SEL.clear();atualizar()">Limpar seleção</button></div>`;
 }
 /* chama a função do servidor; erro vira toast com o motivo e devolve null */
 async function etqChamar(corpo,{silencioso=false}={}){
@@ -3233,12 +3318,27 @@ async function etqChamar(corpo,{silencioso=false}={}){
   catch(e){if(!silencioso){toast(e.message);return null}console.error('[etiqueta]',e);return {ok:false,erro:e.message}}
   finally{if(!silencioso){ETQ_OCUP=false;atualizar()}}
 }
-function janela(html){
+/* janela: {rot, titulo, corpo, pe}. Fecha no X, no Esc e clicando fora; devolve o foco a quem abriu. */
+let JAN_FOCO=null;
+function janela({rot='',titulo,corpo='',pe=''}){
   let j=document.getElementById('janela-etq');
-  if(!j){j=document.createElement('div');j.id='janela-etq';j.className='janela-fundo';document.body.appendChild(j)}
-  j.innerHTML=`<div class="janela" role="dialog" aria-modal="true">${html}</div>`;j.classList.add('on');
+  if(!j){
+    j=document.createElement('div');j.id='janela-etq';j.className='janela-fundo';document.body.appendChild(j);
+    j.addEventListener('mousedown',ev=>{if(ev.target===j)fecharJanela()});
+    document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&j.classList.contains('on'))fecharJanela()});
+  }
+  const jaAberta=j.classList.contains('on');
+  if(!jaAberta)JAN_FOCO=document.activeElement;
+  j.innerHTML=`<div class="janela" role="dialog" aria-modal="true" aria-labelledby="jan-tit"><div class="jan-cab">${rot?`<span class="rot">${rot}</span>`:''}<h2 id="jan-tit">${titulo}</h2><button class="jan-x" aria-label="Fechar" onclick="fecharJanela()">×</button></div><div class="jan-corpo">${corpo}</div>${pe?`<div class="jan-pe">${pe}</div>`:''}</div>`;
+  if(!jaAberta)j.classList.add('on');
+  const alvo=j.querySelector('.jan-corpo input:checked,.jan-pe .btn,.jan-corpo .btn')||j.querySelector('.jan-x');
+  alvo&&alvo.focus({preventScroll:true});
 }
-function fecharJanela(){clearInterval(ETQ_TIMER);ETQ_TIMER=null;const j=document.getElementById('janela-etq');if(j){j.classList.remove('on');j.innerHTML=''}}
+function fecharJanela(){
+  clearInterval(ETQ_TIMER);ETQ_TIMER=null;
+  const j=document.getElementById('janela-etq');if(j){j.classList.remove('on');j.innerHTML=''}
+  if(JAN_FOCO&&document.contains(JAN_FOCO))JAN_FOCO.focus({preventScroll:true});JAN_FOCO=null;
+}
 /* fila: pedidos que ainda esperam a escolha da transportadora (um por vez, cada um tem seu CEP) */
 async function etqGerar(ids,servicoId,fila=[]){
   const r=await etqChamar({acao:'gerar',pedidos:ids,...(servicoId?{servico_id:servicoId}:{})});if(!r)return;
@@ -3256,14 +3356,19 @@ async function etqGerar(ids,servicoId,fila=[]){
    cota agora e mostra só as que atendem o CEP, com preço e prazo. Nos pedidos novos quem escolhe é o cliente. */
 async function etqEscolherServico(ids){
   const [id,...resto]=ids;
-  janela(`<h2>Pedido #${id}: escolha a transportadora</h2><p class="sub" style="margin:0">Cotando para o CEP do cliente…</p>`);
+  const p=D.pedidos.find(x=>x.id===id), c=p?cliP(p.clienteId)||{}:{};
+  const rot=`Pedido #${id}${resto.length?` · faltam ${resto.length} depois deste`:''}`;
+  const para=[c.nome,[c.cidade,c.uf].filter(Boolean).join('/')].filter(Boolean).map(esc).join(', ');
+  janela({rot,titulo:'Escolha a transportadora',corpo:`<p class="carregando">Cotando o frete${para?' para '+para:''}…</p>`});
   const r=await etqChamar({acao:'opcoes',pedidos:[id]},{silencioso:true});
-  const pular=resto.length?`<button class="btn-txt" onclick="fecharJanela();etqEscolherServico([${resto.join(',')}])">Pular este pedido</button>`:'';
-  if(!r||!r.ok)return janela(`<h2>Pedido #${id}</h2><p style="margin:0">${esc((r&&r.erro)||'Sem resposta do servidor.')}</p><div style="display:flex;gap:12px;flex-wrap:wrap">${pular}<button class="btn-txt" onclick="fecharJanela()">Fechar</button></div>`);
-  janela(`<h2>Pedido #${id}: escolha a transportadora</h2>
-    <p class="sub" style="margin:0">Este pedido foi feito antes do Melhor Envio estar ligado, então o frete saiu da tabela da loja e o cliente não escolheu transportadora. Estas atendem o CEP dele:</p>
-    <div class="marcas" style="display:flex;flex-direction:column;gap:8px">${r.lista.map((s,i)=>`<label style="display:flex;gap:8px;align-items:center"><input type="radio" name="etq-serv" value="${s.id}" ${i?'':'checked'}>${esc(s.empresa)} · ${esc(s.nome)} · <b>${fmt(s.preco)}</b>${s.prazo?` · ${s.prazo} ${s.prazo>1?'dias úteis':'dia útil'}`:''}</label>`).join('')}</div>
-    <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center"><button class="btn btn-cafe btn-pq" onclick="const v=+document.querySelector('[name=etq-serv]:checked').value;fecharJanela();etqGerar([${id}],v,[${resto.join(',')}])">Gerar etiqueta</button>${pular}<button class="btn-txt" onclick="fecharJanela()">Agora não</button></div>`);
+  if(!document.querySelector('#janela-etq.on'))return; /* fechou enquanto cotava */
+  const pular=resto.length?`<button class="btn-txt" onclick="etqEscolherServico([${resto.join(',')}])">Pular este pedido</button>`:'';
+  if(!r||!r.ok)return janela({rot,titulo:'Não deu para cotar',corpo:`<p>${esc((r&&r.erro)||'Sem resposta do servidor.')}</p>`,pe:`${pular}<button class="btn btn-linha btn-pq" style="color:var(--cafe)" onclick="fecharJanela()">Fechar</button>`});
+  const maisRapida=Math.min(...r.lista.map(s=>s.prazo||99));
+  const opcoes=r.lista.map((s,i)=>`<label><input type="radio" name="etq-serv" value="${s.id}" ${i?'':'checked'}><span><span><span class="emp">${esc(s.empresa)}</span> <span class="nome">${esc(s.nome)}</span>${i===0&&r.lista.length>1?'<span class="opc-selo">mais barata</span>':''}${s.prazo===maisRapida&&i!==0&&r.lista.filter(x=>x.prazo===maisRapida).length===1?'<span class="opc-selo">mais rápida</span>':''}</span><span class="preco num">${fmt(s.preco)}</span><span class="prazo">${s.prazo?`Chega em até ${s.prazo} ${s.prazo>1?'dias úteis':'dia útil'}`:'Prazo não informado'}</span></span></label>`).join('');
+  janela({rot,titulo:'Escolha a transportadora',
+    corpo:`<p class="sub" style="font-size:.9rem">Pedido feito antes do Melhor Envio estar ligado: o frete saiu da tabela da loja e o cliente não escolheu transportadora. Estas atendem${para?' '+para:' o endereço dele'}.</p><div class="opc-serv" role="radiogroup" aria-label="Transportadora">${opcoes}</div>`,
+    pe:`${pular||'<button class="btn-txt" onclick="fecharJanela()">Agora não</button>'}<button class="btn btn-cafe btn-pq" onclick="const v=+document.querySelector('[name=etq-serv]:checked').value;fecharJanela();etqGerar([${id}],v,[${resto.join(',')}])">Gerar etiqueta</button>`});
 }
 async function etqPagar(ids){
   const r=await etqChamar({acao:'pagar',pedidos:ids});if(!r)return;
@@ -3273,14 +3378,13 @@ async function etqPagar(ids){
 }
 function etqJanelaPix(ids,r){
   const pix=r.pix, exp=pix.expira?new Date(pix.expira):null;
-  janela(`<h2>Falta crédito na carteira</h2>
-    <p style="margin:0">O saldo do Melhor Envio é ${fmt(r.saldo||0)}. Pague este Pix de <b>${fmt(pix.valor)}</b> para completar.</p>
+  janela({rot:'Carteira do Melhor Envio',titulo:'Falta crédito para pagar',
+    corpo:`<div class="pix-valor num">${fmt(pix.valor)}<small>O saldo é ${fmt(r.saldo||0)}. Este Pix completa o que falta.</small></div>
     ${soHttps(pix.qr_url)?`<img src="${esc(soHttps(pix.qr_url))}" alt="QR do Pix">`:''}
     <label class="campo" style="margin:0">Pix copia e cola<textarea readonly onclick="this.select()">${esc(pix.copia_cola)}</textarea></label>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn btn-cafe btn-pq" onclick="navigator.clipboard.writeText(${esc(JSON.stringify(pix.copia_cola))}).then(()=>toast('Código copiado.'),()=>toast('Não deu para copiar: selecione o texto e copie.'))">Copiar código</button>${soHttps(pix.link)?`<a class="btn-txt" href="${esc(soHttps(pix.link))}" target="_blank" rel="noopener">Abrir o Pix</a>`:''}</div>
-    <p class="sub" style="margin:0">Assim que o crédito cair, a etiqueta é paga sozinha. Pode deixar esta janela aberta.${exp&&!isNaN(exp)?` Vale até ${exp.toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}.`:''}</p>
-    <p class="sub" id="etq-pix-status" style="margin:0" aria-live="polite">Esperando o pagamento…</p>
-    <button class="btn-txt" onclick="fecharJanela()">Fechar (pago depois pelo botão)</button>`);
+    <p class="sub" style="font-size:.88rem">Assim que o crédito cair, a etiqueta é paga sozinha. Pode deixar esta janela aberta.${exp&&!isNaN(exp)?` O código vale até ${exp.toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}.`:''}</p>
+    <p class="pix-espera" id="etq-pix-status" aria-live="polite">Esperando o pagamento…</p>`,
+    pe:`<button class="btn-txt" onclick="fecharJanela()">Pagar depois</button>${soHttps(pix.link)?`<a class="btn btn-linha btn-pq" style="color:var(--cafe)" href="${esc(soHttps(pix.link))}" target="_blank" rel="noopener">Abrir o Pix</a>`:''}<button class="btn btn-cafe btn-pq" onclick="navigator.clipboard.writeText(${esc(JSON.stringify(pix.copia_cola))}).then(()=>toast('Código copiado.'),()=>toast('Não deu para copiar: selecione o texto e copie.'))">Copiar código</button>`});
   clearInterval(ETQ_TIMER);
   ETQ_TIMER=setInterval(async()=>{
     const c=await etqChamar({acao:'pagar_conferir',pedidos:ids},{silencioso:true});
@@ -3290,7 +3394,7 @@ function etqJanelaPix(ids,r){
 }
 /* abre a aba antes do pedido ao servidor: depois do await o navegador bloquearia a janela */
 function abaNova(){const w=window.open('','_blank');if(w)w.document.write('<p style="font:16px Arial;padding:24px">Abrindo o Melhor Envio…</p>');return w}
-function etqLevar(w,url){url=soHttps(url);if(!url){if(w)w.close();return toast('O Melhor Envio devolveu um endereço inválido.')}if(w&&!w.closed){w.location.href=url;return}janela(`<h2>Pronto</h2><p style="margin:0">O navegador bloqueou a nova aba.</p><a class="btn btn-cafe btn-pq" href="${esc(url)}" target="_blank" rel="noopener" onclick="fecharJanela()">Abrir no Melhor Envio</a>`)}
+function etqLevar(w,url){url=soHttps(url);if(!url){if(w)w.close();return toast('O Melhor Envio devolveu um endereço inválido.')}if(w&&!w.closed){w.location.href=url;return}janela({titulo:'Pronto para abrir',corpo:'<p>O navegador bloqueou a nova aba. Use o botão para abrir no Melhor Envio.</p>',pe:`<button class="btn-txt" onclick="fecharJanela()">Fechar</button><a class="btn btn-cafe btn-pq" href="${esc(url)}" target="_blank" rel="noopener" onclick="fecharJanela()">Abrir no Melhor Envio</a>`})}
 async function etqImprimir(ids){
   const w=abaNova(), r=await etqChamar({acao:'imprimir',pedidos:ids});
   if(!r||!r.url){if(w)w.close();if(r)toast(r.erro||'Nenhuma etiqueta pronta para imprimir.');return}

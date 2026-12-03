@@ -33,6 +33,7 @@ const srv = http.createServer((req, res) => {
 const BASE = `http://127.0.0.1:${srv.address().port}`;
 
 let ok = 0, falhas = 0;
+const printEl = async (pg, nome, sel) => { if (process.env.PRINTS) await pg.locator(sel).first().screenshot({ path: path.join(process.env.PRINTS, nome + '.png') }); };
 const print = async (pg, nome, sel) => { if (!process.env.PRINTS) return; const alvo = path.join(process.env.PRINTS, nome + '.png'); if (sel) { await pg.evaluate(() => scrollTo(0, 0)); const b = await pg.locator(sel).first().boundingBox(); await pg.screenshot({ path: alvo, clip: { x: b.x - 8, y: b.y - 8, width: b.width + 16, height: b.height + 16 } }); } else await pg.screenshot({ path: alvo, fullPage: true }); };
 const confere = (nome, cond, info) => { if (cond) { ok++; console.log('  ✓', nome); } else { falhas++; console.log('  ✗', nome, info !== undefined ? '→ ' + JSON.stringify(info).slice(0, 300) : ''); } };
 
@@ -279,7 +280,7 @@ console.log('Modo banco (Supabase falso):');
     if (corpo.acao === 'gerar' && corpo.pedidos[0] === 1044) return resp({ resultados: [{ pedido: 1044, ok: false, erro: 'Falta ou está errado: CPF do cliente.' }] });
     if (corpo.acao === 'gerar') { await pg.evaluate(() => window.__T.envios.push({ id: 'e1', pedido_id: 1043, me_id: 'u-1043', status: 'carrinho', preco: 18.4, servico_nome: 'Jadlog .Package', rastreio: '', rastreio_url: '', credito: null, criado_em: new Date().toISOString() })); return resp({ resultados: [{ pedido: 1043, ok: true, envio: { me_id: 'u-1043', status: 'carrinho', preco: 18.4 } }] }); }
     if (corpo.acao === 'pagar') return resp({ pago: false, falta: 8.4, saldo: 10, pix: { valor: 8.4, copia_cola: 'PIXCOPIAECOLA', qr_url: '', link: '', expira: '2099-12-04T09:55:45' } });
-    if (corpo.acao === 'pagar_conferir') { await pg.evaluate(() => { window.__T.envios.find(e => e.me_id === 'u-1043').status = 'paga'; }); return resp({ pago: true }); }
+    if (corpo.acao === 'pagar_conferir') { if (!(await pg.evaluate(() => window.__pixPago))) return resp({ pago: false }); await pg.evaluate(() => { window.__T.envios.find(e => e.me_id === 'u-1043').status = 'paga'; }); return resp({ pago: true }); }
     if (corpo.acao === 'servicos') return resp({ ok: true, lista: [{ id: 1, nome: 'PAC', empresa: 'Correios', empresa_id: 1 }, { id: 3, nome: '.Package', empresa: 'Jadlog', empresa_id: 2 }] });
     if (corpo.acao === 'saldo') return resp({ ok: true, saldo: 9983.01, reservado: 0 });
     return r.fulfill({ status: 400, contentType: 'application/json', body: JSON.stringify({ erro: 'ação não simulada: ' + corpo.acao }) });
@@ -304,10 +305,12 @@ console.log('Modo banco (Supabase falso):');
   const card1043 = await pg.textContent('#ped-1043');
   confere('frete grátis e o custo real da etiqueta aparecem juntos', card1043.includes('Frete grátis') && /Etiqueta R\$\s?18,40/.test(card1043), card1043);
   await print(pg, 'etq-1-carrinho');
+  await printEl(pg, 'cartao-carrinho', '#ped-1043'); await printEl(pg, 'cartao-sem', '#ped-1045');
   await pg.click('#etq-1043 button:has-text("Pagar etiqueta")');
   await pg.waitForSelector('#janela-etq.on');
-  await print(pg, 'etq-2-pix');
-  confere('sem saldo: abre a janela do Pix com o copia e cola e o valor', (await pg.inputValue('#janela-etq textarea')) === 'PIXCOPIAECOLA' && (await pg.textContent('#janela-etq')).includes('8,40') && (await pg.textContent('#janela-etq')).includes('paga sozinha'));
+  await espera(300); await printEl(pg, 'etq-2-pix', '#janela-etq .janela');
+  confere('sem saldo: abre a janela do Pix com o copia e cola e o valor', (await pg.inputValue('#janela-etq textarea')) === 'PIXCOPIAECOLA' && (await pg.textContent('#janela-etq')).includes('8,40') && (await pg.textContent('#janela-etq')).includes('paga sozinha'), await pg.textContent('#janela-etq'));
+  await pg.evaluate(() => { window.__pixPago = true; });
   await pg.waitForFunction(() => !document.querySelector('#janela-etq.on'), null, { timeout: 4000 });
   await pg.waitForFunction(() => (document.querySelector('#etq-1043')?.textContent || '').includes('Imprimir etiqueta'));
   confere('quando o crédito cai, a janela fecha sozinha e o card passa a "Imprimir etiqueta"', (await toastTxt(pg)).includes('paga') && chamadasEnvios.some(c => c.acao === 'pagar_conferir'), await toastTxt(pg));
@@ -315,10 +318,10 @@ console.log('Modo banco (Supabase falso):');
   confere('erro do Melhor Envio aparece no toast com o motivo', (await toastTxt(pg)).includes('CPF do cliente'), await toastTxt(pg));
   await pg.click('#etq-1045 button:has-text("Gerar etiqueta")');
   await pg.waitForSelector('#janela-etq.on input[name=etq-serv]');
-  await print(pg, 'etq-escolher');
+  await espera(300); await printEl(pg, 'etq-escolher', '#janela-etq .janela');
   const jan = await pg.textContent('#janela-etq');
   confere('pedido cotado pela tabela: a janela lista as transportadoras que atendem o CEP, com preço e prazo', jan.includes('15,28') && jan.includes('4 dias úteis') && jan.includes('1 dia útil') && chamadasEnvios.some(c => c.acao === 'opcoes' && c.pedidos.join() === '1045'), jan);
-  await pg.check('#janela-etq input[value="4"]');
+  await pg.click('#janela-etq label:has(input[value="4"])');
   await pg.click('#janela-etq button:has-text("Gerar etiqueta")'); await espera(400);
   const ult = chamadasEnvios.filter(c => c.acao === 'gerar').pop();
   confere('"Gerar etiqueta" na janela gera com a escolhida e não reabre a janela', ult.servico_id === 4 && !(await pg.$('#janela-etq.on')) && (await toastTxt(pg)).includes('#1045'), { ult, toast: await toastTxt(pg) });
@@ -326,6 +329,7 @@ console.log('Modo banco (Supabase falso):');
   confere('cancelar pedido com etiqueta paga avisa e oferece cancelar a etiqueta junto', (await pg.textContent('#ped-1043')).includes('não cancela a etiqueta') && !!(await pg.$('#ped-1043 button:has-text("Cancelar etiqueta também")')));
   await pg.evaluate(() => { CONF = null; ETQ_SEL.add(1043); ETQ_SEL.add(1044); atualizar(); });
   await print(pg, 'etq-3-lote');
+  await printEl(pg, 'cartao-paga', '#ped-1043');
   confere('lote: dois selecionados mostram a barra Gerar · Pagar · Imprimir', /2 selecionados/.test(await pg.textContent('.lote-etq')) && (await pg.textContent('.lote-etq')).includes('Imprimir'));
   await pg.evaluate(() => { ETQ_SEL.clear(); });
 
