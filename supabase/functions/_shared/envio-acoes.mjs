@@ -119,6 +119,17 @@ export async function cancelarEtiquetas(ids, deps) {
     const info = pode.dados?.[e.me_id] || {};
     // sem motivo, mostra a resposta crua: é o que permite saber por que recusou (visto no sandbox 03/12, #1002)
     const motivo = info.uncancellable_reason || info.reason || info.message || (info.cancellable === undefined ? 'resposta inesperada: ' + JSON.stringify(pode.dados).slice(0, 300) : '');
+    if (!info.cancellable) {
+      // o painel pode estar atrasado (o cron confere a cada 30 min): pergunta a situação e se atualiza
+      const t = await deps.me('POST', '/api/v2/me/shipment/tracking', { orders: [e.me_id] });
+      const bruto = t.ok ? t.dados?.[e.me_id] : null;
+      const d = bruto ? lerEnvioME({ ...bruto, id: e.me_id }) : {};
+      if (d.status && (ORDEM[d.status] || 0) > (ORDEM[e.status] || 0)) {
+        await deps.db.aplicar(e.me_id, d.status, d.rastreio, d.rastreioUrl, 'painel', bruto);
+        saida.push({ pedido: id, ok: false, erro: `A etiqueta do pedido #${id} está ${ROTULO[d.status] || d.status} no Melhor Envio, por isso não dá mais para cancelar. O painel foi atualizado.` });
+        continue;
+      }
+    }
     if (!info.cancellable) { saida.push({ pedido: id, ok: false, erro: `O Melhor Envio não deixa cancelar a etiqueta do pedido #${id}${motivo ? ': ' + motivo : '.'}` }); continue; }
     const c = await deps.me('POST', '/api/v2/me/shipment/cancel', { order: { id: e.me_id, reason_id: '2', description: 'Cancelado pelo painel da loja' } });
     if (!c.ok || !c.dados?.[e.me_id]?.canceled) { saida.push({ pedido: id, ok: false, erro: c.erro || 'O Melhor Envio não confirmou o cancelamento.' }); continue; }

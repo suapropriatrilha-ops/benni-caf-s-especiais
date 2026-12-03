@@ -111,6 +111,16 @@ console.log('Ações do painel (etiquetas):');
   confere('Melhor Envio não deixa: mostra o motivo dele', !por(1023).ok && por(1023).erro.includes('Coleta já agendada'), por(1023));
 }
 {
+  // sandbox 03/12, #1002: o painel dizia "gerada", mas no Melhor Envio já estava postada/entregue
+  const db = bancoFalso([ped(1024, { envio: { me_id: 'u-velha', status: 'gerada', rastreio: '' } })]);
+  const { me } = meFalso({
+    'POST /api/v2/me/shipment/cancellable': { 'u-velha': { cancellable: false } },
+    'POST /api/v2/me/shipment/tracking': { 'u-velha': { status: 'delivered', tracking: 'QB9' } },
+  });
+  const r = await cancelarEtiquetas([1024], { me, db, cfg: {} });
+  confere('recusou porque já andou: o painel se atualiza na hora e explica', !r[0].ok && /já entregue/.test(r[0].erro) && db.apl.some((x) => x.meId === 'u-velha' && x.status === 'entregue'), { r, apl: db.apl });
+}
+{
   const { me } = meFalso({
     'GET /api/v2/me/shipment/agencies': [{ id: 29, name: 'CO MOGI 01', address: { address: 'Rua Braz Cubas', number: '201', district: 'Centro', city: { city: 'Mogi das Cruzes' } } }],
     'GET /api/v2/me/shipment/companies': [{ id: 1, name: 'Correios', services: [{ id: 1, name: 'PAC' }, { id: 2, name: 'SEDEX' }] }, { id: 2, name: 'Jadlog', services: [{ id: 3, name: '.Package' }] }],
