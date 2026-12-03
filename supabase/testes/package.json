@@ -2,6 +2,6 @@
   "name": "benni-testes-banco",
   "private": true,
   "type": "module",
-  "scripts": { "test": "node testa.mjs && node testa-loja.mjs && node testa-envio.mjs" },
+  "scripts": { "test": "node testa.mjs && node testa-loja.mjs && node testa-envio.mjs && node testa-acoes.mjs" },
   "dependencies": { "@electric-sql/pglite": "^0.6.1" }
 }

@@ -428,3 +428,6 @@ verify_jwt = false
 # Rede de segurança do Pix (02/12): pública, protegida pelo número + chave secreta do pedido.
 [functions.pix-conferir]
 verify_jwt = false
+
+[functions.envios]
+verify_jwt = false

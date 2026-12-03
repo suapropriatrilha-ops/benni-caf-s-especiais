@@ -246,6 +246,23 @@ await espera('aviso de envio desconhecido fica registrado e não dá erro', asyn
 await esperaErro('status inventado é recusado', () => AE(ME3, 'voando'), 'Situação de envio desconhecida');
 await esperaErro('dono logado não chama aplicar_envio', () => D(`select privado.aplicar_envio('${ME1}', 'entregue', '', '', 'painel', '{}')`), 'permission denied');
 
+console.log('Envios pela API do servidor (função envios do painel):');
+const pe4 = await pedMoendo('envio4@x.com');
+const ME4 = 'cccccccc-0000-0000-0000-000000000004', ME5 = 'cccccccc-0000-0000-0000-000000000005';
+const dadosPe4 = async () => (await S(`select envio_dados_pedido(array[${pe4.id}]::bigint[]) d`))[0].d[0];
+await espera('dados para a etiqueta: cliente, entrega, itens com nome e embalagens', dadosPe4,
+  d => (d.id === pe4.id && d.status === 'moendo' && d.cliente.cpf === '12345678909' && d.cliente.nome === 'Teste Origem' && d.cliente.email === 'envio4@x.com' && String(d.entrega.servico.id) === '1' && d.itens.length === 1 && d.itens[0].nome.length > 0 && d.itens[0].qtd === 1 && d.itens[0].peso === 250 && d.itens[0].perfil === 'frutados' && Number(d.itens[0].preco_unit) > 0 && d.envio === null && d.embalagens['250'].peso === 0.3) || JSON.stringify(d));
+await espera('pedido que não existe não vem', () => S(`select envio_dados_pedido(array[999999]::bigint[]) d`), r => r[0].d.length === 0 || JSON.stringify(r));
+const reg1 = (await S(`select envio_registrar(${pe4.id}, '${ME4}', 'ORD-4', 3, 'Jadlog .Package', 16.99) r`))[0].r;
+await espera('registrar cria a etiqueta no carrinho', async () => reg1, r => (r.status === 'carrinho' && Number(r.preco) === 16.99 && r.me_id === ME4 && r.servico_nome === 'Jadlog .Package' && r.ja_existia === false) || JSON.stringify(r));
+await espera('registrar de novo (clique duplo) devolve a etiqueta que já existe', () => S(`select envio_registrar(${pe4.id}, '${ME5}', 'ORD-5', 3, 'x', 1) r`), r => (r[0].r.me_id === ME4 && r[0].r.ja_existia === true) || JSON.stringify(r));
+await espera('os dados do pedido trazem a etiqueta ativa', dadosPe4, d => (d.envio && d.envio.me_id === ME4 && d.envio.status === 'carrinho') || JSON.stringify(d.envio));
+await espera('grava o Pix de crédito pendente', async () => { await S(`select envio_credito(array['${ME4}']::uuid[], '{"valor": 8.4}'::jsonb)`); return q(`select credito->>'valor' v from envios where me_id='${ME4}'`); }, r => r[0].v === '8.4' || JSON.stringify(r));
+await espera('envio_aplicar (pela API) avança e limpa o crédito', async () => { const s = (await S(`select (envio_aplicar('${ME4}', 'paga', '', '', 'painel', '{}')).status s`))[0].s; return [{ s, c: (await q(`select credito c from envios where me_id='${ME4}'`))[0].c }]; }, r => (r[0].s === 'paga' && r[0].c === null) || JSON.stringify(r));
+await esperaErro('dono logado não lê os dados pelo atalho do servidor', () => D(`select envio_dados_pedido(array[${pe4.id}]::bigint[])`), 'permission denied');
+await esperaErro('visitante não registra etiqueta', () => AN(`select envio_registrar(${pe4.id}, gen_random_uuid(), '', 1, '', 1)`), 'permission denied');
+await esperaErro('dono logado não aplica aviso pela API', () => D(`select envio_aplicar('${ME4}', 'entregue', '', '', 'painel', '{}')`), 'permission denied');
+
 console.log('Permissões de função:');
 await espera('nenhuma função do public executável por anon', () => q(`select p.proname from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname in ('public','privado') and has_function_privilege('anon', p.oid, 'EXECUTE') and p.proname not in ('e_admin', 'status_pedido_site', 'conta_entrar', 'conta_dados', 'conta_sair')`), r => r.length === 0 || r.map(x => x.proname).join(','));
 await espera('RLS ligada em todas as tabelas do public', () => q(`select relname from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='public' and c.relkind='r' and not c.relrowsecurity`), r => r.length === 0 || r.map(x => x.relname).join(','));
