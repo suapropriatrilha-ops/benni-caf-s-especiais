@@ -8,6 +8,7 @@
 //     o Pix fica aguardando o aviso (mp-webhook).
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { corpoOrder, cors, cotar, emailsEmSegundoPlano, lerConfigEnvio, lerOrder, motivoMP, opcoesPermitidas, resposta, soDig } from '../_shared/loja.mjs';
+import { cpfValido } from '../_shared/envio.mjs';
 
 const URL_SB = Deno.env.get('SUPABASE_URL')!;
 const sb = createClient(URL_SB, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } });
@@ -32,6 +33,8 @@ Deno.serve(async (req) => {
     const { itens, cupom, cliente, entrega, servico_id, total_visto, pagamento, cartao, opcoes } = await req.json();
     if (pagamento !== 'pix' && pagamento !== 'cartao') return resposta(400, { erro: 'Escolha Pix ou cartão.' }, cab);
     if (pagamento === 'cartao' && !cartao?.token) return resposta(400, { erro: 'Os dados do cartão não chegaram. Preencha o cartão de novo.' }, cab);
+    // o Melhor Envio recusa a etiqueta com CPF inválido (visto no sandbox 03/12): barra aqui, antes de cobrar
+    if (!cpfValido(cliente?.cpf)) return resposta(400, { erro: 'Confira o CPF: os números digitados não formam um CPF válido.' }, cab);
 
     // 1) orçamento e frete, de novo, aqui no servidor
     const { data: orc, error: eOrc } = await sb.rpc('orcar_carrinho', { p_itens: itens, p_cupom: cupom || null, p_email: cliente?.email || null });

@@ -153,3 +153,42 @@ Sem a chave, a tela diz que o acesso ainda não foi ligado e mostra o WhatsApp. 
   na fila não sai mais (para não chegar "pedido confirmado" de semana passada quando ligar).
 - Agendamentos (`select * from cron.job`): `benni-cancela-pix-vencido` (10 min) e `benni-emails-reserva`
   (2 min, só chama a função se houver e-mail esperando). Ver falhas: `select * from privado.emails_fila where erro <> ''`.
+
+## Envios pelo Melhor Envio (em construção desde 03/12)
+
+Plano: `docs/superpowers/plans/2026-12-03-melhor-envio.md`. Regras em `functions/_shared/envio.mjs`
+(testes: `testes/testa-envio.mjs`). Banco: `privado.envio_config` (remetente, transportadoras,
+opcionais), `public.envios` (uma etiqueta ativa por pedido), `public.envio_eventos` (todo aviso),
+`privado.aplicar_envio` (só avança; postada/entregue movem o pedido e disparam o e-mail).
+
+Segredos hoje (03/12): `ME_TOKEN` da **conta de TESTE** do Edu no sandbox, `ME_AMBIENTE=sandbox`,
+`ME_CEP_ORIGEM=08771910` (perto do Gerson, trocar pelo CEP real). `ME_CONTATO` não definido: vai o
+padrão `contato@bennicafe.com.br`. O token do painel vence em 1 ano (campo `exp` do JWT: 12/2027).
+
+### Melhor Envio: o que a doc não diz (visto no sandbox em 03/12)
+
+- **Saldo:** `GET /api/v2/me/balance` → `{"balance": 10000, "reserved": 0, "debts": 0}`.
+- **Sandbox, trecho Mogi → São Paulo:** Correios (PAC, SEDEX, Mini Envios) respondem "Transportadora
+  não atende este trecho"; só Jadlog (.Package 3, .Com 4) cota. Aviso de recebimento e mão própria
+  não mudam nada na Jadlog (são dos Correios).
+- **Empacotamento:** 2 × 500 g (16×8×25, 0,56 kg) + 1 × 250 g viraram 1 caixa 15×23×25 de 1,42 kg.
+- **Carrinho Jadlog:** não pediu `agency`. Exige `from.phone` e `to.phone` (o celular do cliente é
+  opcional no site: sem ele vai o telefone da loja). CPF é conferido pelos dígitos ("deve ter um CPF
+  válido"): o checkout passou a barrar CPF inválido. Remetente pessoa física com `document` funcionou.
+  Número vazio foi aceito (mandamos "S/N").
+- **422:** `{"message": "... (e mais 8 erros)", "errors": {"from.phone": [...], ...}}`.
+  Erro de etiqueta vem como `{"message": "E-PRT-0011: ...", "suggestion": "..."}`.
+- **Checkout:** com saldo, `purchase.status = "paid"` na hora. Pagar de novo a mesma etiqueta
+  devolve **204 vazio** (não é erro).
+- **Gerar:** `{"<id>": {"message": "Envio encaminhado para geração", "status": true}}`: é assíncrono.
+  `POST /shipment/print` devolve a URL do portal na hora; `GET /me/imprimir/pdf/{id}` dá 422
+  (E-PRT-0011) até a geração terminar, depois devolve `["<url do PDF>"]`.
+- **Cancelar:** `{"<id>": {"canceled": true, "status": "pending"}}`: o pedido de cancelamento fica
+  pendente; o rastreio continuou "released" e o saldo não voltou na hora (estorno em até 12 h).
+- **Crédito por Pix:** `POST /me/balance` com `gateway: "yapay-transparente"`, `slug: "pix"`,
+  `value: "8.40"`. Resposta: `payment.status = "pending"` e, dentro de `payment.response` (JSON em
+  texto), `data_response.transaction.payment.qrcode_original_path` (copia e cola),
+  `qrcode_path` (imagem) e `url_payment`; validade em `max_days_to_keep_waiting_payment` (~1 dia).
+  `mercado-pago` está "descontinuado"; `pagarme`/`pix` são inválidos.
+- **Webhook:** não há API para cadastrar (`/api/v2/me/webhooks` devolve a página HTML). Cadastro só no
+  painel, num aplicativo da Área Dev. Formato da assinatura ainda não visto.

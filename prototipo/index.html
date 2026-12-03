@@ -2195,6 +2195,8 @@ function opcoesFreteHtml(){
   h+=extrasFreteHtml();
   return h;
 }
+/* CPF com dígitos verificadores certos: o Mercado Pago e o Melhor Envio recusam sem isso */
+function cpfOk(cpf){const c=String(cpf||'').replace(/\D/g,'');if(c.length!==11||/^(\d)\1{10}$/.test(c))return false;const dv=n=>{let t=0;for(let i=0;i<n;i++)t+=+c[i]*(n+1-i);const r=t*10%11;return r===10?0:r};return dv(9)===+c[9]&&dv(10)===+c[10]}
 function lerFormLoja(f){if(!f)return;['nome','email','cpf','telefone','origem','origem_detalhe','uf','cidade','bairro','rua','numero','complemento'].forEach(n=>{if(f[n])CHK.dados[n]=f[n].value.trim()})}
 let _viacep='';
 function preencheCep(){
@@ -2260,6 +2262,8 @@ async function fecharLoja(pag,cartao){
   if(CHK.enviando)return false;
   if(!CHK.frete){CHK.erro='Calcule o frete antes de pagar.';atualizar();return false}
   const f=document.getElementById('form-loja');if(f&&!f.reportValidity())return false;
+  lerFormLoja(f);
+  if(!cpfOk(d.cpf)){CHK.erro='Confira o CPF: os números digitados não formam um CPF válido.';atualizar();return false}
   CHK.enviando=true;CHK.erro='';if(pag==='pix')atualizar();
   try{
     const r=await Banco.funcao('checkout',{itens:itensServidor(),cupom:CHK.cupom||'',

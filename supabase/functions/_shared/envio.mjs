@@ -31,9 +31,18 @@ const nomeCampo = (k) => {
   return k;
 };
 
+// CPF com dígitos verificadores certos (o Melhor Envio recusa a etiqueta sem isso).
+export function cpfValido(cpf) {
+  const c = soDig(cpf);
+  if (c.length !== 11 || /^(\d)\1{10}$/.test(c)) return false;
+  const dv = (n) => { let s = 0; for (let i = 0; i < n; i++) s += Number(c[i]) * (n + 1 - i); const r = (s * 10) % 11; return r === 10 ? 0 : r; };
+  return dv(9) === Number(c[9]) && dv(10) === Number(c[10]);
+}
+
 export function erroME(status, dados) {
   const d = dados && typeof dados === 'object' ? dados : {};
-  const texto = String(d.error || d.message || '');
+  // formato novo (visto no sandbox 03/12): "E-PRT-0011: texto" + suggestion
+  const texto = [String(d.error || d.message || '').replace(/^E-[A-Z]+-\d+:\s*/, ''), String(d.suggestion || '')].filter(Boolean).join(' ');
   if (status === 401) return 'O token do Melhor Envio venceu ou foi trocado. Gere um novo no painel do Melhor Envio e atualize no servidor.';
   if (/saldo|insufficient|balance/i.test(texto)) return 'Saldo insuficiente na carteira do Melhor Envio.';
   if (d.errors && typeof d.errors === 'object' && Object.keys(d.errors).length) {
@@ -108,7 +117,8 @@ export function corpoCarrinho({ pedido, itens, remetente, servicoId, opcoes = {}
     ...endereco(remetente),
   };
   const c = pedido.cliente || {};
-  const to = { name: c.nome, phone: soDig(c.telefone), email: c.email || '', document: soDig(c.cpf), ...endereco(pedido.entrega || {}) };
+  // celular é opcional no checkout, mas a Jadlog exige: sem ele, vai o telefone da loja
+  const to = { name: c.nome, phone: soDig(c.telefone) || soDig(remetente.telefone), email: c.email || '', document: soDig(c.cpf), ...endereco(pedido.entrega || {}) };
   const products = itens.map((i) => ({
     name: [i.nome, i.peso ? `${i.peso} g` : '', i.moagem || ''].filter(Boolean).join(' · '),
     quantity: Number(i.qtd), unitary_value: centavos(i.preco_unit),

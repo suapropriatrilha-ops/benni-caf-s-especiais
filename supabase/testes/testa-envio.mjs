@@ -1,7 +1,7 @@
 // Testa as regras do Melhor Envio (supabase/functions/_shared/envio.mjs) no Node,
 // com o Melhor Envio simulado. Uso: cd supabase/testes && npm test
 import crypto from 'node:crypto';
-import { assinaturaMEValida, corpoCarrinho, erroME, lerEnvioME, meBase, meCab, meChamar, montarProdutos, volumesDoServico, STATUS_ME } from '../functions/_shared/envio.mjs';
+import { assinaturaMEValida, corpoCarrinho, cpfValido, erroME, lerEnvioME, meBase, meCab, meChamar, montarProdutos, volumesDoServico, STATUS_ME } from '../functions/_shared/envio.mjs';
 
 let ok = 0, falhas = 0;
 const confere = (n, c, info) => { if (c) { ok++; console.log('  ✓', n); } else { falhas++; console.log('  ✗', n, info !== undefined ? '→ ' + JSON.stringify(info).slice(0, 400) : ''); } };
@@ -29,6 +29,9 @@ const cnpj = corpoCarrinho({ pedido: PED, itens: ITENS, remetente: { ...REM, doc
 confere('remetente com CNPJ vai em company_document', cnpj.from.company_document === '12345678000199' && !cnpj.from.document, cnpj.from);
 confere('etiqueta marcada com o número do pedido', corpo.options.tags[0].tag === 'Pedido #1007' && corpo.options.platform === 'Benni Cafés', corpo.options);
 confere('sem opcionais, os dois ficam desligados', cnpj.options.receipt === false && cnpj.options.own_hand === false);
+const semFone = corpoCarrinho({ pedido: { ...PED, cliente: { ...PED.cliente, telefone: '' } }, itens: ITENS, remetente: REM, servicoId: 3, opcoes: {}, volumes: VOL });
+confere('cliente sem celular: vai o telefone da loja (Jadlog exige, visto no sandbox 03/12)', semFone.to.phone === '11900000000', semFone.to);
+confere('CPF válido passa, dígito errado não (o Melhor Envio confere)', cpfValido('529.982.247-25') && !cpfValido('529.982.247-26') && !cpfValido('111.111.111-11') && !cpfValido('123'));
 
 const COT = [
   { id: 1, name: 'PAC', price: '20.90', packages: [{ dimensions: { height: '7', width: '13', length: '20' }, weight: '0.90' }] },
@@ -51,6 +54,9 @@ confere('401: token vencido', /token do Melhor Envio/.test(erroME(401, { message
 confere('saldo insuficiente é reconhecido', /Saldo insuficiente/.test(erroME(422, { error: 'Saldo insuficiente para realizar a compra' })));
 confere('erro sem tradução mostra o texto do Melhor Envio', erroME(400, { error: 'Etiqueta já foi paga' }) === 'Melhor Envio: Etiqueta já foi paga');
 confere('erro vazio diz o código', /erro 500/.test(erroME(500, {})));
+const eprt = erroME(422, { message: 'E-PRT-0011: O envio precisa estar gerado para que a impressão seja processada.', suggestion: 'Gere o envio e aguarde a geração ser concluida.' });
+confere('erro com código E-XXX: tira o código e junta a sugestão', eprt === 'Melhor Envio: O envio precisa estar gerado para que a impressão seja processada. Gere o envio e aguarde a geração ser concluida.', eprt);
+confere('422 real do sandbox: telefone e CPF da loja viram português', (() => { const t = erroME(422, { message: 'O campo from.phone é obrigatório (e mais 2 erros)', errors: { 'from.phone': ['x'], 'from.document': ['O campo from.document deve ter um CPF válido'], 'to.phone': ['y'] } }); return t.includes('endereço da loja (painel › Envios)') && t.includes('telefone do cliente'); })());
 
 let chamada = null;
 const fakeOk = async (url, o) => { chamada = { url, o }; return new Response(JSON.stringify({ id: 'u1' }), { status: 201 }); };
