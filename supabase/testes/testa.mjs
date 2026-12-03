@@ -289,6 +289,16 @@ await esperaErro('embalagem que o site não vende é recusada', () => D(`select 
 await esperaErro('cliente logado não salva embalagens', () => como('authenticated', UID_CLIENTE, () => q(`select salvar_embalagens(${IT({})})`)), 'Só a equipe Benni');
 await esperaErro('visitante não lê embalagens pelo painel', () => AN('select ler_embalagens()'), 'permission denied');
 
+console.log('Rastreio na Minha conta:');
+const tokenDe = async (email) => { const c = (await S(`select conta_pedir_codigo('${email}') r`))[0].r; return (await AN(`select conta_entrar('${email}', '${c.codigo}') r`))[0].r.token; };
+const tk1 = await tokenDe('envio1@x.com'), tk3 = await tokenDe('envio3@x.com');
+const pedConta = async (tk, id) => ((await AN(`select conta_dados('${tk}') r`))[0].r.pedidos || []).find(p => p.id === id);
+const envPe1 = (await q(`select status, rastreio_url from envios where pedido_id=${pe1.id} and status not in ('cancelada','expirada')`))[0];
+await espera('o pedido traz a situação da etiqueta e o link do rastreio', () => pedConta(tk1, pe1.id), p => (envPe1 && p && p.envio_status === envPe1.status && p.rastreio_url === envPe1.rastreio_url && p.rastreio_url.length > 0) || JSON.stringify({ p, envPe1 }));
+await espera('outro cliente não vê o pedido nem o rastreio', async () => [await pedConta(tk3, pe1.id)], r => r[0] === undefined || JSON.stringify(r));
+await espera('com uma cancelada e outra nova, vale a nova (carrinho, ainda sem rastreio)', () => pedConta(tk3, pe3.id), p => (p && p.envio_status === 'carrinho' && p.rastreio_url === null) || JSON.stringify(p));
+await espera('pedido sem etiqueta: envio_status vazio', async () => { await q(`update envios set status='cancelada' where pedido_id=${pe3.id}`); return pedConta(tk3, pe3.id); }, p => (p && p.envio_status === null) || JSON.stringify(p));
+
 console.log('Permissões de função:');
 await espera('nenhuma função do public executável por anon', () => q(`select p.proname from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname in ('public','privado') and has_function_privilege('anon', p.oid, 'EXECUTE') and p.proname not in ('e_admin', 'status_pedido_site', 'conta_entrar', 'conta_dados', 'conta_sair')`), r => r.length === 0 || r.map(x => x.proname).join(','));
 await espera('RLS ligada em todas as tabelas do public', () => q(`select relname from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='public' and c.relkind='r' and not c.relrowsecurity`), r => r.length === 0 || r.map(x => x.relname).join(','));

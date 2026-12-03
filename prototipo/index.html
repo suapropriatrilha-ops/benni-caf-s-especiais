@@ -748,6 +748,11 @@ label.campo{display:flex;flex-direction:column;gap:6px;font-family:var(--f-mono)
 .ped-adm .acao{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;align-items:center;border-top:1px dashed var(--linha);padding-top:10px;margin-top:4px}
 .ped-adm .acao input{border:1px solid var(--tinta);background:#fff;padding:8px 12px;font-size:.88rem;min-width:200px;flex:1;max-width:280px}
 /* etiqueta do Melhor Envio (03/12) */
+.conta .etapas{list-style:none;display:flex;margin:10px 0 0;padding:0;font-size:.82rem;counter-reset:etapa}
+.conta .etapas li{flex:1;padding:6px 0 0;border-top:3px solid var(--linha);color:var(--suave);text-align:left}
+.conta .etapas li+li{margin-left:4px}
+.conta .etapas li.feito{border-color:var(--oliva);color:var(--tinta)}
+.conta .etapas li.agora{border-color:var(--cafe);color:var(--cafe);font-weight:700}
 .ped-adm .id label{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
 .ped-adm .id input[type=checkbox]{width:16px;height:16px;accent-color:var(--cafe)}
 .ped-adm .etq{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:.9rem}
@@ -2991,6 +2996,19 @@ async function saiContaLoja(){
   toast('Você saiu da sua conta.');atualizar();
   if(tk)Banco.publica('conta_sair',{p_token:tk}).catch(()=>{});
 }
+/* Minha conta (03/12): etapas do pedido e "Acompanhar entrega". O link vem do Melhor Envio
+   (rastreio_url) e, se não vier, do Melhor Rastreio, o mesmo do e-mail de "enviado". */
+const ETAPAS_CONTA=['Pago','Preparando','Postado','Entregue'];
+function etapasConta(p){
+  const i={pago:0,moendo:1,enviado:2,entregue:3}[p.status];
+  const url=p.rastreio_url||(p.rastreio?'https://www.melhorrastreio.com.br/rastreio/'+encodeURIComponent(p.rastreio):'');
+  const ras=p.rastreio?`<span class="sub" style="font-size:.88rem">Rastreio: <b>${esc(p.rastreio)}</b></span>`:'';
+  const botao=url&&(p.status==='enviado'||p.status==='entregue')?`<a class="btn btn-linha btn-pq" style="color:var(--cafe)" href="${esc(url)}" target="_blank" rel="noopener">Acompanhar entrega</a>`:'';
+  const aviso=p.envio_status==='nao_entregue'?'<span class="sub" style="font-size:.88rem;color:var(--alerta)">A transportadora não conseguiu entregar. Fale com a gente pelo WhatsApp.</span>':'';
+  if(i===undefined)return `<div style="margin-top:6px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">${ST_PED[p.status]?st(ST_PED,p.status):esc(p.status)}${ras}</div>`;
+  return `<ol class="etapas" aria-label="Andamento do pedido">${ETAPAS_CONTA.map((t,k)=>`<li class="${k<i?'feito':k===i?'agora':''}" ${k===i?'aria-current="step"':''}>${t}</li>`).join('')}</ol>
+    <div style="margin-top:8px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">${ras}${botao}${aviso}</div>`;
+}
 function pgContaLoja(){
   const tk=tokenConta();
   if(tk&&!CT.dados){
@@ -3020,7 +3038,7 @@ function pgContaLoja(){
     <div class="blocos">
       <section class="bloco"><h2>Meus pedidos</h2>${peds.length?peds.map(p=>`<div class="ped"><div class="l1"><span>Pedido #${p.id}</span><span class="num">${fmt(Number(p.total))}</span></div>
         <div class="sub" style="font-size:.88rem">${fData(p.data)} · ${(p.itens||[]).map(i=>`${i.qtd}× ${esc(i.nome)}${i.peso?' '+i.peso+' g':''}${i.moagem?' · '+esc(i.moagem):''}`).join(', ')}</div>
-        <div style="margin-top:6px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">${ST_PED[p.status]?st(ST_PED,p.status):esc(p.status)}${p.rastreio?`<span class="sub" style="font-size:.88rem">Rastreio: <b>${esc(p.rastreio)}</b></span>`:''}</div></div>`).join(''):'<p class="sub">Nenhum pedido pago ainda com este e-mail.</p>'}</section>
+        ${etapasConta(p)}</div>`).join(''):'<p class="sub">Nenhum pedido pago ainda com este e-mail.</p>'}</section>
       <section class="bloco"><h2>Meus dados</h2>
         <div class="lin"><span class="sub">Nome</span><br><b>${esc(c.nome)}</b></div>
         <div class="lin" style="margin-top:8px"><span class="sub">Telefone</span><br><b>${esc(c.telefone||'—')}</b></div>

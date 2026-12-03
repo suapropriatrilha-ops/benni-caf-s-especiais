@@ -33,7 +33,7 @@ const srv = http.createServer((req, res) => {
 const BASE = `http://127.0.0.1:${srv.address().port}`;
 
 let ok = 0, falhas = 0;
-const print = async (pg, nome) => { if (process.env.PRINTS) await pg.screenshot({ path: path.join(process.env.PRINTS, nome + '.png'), fullPage: true }); };
+const print = async (pg, nome, sel) => { if (!process.env.PRINTS) return; const alvo = path.join(process.env.PRINTS, nome + '.png'); if (sel) { await pg.evaluate(() => scrollTo(0, 0)); const b = await pg.locator(sel).first().boundingBox(); await pg.screenshot({ path: alvo, clip: { x: b.x - 8, y: b.y - 8, width: b.width + 16, height: b.height + 16 } }); } else await pg.screenshot({ path: alvo, fullPage: true }); };
 const confere = (nome, cond, info) => { if (cond) { ok++; console.log('  ✓', nome); } else { falhas++; console.log('  ✗', nome, info !== undefined ? '→ ' + JSON.stringify(info).slice(0, 300) : ''); } };
 
 const nav = await chromium.launch({ executablePath: process.env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true });
@@ -228,7 +228,10 @@ console.log('Modo banco (Supabase falso):');
   confere('código errado: avisa e continua na tela do código', (await pg.textContent('.conta .erro')).includes('Código errado') && !!(await pg.$('#form-codigo')));
   await pg.fill('#form-codigo input[name=codigo]', '123 456'); await pg.click('#form-codigo button.btn-cafe');
   await pg.waitForFunction(() => document.querySelector('#app').textContent.includes('Olá, Bia'));
-  confere('código certo: vê os pedidos com situação e rastreio', (await pg.textContent('#app')).includes('Pedido #1001') && (await pg.textContent('#app')).includes('BR123') && (await pg.textContent('#app')).includes('Enviado'));
+  confere('código certo: vê os pedidos com situação e rastreio', (await pg.textContent('#app')).includes('Pedido #1001') && (await pg.textContent('#app')).includes('BR123') && (await pg.textContent('#app')).includes('Postado'));
+  await print(pg, 'conta-etapas', '.conta .ped');
+  confere('pedido enviado mostra as etapas com "Postado" como a atual', await pg.evaluate(() => { const e = document.querySelector('.conta .etapas'); return !!e && e.querySelector('[aria-current="step"]')?.textContent.includes('Postado') && e.textContent.includes('Pago') && e.textContent.includes('Entregue'); }));
+  confere('botão "Acompanhar entrega" abre o rastreio (Melhor Rastreio quando o Melhor Envio não manda link)', await pg.evaluate(() => { const a = [...document.querySelectorAll('.conta a')].find(x => x.textContent.includes('Acompanhar entrega')); return !!a && a.href.includes('melhorrastreio.com.br') && a.href.includes('BR123') && a.target === '_blank'; }));
   confere('a entrada fica guardada no aparelho', await pg.evaluate(() => localStorage.getItem('benni_conta') === 'tk-bia'));
   await pg.evaluate(() => { CT = { etapa: 'email', email: '', erro: '', aviso: '', enviando: false, dados: null, carregando: false }; ir('#/'); }); await espera(100); await pg.goto(BASE + '/#/conta'); await pg.waitForFunction(() => document.querySelector('#app').textContent.includes('Olá, Bia'));
   confere('voltar depois continua dentro da conta (lê de novo pelo token)', true);
