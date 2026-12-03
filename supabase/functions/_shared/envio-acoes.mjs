@@ -117,7 +117,9 @@ export async function cancelarEtiquetas(ids, deps) {
     const pode = await deps.me('POST', '/api/v2/me/shipment/cancellable', { orders: [e.me_id] });
     if (!pode.ok) { saida.push({ pedido: id, ok: false, erro: pode.erro }); continue; }
     const info = pode.dados?.[e.me_id] || {};
-    if (!info.cancellable) { saida.push({ pedido: id, ok: false, erro: `O Melhor Envio não deixa cancelar a etiqueta do pedido #${id}${info.uncancellable_reason ? ': ' + info.uncancellable_reason : '.'}` }); continue; }
+    // sem motivo, mostra a resposta crua: é o que permite saber por que recusou (visto no sandbox 03/12, #1002)
+    const motivo = info.uncancellable_reason || info.reason || info.message || (info.cancellable === undefined ? 'resposta inesperada: ' + JSON.stringify(pode.dados).slice(0, 300) : '');
+    if (!info.cancellable) { saida.push({ pedido: id, ok: false, erro: `O Melhor Envio não deixa cancelar a etiqueta do pedido #${id}${motivo ? ': ' + motivo : '.'}` }); continue; }
     const c = await deps.me('POST', '/api/v2/me/shipment/cancel', { order: { id: e.me_id, reason_id: '2', description: 'Cancelado pelo painel da loja' } });
     if (!c.ok || !c.dados?.[e.me_id]?.canceled) { saida.push({ pedido: id, ok: false, erro: c.erro || 'O Melhor Envio não confirmou o cancelamento.' }); continue; }
     // o Melhor Envio confirma depois ("pending"); o dinheiro volta à carteira em até 12 h

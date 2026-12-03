@@ -333,6 +333,21 @@ console.log('Modo banco (Supabase falso):');
   confere('lote: dois selecionados mostram a barra Gerar · Pagar · Imprimir', /2 selecionados/.test(await pg.textContent('.lote-etq')) && (await pg.textContent('.lote-etq')).includes('Imprimir'));
   await pg.evaluate(() => { ETQ_SEL.clear(); });
 
+  // baixa na fila de moer (Edu, 03/12)
+  await pg.evaluate(() => { CONF = null; atualizar(); });
+  const fila0 = await pg.textContent('.torra-fixa');
+  confere('fila de moer mostra os números dos pedidos de cada linha', ['#1043', '#1044', '#1045'].every(n => fila0.includes(n)) && !fila0.includes('Moídos hoje'), fila0);
+  await pg.click('.torra-fixa .fila-ped:has-text("#1045")'); await espera(300);
+  const fila1 = await pg.textContent('.torra-fixa');
+  confere('baixa só no pedido #1045: ele vai para "Moídos hoje" e a fila fica com 2', fila1.includes('Moídos hoje') && /Moídos hoje[\s\S]*#1045/.test(fila1) && await pg.evaluate(() => __log.some(l => l.rpc === 'marcar_moido' && l.args.p_itens.join() === '10450' && l.args.p_feito === true)) && (await toastTxt(pg)).includes('1 pacote moído'), fila1);
+  confere('o cartão do pedido mostra o item como moído', (await pg.textContent('#ped-1045')).toLowerCase().includes('moído'));
+  await printEl(pg, 'fila-moer', '.torra-fixa');
+  await pg.click('.torra-fixa .torra .t:not(.feito) .fila-ok'); await espera(300);
+  const fila2 = await pg.textContent('.torra-fixa');
+  confere('"Moído" na linha dá baixa em todos os pedidos dela', fila2.includes('Nada para moer agora') && /Moídos hoje\s*3 pacotes/.test(fila2), fila2);
+  await pg.click('.moidos-hoje .fila-ok'); await espera(300);
+  confere('"Desfazer" devolve para a fila', !(await pg.textContent('.torra-fixa')).includes('Moídos hoje') && (await toastTxt(pg)).includes('voltaram'), await toastTxt(pg));
+
   // tela Envios
   await pg.goto(BASE + '/#/admin/envios');
   await pg.waitForSelector('#form-rem');

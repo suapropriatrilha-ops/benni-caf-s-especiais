@@ -155,7 +155,7 @@ window.Banco = (() => {
       })),
       pedidos: pedidos.map(p => ({
         id: Number(p.id), clienteId: p.cliente_id, data: p.criado_em,
-        itens: (p.pedido_itens || []).sort((a, b) => a.id - b.id).map(i => ({ cafeId: i.cafe_id, qtd: i.qtd, moagem: i.moagem, ...(i.peso ? { peso: i.peso } : {}), ...(i.sabor_id ? { sabor: i.sabor_id } : {}), preco: num(i.preco_unit) })),
+        itens: (p.pedido_itens || []).sort((a, b) => a.id - b.id).map(i => ({ id: i.id, moidoEm: i.moido_em || null, cafeId: i.cafe_id, qtd: i.qtd, moagem: i.moagem, ...(i.peso ? { peso: i.peso } : {}), ...(i.sabor_id ? { sabor: i.sabor_id } : {}), preco: num(i.preco_unit) })),
         subtotal: num(p.subtotal), desconto: num(p.desconto), frete: num(p.frete), total: num(p.total),
         status: p.status, pagamento: p.pagamento, origem: p.origem, rastreio: p.rastreio, cupom: p.cupom_codigo,
         entrega: p.entrega || null, envio: envioDe(p.id),

@@ -845,6 +845,17 @@ label.campo{display:flex;flex-direction:column;gap:6px;font-family:var(--f-mono)
 @media (max-width:1000px){.torra-fixa{position:static}}
 .torra{display:flex;flex-direction:column;gap:0;border-top:1px solid var(--linha)}
 .torra .t{display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid var(--linha)}
+.torra .t .fila-ok{flex-shrink:0}
+.torra .t.feito{opacity:.72}
+.torra .t.feito b.q{font-size:1.4rem}
+.fila-peds{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+.fila-ped{border:1px solid var(--linha);background:var(--papel);font-family:var(--f-mono);font-size:.7rem;font-weight:600;color:var(--oliva);padding:2px 7px;cursor:pointer}
+.fila-ped span{color:var(--suave);font-weight:500}
+.fila-ped:hover{border-color:var(--tinta);background:#fff}
+.moidos-hoje{margin-top:22px;padding-top:14px;border-top:1px solid var(--tinta)}
+.moidos-hoje h3{margin:0 0 8px;font-family:var(--f-tit);font-weight:500;font-size:1.15rem}
+.moidos-hoje h3 .sub{font-family:var(--f-txt);font-size:.82rem;font-weight:400;margin-left:6px}
+.ja-moido{font-family:var(--f-mono);font-size:.62rem;letter-spacing:.06em;text-transform:uppercase;padding:1px 6px;background:var(--ok-bg);color:var(--ok);vertical-align:1px}
 .torra .t b.q{margin-left:auto;font-family:var(--f-tit);font-weight:330;font-size:1.9rem;color:var(--tinta)}
 .foto-campo{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .foto-campo .prev{width:96px;height:96px;border:1px solid var(--tinta);background:var(--papel2);display:flex;align-items:center;justify-content:center;overflow:hidden}
@@ -3217,15 +3228,31 @@ const ehExemplo=lista=>Banco.ligado()&&!!_EX&&(lista===_EX.pedidos||lista===_EX.
 const avisoExemplo=t=>`<div class="demo"><b>Exemplo.</b> ${t}</div>`;
 const soGrao=i=>/gr[ãa]o/i.test(i.moagem||'');
 /* fila de moer: o que precisa sair da prateleira agora, por café, peso e moagem */
-function filaMoer(peds){
-  const f={};peds.filter(p=>p.status==='pago'||p.status==='moendo').forEach(p=>p.itens.forEach(i=>{const k=i.cafeId+'|'+rotIt(i);if(!f[k])f[k]={cafeId:i.cafeId,rot:rotIt(i),grao:soGrao(i),qtd:0,g:0};f[k].qtd+=i.qtd;f[k].g+=i.qtd*(+i.peso||250)}));
+/* 03/12 (Edu): a fila guarda os itens e os pedidos de cada linha, para dar baixa ("Moído") e mostrar os números.
+   Item com moidoEm sai da fila e entra em "Moídos hoje" (se foi hoje). */
+function agrupaItens(lista){
+  const f={};lista.forEach(([p,i])=>{const k=i.cafeId+'|'+rotIt(i);if(!f[k])f[k]={cafeId:i.cafeId,rot:rotIt(i),grao:soGrao(i),qtd:0,g:0,itens:[],peds:{}};const x=f[k];x.qtd+=i.qtd;x.g+=i.qtd*(+i.peso||250);x.itens.push(i);x.peds[p.id]=(x.peds[p.id]||0)+i.qtd;if(i.moidoEm&&(!x.quando||i.moidoEm>x.quando))x.quando=i.moidoEm});
   return Object.values(f).sort((a,b)=>a.grao-b.grao||a.cafeId.localeCompare(b.cafeId)||a.rot.localeCompare(b.rot));
 }
+const itensDe=peds=>peds.flatMap(p=>p.itens.map(i=>[p,i]));
+function filaMoer(peds){return agrupaItens(itensDe(peds.filter(p=>p.status==='pago'||p.status==='moendo')).filter(([,i])=>!i.moidoEm))}
+function moidosHoje(peds){const hoje=new Date().toDateString();return agrupaItens(itensDe(peds.filter(p=>p.status!=='cancelado')).filter(([,i])=>i.moidoEm&&new Date(i.moidoEm).toDateString()===hoje))}
+let FILA_G=[];
+async function darBaixa(itens,feito){
+  if(ehExemplo(pedidosTela()))return toast('Este é um pedido de exemplo. Os botões passam a valer quando a compra pelo site for ligada.');
+  if(!itens.length)return;
+  const n=itens.reduce((s,i)=>s+i.qtd,0), grao=itens.every(soGrao), pal=grao?(n>1?'separados':'separado'):(n>1?'moídos':'moído');
+  if(Banco.ligado()){if(!await Banco.acao('marcar_moido',{p_itens:itens.map(i=>i.id),p_feito:feito}))return}
+  else{itens.forEach(i=>i.moidoEm=feito?new Date().toISOString():null);salvar();atualizar()}
+  toast(feito?`${n} pacote${n>1?'s':''} ${pal}.`:`Baixa desfeita: ${n} pacote${n>1?'s':''} ${n>1?'voltaram':'voltou'} para a fila.`);
+}
+function baixaGrupo(g,feito){darBaixa(FILA_G[g].itens,feito)}
+function baixaPedido(g,pid,feito){const x=FILA_G[g];darBaixa(x.itens.filter(i=>D.pedidos.find(p=>p.id===pid)?.itens.includes(i)),feito)}
 function imprimeFila(){
   const fila=filaMoer(pedidosTela());if(!fila.length)return toast('A fila está vazia.');
   const w=window.open('','_blank');if(!w)return toast('O navegador bloqueou a janela de impressão. Libere pop-ups para este site.');
-  const lin=x=>`<tr><td>${esc(cafeP(x.cafeId)?.nome||x.cafeId)}</td><td>${esc(x.rot)}</td><td style="text-align:right"><b>${x.qtd}</b></td><td style="width:60px"></td></tr>`;
-  const cab='<tr><th>Café</th><th>Pacote</th><th style="text-align:right">Qtd</th><th>Feito</th></tr>';
+  const lin=x=>`<tr><td>${esc(cafeP(x.cafeId)?.nome||x.cafeId)}</td><td>${esc(x.rot)}</td><td>${Object.keys(x.peds).map(p=>'#'+p).join(', ')}</td><td style="text-align:right"><b>${x.qtd}</b></td><td style="width:60px"></td></tr>`;
+  const cab='<tr><th>Café</th><th>Pacote</th><th>Pedidos</th><th style="text-align:right">Qtd</th><th>Feito</th></tr>';
   const moer=fila.filter(x=>!x.grao),grao=fila.filter(x=>x.grao);
   w.document.write(`<!doctype html><meta charset="utf-8"><title>Fila de moer</title><style>body{font:14px Arial,sans-serif;margin:24px}h1{font-size:20px}h2{font-size:15px;margin-top:22px}table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #999;padding:7px 4px;text-align:left}</style>
     <h1>Benni · Fila de moer · ${new Date().toLocaleDateString('pt-BR')}</h1>
@@ -3241,7 +3268,11 @@ function admPedidos(){
   const noFiltro=(p,k)=>k==='embalagem'?String(p.origem).startsWith('embalagem'):grupos[k].includes(p.status);
   const lista=peds.filter(p=>noFiltro(p,FILTRO_PED));
   const fila=filaMoer(peds), totalPac=fila.reduce((s,x)=>s+x.qtd,0), kg=fila.reduce((s,x)=>s+x.g,0)/1000;
-  const linhaFila=x=>{const c=cafeP(x.cafeId)||{nome:x.cafeId};return `<div class="t"><div class="cafe-mini">${saco(c)}<div><b>${esc(c.nome)}</b><div class="mini sub" style="font-size:.82rem">${esc(x.rot)}</div></div></div><b class="q num">${x.qtd}</b></div>`};
+  const hoje=moidosHoje(peds);FILA_G=[];
+  const peds2=(x,g,feito)=>`<div class="fila-peds">${Object.entries(x.peds).map(([pid,q])=>`<button class="fila-ped" title="${feito?'Dar baixa só no':'Desfazer só o'} pedido #${pid}" onclick="baixaPedido(${g},${pid},${feito})">#${pid}${q>1?` <span>×${q}</span>`:''}</button>`).join('')}</div>`;
+  const linhaFila=x=>{const g=FILA_G.push(x)-1,c=cafeP(x.cafeId)||{nome:x.cafeId};return `<div class="t"><div class="cafe-mini">${saco(c)}<div><b>${esc(c.nome)}</b><div class="mini sub" style="font-size:.82rem">${esc(x.rot)}</div>${peds2(x,g,true)}</div></div><b class="q num">${x.qtd}</b><button class="btn btn-cafe btn-pq fila-ok" onclick="baixaGrupo(${g},true)">${x.grao?'Separado':'Moído'}</button></div>`};
+  const linhaFeita=x=>{const g=FILA_G.push(x)-1,c=cafeP(x.cafeId)||{nome:x.cafeId};return `<div class="t feito"><div class="cafe-mini">${saco(c)}<div><b>${esc(c.nome)}</b><div class="mini sub" style="font-size:.82rem">${esc(x.rot)}${x.quando?' · '+new Date(x.quando).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):''}</div>${peds2(x,g,false)}</div></div><b class="q num">${x.qtd}</b><button class="btn-txt fila-ok" onclick="baixaGrupo(${g},false)">Desfazer</button></div>`};
+  const pacHoje=hoje.reduce((s,x)=>s+x.qtd,0);
   const moer=fila.filter(x=>!x.grao), grao=fila.filter(x=>x.grao);
   return layoutAdm('pedidos',`<div class="tit"><div><h1>Pedidos</h1><p>Pago → Moendo → Enviado → Entregue. O café já sai da torra pronto: no pedido ele é moído (ou só separado, se for em grão) e embalado. Ao marcar como enviado, o cliente recebe o rastreio por e-mail.</p></div></div>
     ${ex?avisoExemplo('Os pedidos de verdade chegam aqui quando a compra pelo site for ligada (próxima fase). Até lá, esta tela mostra como vai ficar, e os botões não gravam nada.'):''}
@@ -3250,9 +3281,10 @@ function admPedidos(){
         <div class="filtros" style="margin-bottom:14px">${Object.keys(grupos).map(k=>`<a class="chip" href="javascript:void 0" onclick="FILTRO_PED='${k}';atualizar()" ${FILTRO_PED===k?'aria-current="true"':''}>${nomes[k]} <span class="num">${peds.filter(p=>noFiltro(p,k)).length}</span></a>`).join('')}</div>
         ${barraLote()}${lista.length?lista.map(cardPedAdm).join(''):`<div class="painel"><p class="sub" style="margin:0">Nenhum pedido em “${nomes[FILTRO_PED]}”.</p></div>`}
       </div>
-      <section class="painel torra-fixa"><h2>Fila de moer</h2><p class="sub" style="margin:-6px 0 14px;font-size:.9rem">Pedidos pagos e em moagem: ${totalPac} pacote${totalPac===1?'':'s'} (${kg.toLocaleString('pt-BR',{maximumFractionDigits:2})} kg), tirados do café já torrado.</p>
+      <section class="painel torra-fixa"><h2>Fila de moer</h2><p class="sub" style="margin:-6px 0 14px;font-size:.9rem">Falta moer ou separar: ${totalPac} pacote${totalPac===1?'':'s'} (${kg.toLocaleString('pt-BR',{maximumFractionDigits:2})} kg), tirados do café já torrado.</p>
         ${fila.length?`${moer.length?`<div class="rot" style="margin-bottom:6px">Moer</div><div class="torra">${moer.map(linhaFila).join('')}</div>`:''}${grao.length?`<div class="rot" style="margin:14px 0 6px">Em grão · só separar</div><div class="torra">${grao.map(linhaFila).join('')}</div>`:''}`:'<p class="sub">Nada para moer agora.</p>'}
-        <button class="btn btn-linha btn-pq" style="color:var(--cafe);margin-top:14px" onclick="imprimeFila()">Imprimir fila</button></section>
+        ${fila.length?'<button class="btn btn-linha btn-pq" style="color:var(--cafe);margin-top:14px" onclick="imprimeFila()">Imprimir fila</button>':''}
+        ${hoje.length?`<div class="moidos-hoje"><h3>Moídos hoje <span class="sub">${pacHoje} pacote${pacHoje===1?'':'s'}</span></h3><div class="torra">${hoje.map(linhaFeita).join('')}</div></div>`:''}</section>
     </div>`);
 }
 function cardPedAdm(p){
@@ -3272,7 +3304,7 @@ function cardPedAdm(p){
   const onde=[c.cidade,c.uf].filter(Boolean).map(esc).join(' · ');
   return `<article class="ped-adm st-${p.status}" id="ped-${p.id}">
     <header class="ped-topo"><span class="id">${selecionavel?`<label><input type="checkbox" aria-label="Selecionar pedido #${p.id}" ${ETQ_SEL.has(p.id)?'checked':''} onchange="etqMarca(${p.id},this.checked)">#${p.id}</label>`:`#${p.id}`}</span><div class="quem"><b>${esc(c.nome||'')}</b>${onde?`<span>${onde}</span>`:''}</div><div class="st-l">${st(ST_PED,p.status)}</div></header>
-    <ul class="ped-itens">${p.itens.map(i=>`<li><span class="q">${i.qtd}×</span><span>${esc(cafeP(i.cafeId)?.nome||'')} <span class="det">${esc(rotIt(i))}</span></span></li>`).join('')}</ul>
+    <ul class="ped-itens">${p.itens.map(i=>`<li><span class="q">${i.qtd}×</span><span>${esc(cafeP(i.cafeId)?.nome||'')} <span class="det">${esc(rotIt(i))}</span>${i.moidoEm&&['pago','moendo'].includes(p.status)?` <span class="ja-moido">${soGrao(i)?'separado':'moído'}</span>`:''}</span></li>`).join('')}</ul>
     <div class="ped-meta"><span>${fData(p.data)}</span><span>${origem}</span>${p.cupom?`<span>Cupom ${esc(p.cupom)}</span>`:''}${p.frete===0&&p.origem!=='clube'?'<span class="grat">Frete grátis</span>':p.frete>0?`<span>Frete ${fmt(p.frete)}</span>`:''}<b class="total num">${fmt(p.total)}</b></div>
     ${etqLigada()?`<div class="etq" id="etq-${p.id}">${blocoEtiqueta(p)}</div>`:''}
     ${acao?`<div class="acao">${acao}</div>`:''}</article>`;

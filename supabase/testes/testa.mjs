@@ -293,6 +293,20 @@ await esperaErro('embalagem que o site não vende é recusada', () => D(`select 
 await esperaErro('cliente logado não salva embalagens', () => como('authenticated', UID_CLIENTE, () => q(`select salvar_embalagens(${IT({})})`)), 'Só a equipe Benni');
 await esperaErro('visitante não lê embalagens pelo painel', () => AN('select ler_embalagens()'), 'permission denied');
 
+console.log('Baixa na fila de moer:');
+{
+  const itM = (await S(`select i.id from pedido_itens i join pedidos p on p.id = i.pedido_id where p.status in ('pago','moendo') order by i.id limit 1`))[0];
+  const itF = (await S(`select i.id from pedido_itens i join pedidos p on p.id = i.pedido_id where p.status not in ('pago','moendo') order by i.id limit 1`))[0];
+  await espera('há item na fila e item fora dela para o teste', async () => [itM, itF], r => (!!r[0] && !!r[1]) || JSON.stringify(r));
+  await espera('dono marca moído: grava a hora só no item da fila', () => D(`select marcar_moido(array[${itM.id}, ${itF.id}]::bigint[]) n`), r => r[0].n === 1 || JSON.stringify(r));
+  await espera('a hora fica no item', () => S(`select moido_em from pedido_itens where id = ${itM.id}`), r => r[0].moido_em !== null || JSON.stringify(r));
+  await espera('marcar de novo não troca a hora', () => D(`select marcar_moido(array[${itM.id}]::bigint[]) n`), r => r[0].n === 0 || JSON.stringify(r));
+  await espera('desfazer limpa', () => D(`select marcar_moido(array[${itM.id}]::bigint[], false) n`), r => r[0].n === 1 || JSON.stringify(r));
+  await espera('o dono lê moido_em pela tabela', () => D(`select moido_em from pedido_itens where id = ${itM.id}`), r => (r.length === 1 && r[0].moido_em === null) || JSON.stringify(r));
+  await esperaErro('cliente logado não dá baixa', () => como('authenticated', UID_CLIENTE, () => q(`select marcar_moido(array[${itM.id}]::bigint[])`)), 'Só a equipe Benni');
+  await esperaErro('visitante não dá baixa', () => AN(`select marcar_moido(array[${itM.id}]::bigint[])`), 'permission denied');
+}
+
 console.log('Rastreio na Minha conta:');
 const tokenDe = async (email) => { const c = (await S(`select conta_pedir_codigo('${email}') r`))[0].r; return (await AN(`select conta_entrar('${email}', '${c.codigo}') r`))[0].r.token; };
 const tk1 = await tokenDe('envio1@x.com'), tk3 = await tokenDe('envio3@x.com');

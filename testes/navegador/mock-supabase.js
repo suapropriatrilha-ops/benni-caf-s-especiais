@@ -105,6 +105,7 @@
           }
           if (fn === 'ler_embalagens') return { data: T.__emb || (T.__emb = { 250: { peso: 0.3, altura: 7, largura: 13, comprimento: 20 }, 500: { peso: 0.56, altura: 8, largura: 16, comprimento: 25 }, estimativa: true }), error: null };
           if (fn === 'salvar_embalagens') { T.__emb = { ...(T.__emb || {}), ...a.p, estimativa: false }; return { data: T.__emb, error: null }; }
+          if (fn === 'marcar_moido') { let n = 0; (T.pedido_itens || []).forEach(i => { const p = T.pedidos.find(x => x.id === i.pedido_id); if (!a.p_itens.includes(i.id)) return; if (a.p_feito !== false && ['pago', 'moendo'].includes(p.status) && !i.moido_em) { i.moido_em = new Date().toISOString(); n++; } else if (a.p_feito === false && i.moido_em) { i.moido_em = null; n++; } }); return { data: n, error: null }; }
           if (fn === 'mudar_status_pedido') { const p = T.pedidos.find(x => x.id === a.p_id); p.status = a.p_status; if (a.p_rastreio) p.rastreio = a.p_rastreio.toUpperCase(); return { data: p, error: null }; }
           return { data: null, error: { message: 'rpc ' + fn } };
         },
