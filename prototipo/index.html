@@ -1361,15 +1361,9 @@ function dadosPadrao(){
    - harmoniza: "Combina com" e "Dicas para apreciar", na página do café
    - etiqueta: o que vai no rótulo e não está em outro campo (conteúdo e validade)
    Também preenche quem já tinha o protótipo guardado no aparelho sem esses campos. */
+/* 03/12 (Edu): um título só, fora do catálogo antigo */
 const TITULOS_PADRAO=[
-  'Um sabor para cada momento. Um tamanho para cada xícara.',
-  'Muitos sabores para provar. Do sachê ao pacote grande.',
-  'Um sabor para cada momento, um tamanho para cada rotina.',
-  'Muitos sabores, muitos tamanhos. O café do seu jeito.',
-  'Escolha o sabor, ajuste o tamanho. Um café do seu jeito.',
-  'Peça pouco para provar ou muito para não faltar.',
-  'Muitos sabores, e o tamanho do pedido quem decide é você.',
-  'Escolha o sabor. O tamanho do pedido fica por sua conta.'
+  'Muitos sabores para descobrir. Liberdade para escolher quanto levar.'
 ];
 const FRASES_LINHA_PADRAO={classicos:['Clássicos Brasileiros','Robusta, blend ou arábica, de todo dia'],frutados:['Frutados','Vivo, fresco, que acorda'],fermentados:['Fermentados','Complexo, para tomar com calma']};
 function apresentacaoDaLinha(c){
@@ -1889,7 +1883,7 @@ function pgInicio3(){
   return layoutSite('',`
   <section class="m3-palco" style="--lc:${l.cor==='#FFFFFF'?'#FFFFFF':l.cor};--c:${l.cor==='#FFFFFF'?'#D9CCB3':l.cor}"><div class="wrap">
     <div class="m3-intro">
-      <h1 class="m3-pergunta">${esc(m3Titulo())}</h1>
+      <h1 class="m3-pergunta">${esc(m3Titulo()).replace(/\. /,'. <br>')}</h1>
     </div>
     <div class="m3-sabores" role="group" aria-label="Escolha pelo sabor">${LINHAS.map(x=>`<button type="button" class="m3-sabor" style="${varsLinha(x)}" aria-pressed="${x.id===l.id}" onclick="m3Sabor('${x.id}')"><span class="m3-bola">${x.nums.join('·')}</span><span><b>${m3Frase(x.id)?esc(m3Frase(x.id)[0]):esc(x.nome)}</b><small>${m3Frase(x.id)&&m3Frase(x.id)[0].startsWith(x.nome)?'':esc(x.nome)+': '}${m3Frase(x.id)?esc(m3Frase(x.id)[1]||''):esc(x.resumo)}</small></span><span class="m3-seta" aria-hidden="true">●</span></button>`).join('')}</div>
     ${c?`<div class="m3-pilha">${m3Venda().map(x=>m3CenaHtml(x,x.id===c.id)).join('')}</div>`:''}
