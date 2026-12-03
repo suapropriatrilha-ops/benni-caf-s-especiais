@@ -92,13 +92,26 @@
             T.lancamentos = T.lancamentos.filter(l => l.id !== a.p_id); return { data: null, error: null };
           }
           if (fn === 'ajustar_estoque') { const d = a.p_novo - cafe(a.p_cafe_id).estoque; if (d) mov(a.p_cafe_id, d, 'Ajuste', { ref: a.p_motivo }); return { data: a.p_novo, error: null }; }
+          // imitam a migration 20261203120000 (config de envio) e a 120400 (embalagens)
+          if (fn === 'ler_envio_config') return { data: T.__envcfg || (T.__envcfg = { remetente: {}, servicos: [], opcionais: { aviso: false, mao_propria: false } }), error: null };
+          if (fn === 'salvar_envio_config') {
+            const c = T.__envcfg || (T.__envcfg = { remetente: {}, servicos: [], opcionais: { aviso: false, mao_propria: false } });
+            const r = a.p && a.p.remetente;
+            if (r && String(r.cep || '').replace(/\D/g, '').length !== 8) return { data: null, error: { code: '22023', message: 'O CEP da loja precisa ter 8 números.' } };
+            if (r) c.remetente = { ...r, cep: String(r.cep).replace(/\D/g, '') };
+            if (a.p && a.p.servicos) c.servicos = a.p.servicos;
+            if (a.p && a.p.opcionais) c.opcionais = a.p.opcionais;
+            return { data: c, error: null };
+          }
+          if (fn === 'ler_embalagens') return { data: T.__emb || (T.__emb = { 250: { peso: 0.3, altura: 7, largura: 13, comprimento: 20 }, 500: { peso: 0.56, altura: 8, largura: 16, comprimento: 25 }, estimativa: true }), error: null };
+          if (fn === 'salvar_embalagens') { T.__emb = { ...(T.__emb || {}), ...a.p, estimativa: false }; return { data: T.__emb, error: null }; }
           if (fn === 'mudar_status_pedido') { const p = T.pedidos.find(x => x.id === a.p_id); p.status = a.p_status; if (a.p_rastreio) p.rastreio = a.p_rastreio.toUpperCase(); return { data: p, error: null }; }
           return { data: null, error: { message: 'rpc ' + fn } };
         },
         auth: {
           getSession: async () => ({ data: { session: sessao } }),
           signInWithPassword: async ({ email, password }) => {
-            if (email === 'dono@benni.com.br' && password === 'senha-certa') { sessao = { user: { email } }; return { error: null }; }
+            if (email === 'dono@benni.com.br' && password === 'senha-certa') { sessao = { user: { email }, access_token: 'tk-dono' }; return { error: null }; }
             return { error: { message: 'Invalid login credentials' } };
           },
           signOut: async () => { sessao = null; ouvintes.forEach(f => f('SIGNED_OUT')); return { error: null }; },

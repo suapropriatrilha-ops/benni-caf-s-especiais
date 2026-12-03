@@ -747,6 +747,24 @@ label.campo{display:flex;flex-direction:column;gap:6px;font-family:var(--f-mono)
 .ped-adm .itens-l{grid-column:1/-1;font-size:.9rem;color:var(--suave)}
 .ped-adm .acao{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;align-items:center;border-top:1px dashed var(--linha);padding-top:10px;margin-top:4px}
 .ped-adm .acao input{border:1px solid var(--tinta);background:#fff;padding:8px 12px;font-size:.88rem;min-width:200px;flex:1;max-width:280px}
+/* etiqueta do Melhor Envio (03/12) */
+.ped-adm .id label{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.ped-adm .id input[type=checkbox]{width:16px;height:16px;accent-color:var(--cafe)}
+.ped-adm .etq{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:.9rem}
+.ped-adm .etq:empty{display:none}
+.ped-adm .aviso-etq{flex-basis:100%;background:var(--aviso-bg);padding:8px 10px;font-size:.88rem}
+.lote-etq{display:flex;gap:10px;flex-wrap:wrap;align-items:center;border:1px solid var(--tinta);background:var(--aviso-bg);padding:10px 14px;margin-bottom:12px}
+.janela-fundo{position:fixed;inset:0;background:rgba(30,20,10,.5);display:none;align-items:center;justify-content:center;z-index:80;padding:16px}
+.janela-fundo.on{display:flex}
+.janela{background:#FBF7EE;border:1px solid var(--tinta);padding:22px;max-width:440px;width:100%;max-height:92vh;overflow:auto;display:flex;flex-direction:column;gap:12px}
+.janela h2{margin:0;font-size:1.2rem}
+.janela textarea{width:100%;min-height:84px;font:12px var(--f-mono);border:1px solid var(--tinta);padding:8px;background:#fff;resize:none}
+.janela img{width:200px;height:200px;align-self:center;image-rendering:pixelated}
+.janela select{border:1px solid var(--tinta);background:#fff;padding:8px}
+.envios-cfg .grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px 14px}
+.envios-cfg .marcas{display:flex;flex-direction:column;gap:6px}
+.envios-cfg .marcas label{display:flex;gap:8px;align-items:center}
+.envios-cfg table input{width:72px;border:1px solid var(--tinta);background:#fff;padding:6px}
 .torra-fixa{position:sticky;top:60px}
 @media (max-width:1000px){.torra-fixa{position:static}}
 .torra{display:flex;flex-direction:column;gap:0;border-top:1px solid var(--linha)}
@@ -3056,7 +3074,7 @@ function contaAss(acao,v){
 }
 
 /* ============ PAINEL DO DONO ============ */
-const MENU_ADM=[['','Início','casa'],['pedidos','Pedidos','lista'],['clientes','Clientes','gente'],['cafes','Produtos','grao'],['estoque','Estoque','caixa'],['financeiro','Financeiro','dinheiro'],['cupons','Cupons','cupom'],['qr','QR das embalagens','tela'],['instagram','Instagram','insta'],['site','Site','tela']];
+const MENU_ADM=[['','Início','casa'],['pedidos','Pedidos','lista'],['envios','Envios','caixa'],['clientes','Clientes','gente'],['cafes','Produtos','grao'],['estoque','Estoque','caixa'],['financeiro','Financeiro','dinheiro'],['cupons','Cupons','cupom'],['qr','QR das embalagens','tela'],['instagram','Instagram','insta'],['site','Site','tela']];
 /* 01/12 (Edu): o clube fica separado no menu, porque não vai ser mexido agora */
 const MENU_ADM_DEPOIS=[['assinantes','Assinantes','ciclo'],['cafe-do-mes','Café do mês','estrela']];
 const linkAdm=(atual,abertos)=>([h,t,i])=>`<a href="#/admin${h?'/'+h:''}" ${atual===h?'aria-current="true"':''}>${ICO[i]}${t}${h==='pedidos'&&abertos?`<span class="cont num">${abertos}</span>`:''}</a>`;
@@ -3145,7 +3163,7 @@ function admPedidos(){
     <div class="duas">
       <div>
         <div class="filtros" style="margin-bottom:14px">${Object.keys(grupos).map(k=>`<a class="chip" href="javascript:void 0" onclick="FILTRO_PED='${k}';atualizar()" ${FILTRO_PED===k?'aria-current="true"':''}>${nomes[k]} <span class="num">${peds.filter(p=>noFiltro(p,k)).length}</span></a>`).join('')}</div>
-        ${lista.length?lista.map(cardPedAdm).join(''):`<div class="painel"><p class="sub" style="margin:0">Nenhum pedido em “${nomes[FILTRO_PED]}”.</p></div>`}
+        ${barraLote()}${lista.length?lista.map(cardPedAdm).join(''):`<div class="painel"><p class="sub" style="margin:0">Nenhum pedido em “${nomes[FILTRO_PED]}”.</p></div>`}
       </div>
       <section class="painel torra-fixa"><h2>Fila de moer</h2><p class="sub" style="margin:-6px 0 14px;font-size:.9rem">Pedidos pagos e em moagem: ${totalPac} pacote${totalPac===1?'':'s'} (${kg.toLocaleString('pt-BR',{maximumFractionDigits:2})} kg), tirados do café já torrado.</p>
         ${fila.length?`${moer.length?`<div class="rot" style="margin-bottom:6px">Moer</div><div class="torra">${moer.map(linhaFila).join('')}</div>`:''}${grao.length?`<div class="rot" style="margin:14px 0 6px">Em grão · só separar</div><div class="torra">${grao.map(linhaFila).join('')}</div>`:''}`:'<p class="sub">Nada para moer agora.</p>'}
@@ -3158,14 +3176,203 @@ function cardPedAdm(p){
   const grao=p.itens.every(soGrao);
   if(p.status==='aguardando')acao=`<span class="sub" style="font-size:.88rem">${p.pagamento==='Cartão'?'Cartão em análise no Mercado Pago.':'Esperando o Pix. Cancela sozinho em 30 min.'}</span>${Banco.ligado()?'':`<button class="btn btn-linha btn-pq" style="color:var(--cafe)" onclick="pedAcao(${p.id},'pago')">Simular pagamento confirmado</button>`}`;
   if(p.status==='pago')acao=`<button class="btn btn-cafe btn-pq" onclick="pedAcao(${p.id},'moendo')">${grao?'Separar e embalar':'Moer e embalar'}</button>`;
-  if(p.status==='moendo')acao=`<input id="ras-${p.id}" placeholder="Código de rastreio (ex.: QB123456789BR)" aria-label="Código de rastreio"><button class="btn btn-oliva btn-pq" onclick="pedAcao(${p.id},'enviado')">Marcar como enviado</button>`;
+  const e=p.envio, etqViva=e&&['carrinho','paga','gerada'].includes(e.status);
+  /* rastreio à mão continua para envio feito fora do Melhor Envio; com etiqueta, o rastreio chega sozinho */
+  if(p.status==='moendo'&&!e)acao=`<input id="ras-${p.id}" placeholder="Código de rastreio (ex.: QB123456789BR)" aria-label="Código de rastreio"><button class="btn btn-oliva btn-pq" onclick="pedAcao(${p.id},'enviado')">Marcar como enviado</button>`;
   if(p.status==='enviado')acao=`<span class="sub" style="font-size:.88rem">Rastreio <b style="color:var(--cafe)">${esc(p.rastreio)}</b></span><button class="btn btn-linha btn-pq" style="color:var(--cafe)" onclick="pedAcao(${p.id},'entregue')">Marcar como entregue</button>`;
   const podeCanc=['aguardando','pago','moendo'].includes(p.status);
-  if(podeCanc)acao+=CONF===p.id?`<button class="btn btn-pq" style="background:var(--alerta);color:#fff;margin-left:auto" onclick="pedAcao(${p.id},'cancelado')">Confirmar cancelamento</button><button class="btn-txt" onclick="CONF=null;atualizar()">Desistir</button>`:`<button class="btn-txt" style="margin-left:auto" onclick="CONF=${p.id};atualizar()">Cancelar</button>`;
-  return `<article class="ped-adm"><span class="id">#${p.id}</span><div><b>${esc(c.nome||'')}</b> <span class="sub" style="font-size:.86rem">· ${esc(c.cidade||'')}${c.uf?' · '+esc(c.uf):''}</span></div><div style="text-align:right">${st(ST_PED,p.status)}</div>
+  if(podeCanc)acao+=CONF===p.id?`${etqViva?`<span class="aviso-etq">Este pedido tem etiqueta ${e.status==='carrinho'?'no carrinho do Melhor Envio':'paga'} (${fmt(e.preco)}). Cancelar o pedido não cancela a etiqueta.</span><button class="btn btn-pq" style="background:var(--alerta);color:#fff;margin-left:auto" onclick="pedCancelarComEtq(${p.id})">Cancelar etiqueta também</button>`:''}<button class="btn btn-pq" style="background:var(--alerta);color:#fff;${etqViva?'':'margin-left:auto'}" onclick="pedAcao(${p.id},'cancelado')">${etqViva?'Cancelar só o pedido':'Confirmar cancelamento'}</button><button class="btn-txt" onclick="CONF=null;atualizar()">Desistir</button>`:`<button class="btn-txt" style="margin-left:auto" onclick="CONF=${p.id};atualizar()">Cancelar</button>`;
+  const selecionavel=etqLigada()&&(['pago','moendo'].includes(p.status)||etqViva);
+  return `<article class="ped-adm" id="ped-${p.id}"><span class="id">${selecionavel?`<label><input type="checkbox" aria-label="Selecionar pedido #${p.id}" ${ETQ_SEL.has(p.id)?'checked':''} onchange="etqMarca(${p.id},this.checked)">#${p.id}</label>`:`#${p.id}`}</span><div><b>${esc(c.nome||'')}</b> <span class="sub" style="font-size:.86rem">· ${esc(c.cidade||'')}${c.uf?' · '+esc(c.uf):''}</span></div><div style="text-align:right">${st(ST_PED,p.status)}</div>
     <div class="itens-l">${p.itens.map(i=>`${i.qtd}× ${esc(cafeP(i.cafeId)?.nome||'')} (${esc(rotIt(i))})`).join(' · ')}</div>
-    <div class="itens-l quando" style="display:flex;gap:14px;flex-wrap:wrap"><span>${fData(p.data)}</span><span>${p.origem==='clube'?'Clube':p.origem==='embalagem'?'<b style="color:var(--oliva)">QR da embalagem</b> · '+esc(p.pagamento):p.origem==='embalagem-extra'?'<b style="color:var(--oliva)">QR da embalagem · pedido a mais</b> · entrega a combinar':'Avulso · '+p.pagamento}</span><b class="num" style="color:var(--cafe)">${fmt(p.total)}</b>${p.cupom?`<span>Cupom ${esc(p.cupom)}</span>`:''}${p.frete===0&&p.origem!=='clube'?'<span>Frete grátis</span>':''}</div>
+    <div class="itens-l quando" style="display:flex;gap:14px;flex-wrap:wrap"><span>${fData(p.data)}</span><span>${p.origem==='clube'?'Clube':p.origem==='embalagem'?'<b style="color:var(--oliva)">QR da embalagem</b> · '+esc(p.pagamento):p.origem==='embalagem-extra'?'<b style="color:var(--oliva)">QR da embalagem · pedido a mais</b> · entrega a combinar':'Avulso · '+p.pagamento}</span><b class="num" style="color:var(--cafe)">${fmt(p.total)}</b>${p.cupom?`<span>Cupom ${esc(p.cupom)}</span>`:''}${p.frete===0&&p.origem!=='clube'?'<span>Frete grátis</span>':''}${e?`<span title="O que a loja paga ao Melhor Envio${e.servico?' ('+esc(e.servico)+')':''}">Etiqueta ${fmt(e.preco)}${p.frete>0?` · cobrado ${fmt(p.frete)}`:''}</span>`:''}</div>
+    ${etqLigada()?`<div class="etq" id="etq-${p.id}">${blocoEtiqueta(p)}</div>`:''}
     ${acao?`<div class="acao">${acao}</div>`:''}</article>`;
+}
+
+/* ---------------- etiquetas do Melhor Envio (03/12) ----------------
+   O painel só pede; quem fala com o Melhor Envio é a função "envios" do servidor.
+   Depois de cada ação a tela relê o banco (Banco.recarregar): aparece sem F5. */
+let ETQ_SEL=new Set(), ETQ_OCUP=false, ETQ_SERV=null, ETQ_TIMER=null;
+const ETQ_ST={carrinho:'No carrinho',paga:'Etiqueta paga',gerada:'Etiqueta gerada',postada:'Postado',entregue:'Entregue',nao_entregue:'Não entregue'};
+const etqLigada=()=>Banco.ligado()&&!ehExemplo(pedidosTela());
+function blocoEtiqueta(p){
+  const e=p.envio, des=ETQ_OCUP?' disabled':'';
+  if(!e)return ['pago','moendo'].includes(p.status)?`<button class="btn btn-linha btn-pq" style="color:var(--cafe)"${des} onclick="etqGerar([${p.id}])">Gerar etiqueta</button>`:'';
+  const cancelar=`<button class="btn-txt"${des} onclick="etqCancelar([${p.id}])">Cancelar etiqueta</button>`;
+  if(e.status==='carrinho')return `<button class="btn btn-cafe btn-pq"${des} onclick="etqPagar([${p.id}])">Pagar etiqueta (${fmt(e.preco)})</button><a class="btn-txt" href="javascript:void 0" onclick="etqAbrirCarrinho()">ou pagar no Melhor Envio</a>${cancelar}`;
+  if(e.status==='paga'||e.status==='gerada')return `<button class="btn btn-cafe btn-pq"${des} onclick="etqImprimir([${p.id}])">Imprimir etiqueta</button><span class="sub">${esc(e.servico)}</span>${cancelar}`;
+  return `<span class="sub">${ETQ_ST[e.status]||esc(e.status)}${e.servico?' · '+esc(e.servico):''}${e.rastreio?` · Rastreio <b style="color:var(--cafe)">${esc(e.rastreio)}</b>`:''}</span>`;
+}
+function etqMarca(id,on){if(on)ETQ_SEL.add(id);else ETQ_SEL.delete(id);atualizar()}
+function barraLote(){
+  const ids=[...ETQ_SEL].filter(id=>D.pedidos.some(p=>p.id===id));
+  if(!etqLigada()||!ids.length)return '';
+  const lista=`[${ids.join(',')}]`;
+  return `<div class="lote-etq"><b>${ids.length} selecionado${ids.length>1?'s':''}:</b><button class="btn btn-linha btn-pq" style="color:var(--cafe)" onclick="etqGerar(${lista})">Gerar</button>·<button class="btn btn-linha btn-pq" style="color:var(--cafe)" onclick="etqPagar(${lista})">Pagar</button>·<button class="btn btn-linha btn-pq" style="color:var(--cafe)" onclick="etqImprimir(${lista})">Imprimir</button><button class="btn-txt" style="margin-left:auto" onclick="ETQ_SEL.clear();atualizar()">Limpar seleção</button></div>`;
+}
+/* chama a função do servidor; erro vira toast com o motivo e devolve null */
+async function etqChamar(corpo,{silencioso=false}={}){
+  if(ETQ_OCUP&&!silencioso){toast('Espere terminar o que está em andamento.');return null}
+  if(!silencioso){ETQ_OCUP=true;atualizar()}
+  try{return await Banco.funcaoAdmin('envios',corpo)}
+  catch(e){if(!silencioso){toast(e.message);return null}console.error('[etiqueta]',e);return {ok:false,erro:e.message}}
+  finally{if(!silencioso){ETQ_OCUP=false;atualizar()}}
+}
+function janela(html){
+  let j=document.getElementById('janela-etq');
+  if(!j){j=document.createElement('div');j.id='janela-etq';j.className='janela-fundo';document.body.appendChild(j)}
+  j.innerHTML=`<div class="janela" role="dialog" aria-modal="true">${html}</div>`;j.classList.add('on');
+}
+function fecharJanela(){clearInterval(ETQ_TIMER);ETQ_TIMER=null;const j=document.getElementById('janela-etq');if(j){j.classList.remove('on');j.innerHTML=''}}
+async function etqGerar(ids,servicoId){
+  const r=await etqChamar({acao:'gerar',pedidos:ids,...(servicoId?{servico_id:servicoId}:{})});if(!r)return;
+  const res=r.resultados||[], ok=res.filter(x=>x.ok), ruins=res.filter(x=>!x.ok), semServ=ruins.filter(x=>x.codigo==='sem_servico');
+  ok.forEach(x=>ETQ_SEL.delete(x.pedido));
+  await Banco.recarregar();
+  if(semServ.length)return etqEscolherServico(semServ.map(x=>x.pedido),semServ.map(x=>x.erro).join(' '),ok.length);
+  toast(ruins.length?(ok.length?`${ok.length} no carrinho. `:'')+ruins.map(x=>x.erro).join(' '):ok.length===1?`Etiqueta do pedido #${ok[0].pedido} no carrinho do Melhor Envio. Falta pagar.`:`${ok.length} etiquetas no carrinho do Melhor Envio. Falta pagar.`);
+}
+/* frete pela tabela da loja (sem transportadora) ou transportadora que deixou de atender: o dono escolhe */
+async function etqEscolherServico(ids,motivo,jaFeitos){
+  if(!ETQ_SERV){const r=await etqChamar({acao:'servicos'},{silencioso:true});ETQ_SERV=r&&r.ok?r.lista:[]}
+  janela(`<h2>Escolha a transportadora</h2><p class="sub" style="margin:0">${esc(motivo)}</p>${jaFeitos?`<p class="sub" style="margin:0">${jaFeitos} etiqueta${jaFeitos>1?'s foram':' foi'} para o carrinho.</p>`:''}
+    ${ETQ_SERV.length?`<select id="etq-serv" aria-label="Transportadora">${ETQ_SERV.map(s=>`<option value="${s.id}">${esc(s.empresa)} · ${esc(s.nome)}</option>`).join('')}</select>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-cafe btn-pq" onclick="const v=+document.getElementById('etq-serv').value;fecharJanela();etqGerar([${ids.join(',')}],v)">Gerar com esta</button><button class="btn-txt" onclick="fecharJanela()">Agora não</button></div>`
+    :`<p class="sub">Não deu para buscar as transportadoras agora. Tente de novo em instantes.</p><button class="btn-txt" onclick="fecharJanela()">Fechar</button>`}`);
+}
+async function etqPagar(ids){
+  const r=await etqChamar({acao:'pagar',pedidos:ids});if(!r)return;
+  if(r.erro){await Banco.recarregar();return toast(r.erro)}
+  if(r.pago){ids.forEach(id=>ETQ_SEL.delete(id));await Banco.recarregar();return toast(ids.length>1?'Etiquetas pagas. Já dá para imprimir.':'Etiqueta paga. Já dá para imprimir.')}
+  if(r.pix)etqJanelaPix(ids,r);
+}
+function etqJanelaPix(ids,r){
+  const pix=r.pix, exp=pix.expira?new Date(pix.expira):null;
+  janela(`<h2>Falta crédito na carteira</h2>
+    <p style="margin:0">O saldo do Melhor Envio é ${fmt(r.saldo||0)}. Pague este Pix de <b>${fmt(pix.valor)}</b> para completar.</p>
+    ${pix.qr_url?`<img src="${esc(pix.qr_url)}" alt="QR do Pix">`:''}
+    <label class="campo" style="margin:0">Pix copia e cola<textarea readonly onclick="this.select()">${esc(pix.copia_cola)}</textarea></label>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn btn-cafe btn-pq" onclick="navigator.clipboard.writeText(${esc(JSON.stringify(pix.copia_cola))}).then(()=>toast('Código copiado.'),()=>toast('Não deu para copiar: selecione o texto e copie.'))">Copiar código</button>${pix.link?`<a class="btn-txt" href="${esc(pix.link)}" target="_blank" rel="noopener">Abrir o Pix</a>`:''}</div>
+    <p class="sub" style="margin:0">Assim que o crédito cair, a etiqueta é paga sozinha. Pode deixar esta janela aberta.${exp&&!isNaN(exp)?` Vale até ${exp.toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}.`:''}</p>
+    <p class="sub" id="etq-pix-status" style="margin:0" aria-live="polite">Esperando o pagamento…</p>
+    <button class="btn-txt" onclick="fecharJanela()">Fechar (pago depois pelo botão)</button>`);
+  clearInterval(ETQ_TIMER);
+  ETQ_TIMER=setInterval(async()=>{
+    const c=await etqChamar({acao:'pagar_conferir',pedidos:ids},{silencioso:true});
+    if(c&&c.pago){fecharJanela();ids.forEach(id=>ETQ_SEL.delete(id));await Banco.recarregar();toast('O crédito caiu e a etiqueta foi paga. Já dá para imprimir.')}
+    else if(c&&c.erro){const s=document.getElementById('etq-pix-status');if(s)s.textContent='Conferindo… '+c.erro}
+  },window.ETQ_CONF_MS||10000);
+}
+/* abre a aba antes do pedido ao servidor: depois do await o navegador bloquearia a janela */
+function abaNova(){const w=window.open('','_blank');if(w)w.document.write('<p style="font:16px Arial;padding:24px">Abrindo o Melhor Envio…</p>');return w}
+function etqLevar(w,url){if(w&&!w.closed){w.location.href=url;return}janela(`<h2>Pronto</h2><p style="margin:0">O navegador bloqueou a nova aba.</p><a class="btn btn-cafe btn-pq" href="${esc(url)}" target="_blank" rel="noopener" onclick="fecharJanela()">Abrir no Melhor Envio</a>`)}
+async function etqImprimir(ids){
+  const w=abaNova(), r=await etqChamar({acao:'imprimir',pedidos:ids});
+  if(!r||!r.url){if(w)w.close();if(r)toast(r.erro||'Nenhuma etiqueta pronta para imprimir.');return}
+  etqLevar(w,r.url);await Banco.recarregar();
+  if(r.avisos&&r.avisos.length)toast(r.avisos.join(' '));
+}
+async function etqAbrirCarrinho(){const w=abaNova(), r=await etqChamar({acao:'link'},{silencioso:true});if(!r||!r.url){if(w)w.close();return toast((r&&r.erro)||'Não deu para abrir o Melhor Envio agora.')}etqLevar(w,r.url)}
+async function etqCancelar(ids,{quieto=false}={}){
+  const r=await etqChamar({acao:'cancelar',pedidos:ids});if(!r)return false;
+  const res=r.resultados||[], ruins=res.filter(x=>!x.ok), estorno=res.some(x=>x.ok&&x.estorno);
+  await Banco.recarregar();
+  if(ruins.length)toast(ruins.map(x=>x.erro).join(' '));
+  else if(!quieto)toast((res.length>1?'Etiquetas canceladas.':'Etiqueta cancelada.')+(estorno?' O valor volta para a carteira do Melhor Envio em até 12 h.':''));
+  return !ruins.length;
+}
+async function pedCancelarComEtq(id){
+  if(!await etqCancelar([id],{quieto:true}))return;
+  await pedAcao(id,'cancelado');
+  if(D.pedidos.find(x=>x.id===id)?.status!=='cancelado')return;
+  toast(`Pedido #${id} e etiqueta cancelados. O estoque voltou e o valor da etiqueta volta para a carteira em até 12 h.`);
+}
+/* ---------------- tela Envios (03/12) ----------------
+   Quem envia, transportadoras e opcionais da loja, medidas dos pacotes, saldo e agências.
+   Config e medidas pelas funções do banco (só o dono); saldo, transportadoras e agências
+   pela função "envios" do servidor. */
+let ENV=null;
+const ROT_EMB=k=>k==='drip'?'Drip avulso':k==='kit-drip'?'Kit de drips':Number(k)>=1000?(Number(k)/1000)+' kg':k+' g';
+async function envCarregar(){
+  ENV={carregando:true};
+  const [cfg,emb,serv,saldo]=await Promise.all([
+    Banco.publica('ler_envio_config',{}).catch(e=>({erro:e.message})),
+    Banco.publica('ler_embalagens',{}).catch(e=>({erro:e.message})),
+    etqChamar({acao:'servicos'},{silencioso:true}),
+    etqChamar({acao:'saldo'},{silencioso:true}),
+  ]);
+  if(serv&&serv.ok)ETQ_SERV=serv.lista;
+  ENV={cfg,emb,serv,saldo,agencias:null};
+  atualizar();
+}
+async function envSaldo(){ENV.saldo=await etqChamar({acao:'saldo'},{silencioso:true});atualizar();if(ENV.saldo&&ENV.saldo.erro)toast(ENV.saldo.erro)}
+async function envSalvarRem(f){
+  const d=Object.fromEntries(new FormData(f));
+  try{ENV.cfg=await Banco.publica('salvar_envio_config',{p:{remetente:d}});toast('Dados da loja salvos.');atualizar()}
+  catch(e){toast(e.message)}
+}
+async function envSalvarLoja(f){
+  const caixas=[...f.querySelectorAll('input[name=serv]')], marcadas=caixas.filter(c=>c.checked).map(c=>+c.value);
+  if(caixas.length&&!marcadas.length)return toast('Marque ao menos uma transportadora.');
+  const p={opcionais:{aviso:f.aviso.checked,mao_propria:f.mao_propria.checked}};
+  if(caixas.length)p.servicos=marcadas.length===caixas.length?[]:marcadas;
+  try{ENV.cfg=await Banco.publica('salvar_envio_config',{p});toast('Transportadoras e opcionais salvos. A loja já usa.');atualizar()}
+  catch(e){toast(e.message)}
+}
+async function envSalvarEmb(f){
+  const p={};
+  f.querySelectorAll('tr[data-k]').forEach(tr=>{const k=tr.dataset.k;p[k]={};['peso','altura','largura','comprimento'].forEach(m=>{const v=String(tr.querySelector(`[name="${k}_${m}"]`).value).trim().replace(',','.');p[k][m]=v===''?null:Number(v)})});
+  try{ENV.emb=await Banco.publica('salvar_embalagens',{p});toast('Medidas salvas. O frete e as etiquetas já usam.');atualizar()}
+  catch(e){toast(e.message)}
+}
+async function envAgencias(){
+  const emp=document.getElementById('env-emp')?.value;if(!emp)return;
+  ENV.agencias={carregando:true};atualizar();
+  ENV.agencias=await etqChamar({acao:'agencias',empresa:+emp},{silencioso:true})||{ok:false,erro:'Sem resposta do servidor.'};atualizar();
+}
+function admEnvios(){
+  const cab=`<div class="tit"><div><h1>Envios</h1><p>Tudo o que a etiqueta do Melhor Envio precisa: quem envia, as transportadoras que aparecem na loja, as medidas dos pacotes e o saldo da carteira.</p></div></div>`;
+  if(!Banco.ligado())return layoutAdm('envios',cab+'<div class="painel"><p class="sub" style="margin:0">Esta tela funciona com a loja ligada ao banco. No modo apresentação não há etiquetas.</p></div>');
+  if(!ENV){setTimeout(envCarregar);return layoutAdm('envios',cab+'<div class="painel"><p class="sub" style="margin:0">Carregando…</p></div>')}
+  if(ENV.carregando)return layoutAdm('envios',cab+'<div class="painel"><p class="sub" style="margin:0">Carregando…</p></div>');
+  const falha=(o,oque)=>o&&o.erro?`<div class="demo"><b>Não deu para ler ${oque}:</b> ${esc(o.erro)}</div>`:'';
+  const cfg=ENV.cfg&&!ENV.cfg.erro?ENV.cfg:{remetente:{},servicos:[],opcionais:{}}, r=cfg.remetente||{}, op=cfg.opcionais||{};
+  const campo=(n,t,x='')=>`<label class="campo">${t}<input name="${n}" value="${esc(r[n]||'')}" ${x}></label>`;
+  const serv=ENV.serv&&ENV.serv.ok?ENV.serv.lista:[], todas=!(cfg.servicos||[]).length;
+  const emb=ENV.emb&&!ENV.emb.erro?ENV.emb:{}, chaves=Object.keys(emb).filter(k=>emb[k]&&typeof emb[k]==='object').sort((a,b)=>(isNaN(a)?1e6:+a)-(isNaN(b)?1e6:+b));
+  const num=v=>v==null?'':String(v).replace('.',',');
+  const empresas=[...new Map(serv.map(s=>[s.empresa_id,s.empresa])).entries()];
+  const ag=ENV.agencias;
+  return layoutAdm('envios',cab+`<div class="envios-cfg">
+    <section class="painel"><h2>Carteira do Melhor Envio</h2>
+      ${ENV.saldo&&ENV.saldo.ok?`<p style="margin:0">Saldo: <b class="num" style="font-size:1.3rem;color:var(--cafe)">${fmt(ENV.saldo.saldo)}</b>${ENV.saldo.reservado?` <span class="sub">(${fmt(ENV.saldo.reservado)} reservado)</span>`:''}</p>`:`<p class="sub" style="margin:0">${esc(ENV.saldo&&ENV.saldo.erro||'Saldo indisponível agora.')}</p>`}
+      <p class="sub" style="margin:8px 0">Sem saldo para uma etiqueta, o painel gera um Pix com o que falta e paga sozinho quando o crédito cai.</p>
+      <button class="btn btn-linha btn-pq" style="color:var(--cafe)" onclick="envSaldo()">Atualizar saldo</button></section>
+    <section class="painel"><h2>Quem envia</h2>${falha(ENV.cfg,'os dados da loja')}
+      <p class="sub" style="margin:-4px 0 12px">Sai como remetente na etiqueta e é o ponto de partida do frete.</p>
+      <form id="form-rem" onsubmit="event.preventDefault();envSalvarRem(this)"><div class="grade">
+        ${campo('nome','Nome de quem envia','required')}${campo('documento','CPF ou CNPJ','required inputmode="numeric"')}${campo('telefone','Telefone','inputmode="tel"')}${campo('email','E-mail','type="email"')}
+        ${campo('cep','CEP','required inputmode="numeric"')}${campo('rua','Rua','required')}${campo('numero','Número')}${campo('complemento','Complemento')}
+        ${campo('bairro','Bairro','required')}${campo('cidade','Cidade','required')}${campo('uf','UF','required maxlength="2"')}
+      </div><button class="btn btn-cafe btn-pq" style="margin-top:12px">Salvar dados da loja</button></form></section>
+    <section class="painel"><h2>Na loja</h2>${falha(ENV.serv,'as transportadoras')}
+      <form id="form-loja" onsubmit="event.preventDefault();envSalvarLoja(this)">
+        ${serv.length?`<p class="sub" style="margin:-4px 0 8px">Transportadoras oferecidas ao cliente (só aparecem as que atendem o CEP dele). Todas marcadas = todas.</p>
+        <div class="marcas">${serv.map(s=>`<label><input type="checkbox" name="serv" value="${s.id}" ${todas||(cfg.servicos||[]).includes(s.id)?'checked':''}>${esc(s.empresa)} · ${esc(s.nome)}</label>`).join('')}</div>`:''}
+        <p class="sub" style="margin:14px 0 8px">Opcionais que o cliente pode escolher no checkout (ele paga a diferença):</p>
+        <div class="marcas"><label><input type="checkbox" name="aviso" ${op.aviso?'checked':''}>Aviso de recebimento (comprovante assinado de quem recebeu)</label>
+        <label><input type="checkbox" name="mao_propria" ${op.mao_propria?'checked':''}>Mão própria (entrega só para o destinatário)</label></div>
+        <button class="btn btn-cafe btn-pq" style="margin-top:12px">Salvar</button></form></section>
+    <section class="painel"><h2>Medidas dos pacotes</h2>${falha(ENV.emb,'as medidas')}
+      ${emb.estimativa?'<div class="demo"><b>Ainda são estimativas.</b> Pese e meça um pacote de cada tamanho já pronto para enviar: o frete e a etiqueta saem certos.</div>':''}
+      <form id="form-emb" onsubmit="event.preventDefault();envSalvarEmb(this)"><div class="rola"><table class="tab"><thead><tr><th>Pacote</th><th>Peso (kg)</th><th>Altura (cm)</th><th>Largura (cm)</th><th>Comprimento (cm)</th></tr></thead><tbody>
+        ${chaves.map(k=>`<tr data-k="${esc(k)}"><td>${esc(ROT_EMB(k))}</td>${['peso','altura','largura','comprimento'].map(m=>`<td><input name="${esc(k)}_${m}" value="${num(emb[k][m])}" inputmode="decimal" aria-label="${m} do pacote ${esc(ROT_EMB(k))}"></td>`).join('')}</tr>`).join('')}
+      </tbody></table></div><button class="btn btn-cafe btn-pq" style="margin-top:12px">Salvar medidas</button></form></section>
+    <section class="painel"><h2>Onde postar</h2>
+      ${empresas.length?`<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><select id="env-emp" aria-label="Transportadora">${empresas.map(([id,n])=>`<option value="${id}">${esc(n)}</option>`).join('')}</select><button class="btn btn-linha btn-pq" style="color:var(--cafe)" onclick="envAgencias()">Ver agências perto da loja</button></div>`:'<p class="sub" style="margin:0">As agências aparecem quando a lista de transportadoras carregar.</p>'}
+      ${ag?ag.carregando?'<p class="sub">Buscando…</p>':ag.ok?(ag.lista.length?`<ul style="margin:12px 0 0;padding-left:18px">${ag.lista.slice(0,20).map(a=>`<li><b>${esc(a.nome)}</b> · ${esc(a.endereco)}${a.cidade?' · '+esc(a.cidade):''}</li>`).join('')}</ul>`:'<p class="sub">Nenhuma agência dessa transportadora na cidade da loja.</p>'):`<p class="sub">${esc(ag.erro)}</p>`:''}
+    </section></div>`);
 }
 async function pedAcao(id,novo){
   if(ehExemplo(pedidosTela()))return toast('Este é um pedido de exemplo. Os botões passam a valer quando a compra pelo site for ligada.');
@@ -3817,7 +4024,7 @@ function render(){
   let h;
   if(a==='admin'){
     if(!ADM_LOGADO)h=pgEntrar();
-    else{const s=partes[1]||'';h=s==='qr'?admQr():s==='pedidos'?admPedidos():s==='assinantes'?admAssinantes():s==='cafe-do-mes'?admCafeDoMes():s==='cafes'?admCafes():s==='cafe'?admCafe(partes[2]):s==='clientes'?admClientes():s==='cliente'?admCliente(partes[2]):s==='financeiro'?(partes[2]==='venda'?admVenda(q):partes[2]==='saida'?admSaida():admFinanceiro()):s==='estoque'?(partes[2]==='entrada'?admEntradaEstoque(q):admEstoque()):s==='instagram'?admInstagram():s==='cupons'?admCupons():s==='site'?admSite():admInicio()}
+    else{const s=partes[1]||'';h=s==='qr'?admQr():s==='pedidos'?admPedidos():s==='envios'?admEnvios():s==='assinantes'?admAssinantes():s==='cafe-do-mes'?admCafeDoMes():s==='cafes'?admCafes():s==='cafe'?admCafe(partes[2]):s==='clientes'?admClientes():s==='cliente'?admCliente(partes[2]):s==='financeiro'?(partes[2]==='venda'?admVenda(q):partes[2]==='saida'?admSaida():admFinanceiro()):s==='estoque'?(partes[2]==='entrada'?admEntradaEstoque(q):admEstoque()):s==='instagram'?admInstagram():s==='cupons'?admCupons():s==='site'?admSite():admInicio()}
   }
   else if(a==='conta')h=pgConta();
   else if(a==='cafes')h=pgCafes();

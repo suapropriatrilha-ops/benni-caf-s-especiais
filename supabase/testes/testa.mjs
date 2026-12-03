@@ -278,6 +278,17 @@ await espera('aviso repetido sem novidade não renova a data da etiqueta', async
 await espera('carrinho, cancelada e entregue nunca entram', paraConferir, r => !r.some(e => ['carrinho', 'cancelada', 'entregue'].includes(e.status)) || JSON.stringify(r));
 await esperaErro('visitante não pede a lista do cron', () => AN(`select envio_para_conferir(50)`), 'permission denied');
 
+console.log('Medidas das embalagens (painel › Envios):');
+await espera('dono lê as embalagens (estimativas de 01/12)', () => D('select ler_embalagens() e'), r => (r[0].e['250'].peso === 0.3 && r[0].e.estimativa === true) || JSON.stringify(r));
+await espera('dono salva medidas reais: deixam de ser estimativa e as outras ficam', async () => { await D(`select salvar_embalagens(${IT({ 250: { peso: '0,32', altura: 8, largura: 14, comprimento: 21 } })})`); return D('select ler_embalagens() e'); },
+  r => (r[0].e['250'].peso === 0.32 && r[0].e['250'].altura === 8 && r[0].e['500'].peso === 0.56 && r[0].e.estimativa === false) || JSON.stringify(r));
+await espera('a cotação passa a usar as medidas novas', () => S(`select envio_dados_pedido(array[${pe4.id}]::bigint[]) d`), r => r[0].d[0].embalagens['250'].peso === 0.32 || JSON.stringify(r[0].d[0].embalagens));
+await esperaErro('peso zero é recusado com o motivo', () => D(`select salvar_embalagens(${IT({ 250: { peso: 0, altura: 8, largura: 14, comprimento: 21 } })})`), 'peso');
+await esperaErro('medida fora do que a transportadora aceita é recusada', () => D(`select salvar_embalagens(${IT({ 250: { peso: 0.3, altura: 200, largura: 14, comprimento: 21 } })})`), 'medidas');
+await esperaErro('embalagem que o site não vende é recusada', () => D(`select salvar_embalagens(${IT({ 777: { peso: 0.3, altura: 8, largura: 14, comprimento: 21 } })})`), 'Embalagem desconhecida');
+await esperaErro('cliente logado não salva embalagens', () => como('authenticated', UID_CLIENTE, () => q(`select salvar_embalagens(${IT({})})`)), 'Só a equipe Benni');
+await esperaErro('visitante não lê embalagens pelo painel', () => AN('select ler_embalagens()'), 'permission denied');
+
 console.log('Permissões de função:');
 await espera('nenhuma função do public executável por anon', () => q(`select p.proname from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname in ('public','privado') and has_function_privilege('anon', p.oid, 'EXECUTE') and p.proname not in ('e_admin', 'status_pedido_site', 'conta_entrar', 'conta_dados', 'conta_sair')`), r => r.length === 0 || r.map(x => x.proname).join(','));
 await espera('RLS ligada em todas as tabelas do public', () => q(`select relname from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='public' and c.relkind='r' and not c.relrowsecurity`), r => r.length === 0 || r.map(x => x.relname).join(','));

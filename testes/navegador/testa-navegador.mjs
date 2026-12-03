@@ -33,6 +33,7 @@ const srv = http.createServer((req, res) => {
 const BASE = `http://127.0.0.1:${srv.address().port}`;
 
 let ok = 0, falhas = 0;
+const print = async (pg, nome) => { if (process.env.PRINTS) await pg.screenshot({ path: path.join(process.env.PRINTS, nome + '.png'), fullPage: true }); };
 const confere = (nome, cond, info) => { if (cond) { ok++; console.log('  ✓', nome); } else { falhas++; console.log('  ✗', nome, info !== undefined ? '→ ' + JSON.stringify(info).slice(0, 300) : ''); } };
 
 const nav = await chromium.launch({ executablePath: process.env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true });
@@ -42,7 +43,7 @@ async function novaPagina(banco) {
   const pg = await ctx.newPage();
   const erros = [];
   pg.on('pageerror', e => erros.push(e.message));
-  pg.on('console', m => { if (m.type() === 'error' && !/gravação recusada|ação recusada|função checkout recusou|função conta-codigo recusou|Failed to load resource/.test(m.text())) erros.push('console: ' + m.text()); });
+  pg.on('console', m => { if (m.type() === 'error' && !/gravação recusada|ação recusada|função checkout recusou|função conta-codigo recusou|função envios recusou|rpc salvar_envio_config|rpc salvar_embalagens|Failed to load resource/.test(m.text())) erros.push('console: ' + m.text()); });
   await pg.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
   /* 02/12: o dados.js do site já vem ligado no banco real. O teste troca a linha inteira
      (vazia no modo demonstração, Supabase falso no modo banco) e nunca toca o banco de verdade. */
@@ -262,6 +263,75 @@ console.log('Modo banco (Supabase falso):');
   await pg.fill('#ras-1042', 'br123'); await pg.evaluate(() => pedAcao(1042, 'enviado')); await espera(500);
   confere('marcar enviado chama o e-mail do cliente na hora', chamouEmails === 1 && await pg.evaluate(() => window.__T.pedidos.find(p => p.id === 1042).status === 'enviado'), chamouEmails);
   await pg.evaluate(() => { window.__T.pedidos = window.__T.pedidos.filter(p => p.id !== 1042); D.pedidos = D.pedidos.filter(p => p.id !== 1042); D.clientes = D.clientes.filter(c => c.email !== 'bia@teste.com'); ir('#/admin'); });
+  await espera(200);
+
+  // etiqueta do Melhor Envio pelo painel (pedidos postos só durante este teste)
+  const chamadasEnvios = [];
+  await pg.route('**/functions/v1/envios', async (r) => {
+    const corpo = JSON.parse(r.request().postData() || '{}');
+    chamadasEnvios.push({ ...corpo, auth: r.request().headers()['authorization'] });
+    const resp = (o) => r.fulfill({ contentType: 'application/json', body: JSON.stringify(o) });
+    if (corpo.acao === 'gerar' && corpo.pedidos[0] === 1044) return resp({ resultados: [{ pedido: 1044, ok: false, erro: 'Falta ou está errado: CPF do cliente.' }] });
+    if (corpo.acao === 'gerar') { await pg.evaluate(() => window.__T.envios.push({ id: 'e1', pedido_id: 1043, me_id: 'u-1043', status: 'carrinho', preco: 18.4, servico_nome: 'Jadlog .Package', rastreio: '', rastreio_url: '', credito: null, criado_em: new Date().toISOString() })); return resp({ resultados: [{ pedido: 1043, ok: true, envio: { me_id: 'u-1043', status: 'carrinho', preco: 18.4 } }] }); }
+    if (corpo.acao === 'pagar') return resp({ pago: false, falta: 8.4, saldo: 10, pix: { valor: 8.4, copia_cola: 'PIXCOPIAECOLA', qr_url: '', link: '', expira: '2099-12-04T09:55:45' } });
+    if (corpo.acao === 'pagar_conferir') { await pg.evaluate(() => { window.__T.envios.find(e => e.me_id === 'u-1043').status = 'paga'; }); return resp({ pago: true }); }
+    if (corpo.acao === 'servicos') return resp({ ok: true, lista: [{ id: 1, nome: 'PAC', empresa: 'Correios', empresa_id: 1 }, { id: 3, nome: '.Package', empresa: 'Jadlog', empresa_id: 2 }] });
+    if (corpo.acao === 'saldo') return resp({ ok: true, saldo: 9983.01, reservado: 0 });
+    return r.fulfill({ status: 400, contentType: 'application/json', body: JSON.stringify({ erro: 'ação não simulada: ' + corpo.acao }) });
+  });
+  await pg.evaluate(async () => {
+    const cid = '22222222-2222-4222-8222-222222222222';
+    window.__T.envios = window.__T.envios || [];
+    window.__T.clientes.push({ id: cid, nome: 'Caio Lima', email: 'caio@teste.com', cidade: 'São Paulo', uf: 'SP', origem: 'site', criado_em: '2026-12-01T10:00:00Z' });
+    for (const id of [1043, 1044]) {
+      window.__T.pedidos.push({ id, cliente_id: cid, status: 'pago', origem: 'avulso', pagamento: 'Pix', criado_em: '2026-12-03T10:00:00Z', subtotal: 53.33, desconto: 0, frete: 0, total: 53.33, rastreio: '', entrega: { cep: '01310100', servico: { id: '3', nome: '.Package', empresa: 'Jadlog' } } });
+      (window.__T.pedido_itens = window.__T.pedido_itens || []).push({ id: id * 10, pedido_id: id, cafe_id: 'n4', qtd: 1, peso: 250, moagem: 'Moído', preco_unit: 53.33 });
+    }
+    window.__semRecarregar = true; window.ETQ_CONF_MS = 150;
+    await Banco.recarregar(); ir('#/admin/pedidos');
+  });
+  await pg.waitForSelector('#etq-1043');
+  confere('pedido pago mostra "Gerar etiqueta"', (await pg.textContent('#etq-1043')).includes('Gerar etiqueta'));
+  await pg.click('#etq-1043 button:has-text("Gerar etiqueta")');
+  await pg.waitForFunction(() => (document.querySelector('#etq-1043')?.textContent || '').includes('Pagar etiqueta'));
+  confere('gerar chama envios (acao gerar, com o token do dono) e o card passa a "Pagar etiqueta (R$ 18,40)" sem recarregar a página',
+    (await pg.textContent('#etq-1043')).includes('18,40') && chamadasEnvios[0].acao === 'gerar' && chamadasEnvios[0].pedidos.join() === '1043' && chamadasEnvios[0].auth === 'Bearer tk-dono' && await pg.evaluate(() => window.__semRecarregar === true), chamadasEnvios);
+  const card1043 = await pg.textContent('#ped-1043');
+  confere('frete grátis e o custo real da etiqueta aparecem juntos', card1043.includes('Frete grátis') && /Etiqueta R\$\s?18,40/.test(card1043), card1043);
+  await print(pg, 'etq-1-carrinho');
+  await pg.click('#etq-1043 button:has-text("Pagar etiqueta")');
+  await pg.waitForSelector('#janela-etq.on');
+  await print(pg, 'etq-2-pix');
+  confere('sem saldo: abre a janela do Pix com o copia e cola e o valor', (await pg.inputValue('#janela-etq textarea')) === 'PIXCOPIAECOLA' && (await pg.textContent('#janela-etq')).includes('8,40') && (await pg.textContent('#janela-etq')).includes('paga sozinha'));
+  await pg.waitForFunction(() => !document.querySelector('#janela-etq.on'), null, { timeout: 4000 });
+  await pg.waitForFunction(() => (document.querySelector('#etq-1043')?.textContent || '').includes('Imprimir etiqueta'));
+  confere('quando o crédito cai, a janela fecha sozinha e o card passa a "Imprimir etiqueta"', (await toastTxt(pg)).includes('paga') && chamadasEnvios.some(c => c.acao === 'pagar_conferir'), await toastTxt(pg));
+  await pg.click('#etq-1044 button:has-text("Gerar etiqueta")'); await espera(400);
+  confere('erro do Melhor Envio aparece no toast com o motivo', (await toastTxt(pg)).includes('CPF do cliente'), await toastTxt(pg));
+  await pg.click('#ped-1043 .acao button.btn-txt:has-text("Cancelar")'); await espera(150);
+  confere('cancelar pedido com etiqueta paga avisa e oferece cancelar a etiqueta junto', (await pg.textContent('#ped-1043')).includes('não cancela a etiqueta') && !!(await pg.$('#ped-1043 button:has-text("Cancelar etiqueta também")')));
+  await pg.evaluate(() => { CONF = null; ETQ_SEL.add(1043); ETQ_SEL.add(1044); atualizar(); });
+  await print(pg, 'etq-3-lote');
+  confere('lote: dois selecionados mostram a barra Gerar · Pagar · Imprimir', /2 selecionados/.test(await pg.textContent('.lote-etq')) && (await pg.textContent('.lote-etq')).includes('Imprimir'));
+  await pg.evaluate(() => { ETQ_SEL.clear(); });
+
+  // tela Envios
+  await pg.goto(BASE + '/#/admin/envios');
+  await pg.waitForSelector('#form-rem');
+  await print(pg, 'etq-4-envios');
+  confere('Envios mostra o saldo e as transportadoras', (await pg.textContent('#app')).includes('9.983,01') && (await pg.textContent('#app')).includes('Jadlog'));
+  const REMT = { nome: 'Gerson', documento: '11144477735', telefone: '11900000000', email: 'g@b.com', rua: 'Estrada do Itapeti', numero: '100', bairro: 'Itapeti', cidade: 'Mogi das Cruzes', uf: 'SP' };
+  for (const [k, v] of Object.entries(REMT)) await pg.fill(`#form-rem [name=${k}]`, v);
+  await pg.fill('#form-rem [name=cep]', '0877'); await pg.click('#form-rem button.btn-cafe'); await espera(300);
+  confere('CEP incompleto: o motivo do servidor aparece no toast', (await toastTxt(pg)).includes('CEP da loja precisa ter 8 números'), await toastTxt(pg));
+  await pg.fill('#form-rem [name=cep]', '08771-910'); await pg.click('#form-rem button.btn-cafe'); await espera(300);
+  confere('dados da loja salvos pela função do banco', await pg.evaluate(() => __log.some(l => l.rpc === 'salvar_envio_config' && l.args.p.remetente && l.args.p.remetente.cidade === 'Mogi das Cruzes')) && (await toastTxt(pg)).includes('salv'), await toastTxt(pg));
+  await pg.fill('#form-emb [name="250_peso"]', '0,32'); await pg.click('#form-emb button.btn-cafe'); await espera(300);
+  confere('medidas da embalagem salvas', await pg.evaluate(() => __log.some(l => l.rpc === 'salvar_embalagens' && String(l.args.p['250'].peso) === '0.32')));
+  await pg.evaluate(async () => {
+    window.__T.pedidos = window.__T.pedidos.filter(p => p.id !== 1043 && p.id !== 1044); window.__T.envios = [];
+    window.__T.clientes = window.__T.clientes.filter(c => c.email !== 'caio@teste.com'); await Banco.recarregar(); ir('#/admin');
+  });
   await espera(200);
 
   // saída no financeiro

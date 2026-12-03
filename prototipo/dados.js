@@ -106,7 +106,7 @@ window.Banco = (() => {
       ler('instagram_posts', sb.from('instagram_posts').select('*').order('ordem').order('data', { ascending: false })),
     ]);
     const [site, planos, produtores, cafes, cdm, posts] = pub;
-    let priv = [[], [], [], [], [], [], [], []];
+    let priv = [[], [], [], [], [], [], [], [], []];
     if (admin) priv = await Promise.all([
       ler('clientes', sb.from('clientes').select('*').order('criado_em')),
       ler('assinaturas', sb.from('assinaturas').select('*').order('criado_em')),
@@ -116,8 +116,11 @@ window.Banco = (() => {
       ler('lancamentos', sb.from('lancamentos').select('*').order('data', { ascending: false }).order('criado_em', { ascending: false })),
       ler('estoque_movimentos', sb.from('estoque_movimentos').select('*').order('criado_em', { ascending: false }).limit(3000)),
       ler('pagamentos_mp', sb.from('pagamentos_mp').select('*').neq('problema', '').order('recebido_em', { ascending: false }).limit(30)),
+      ler('envios', sb.from('envios').select('*').order('criado_em', { ascending: false })),
     ]);
-    const [clientes, assinaturas, cupons, pedidos, avise, lanc, movs, pagProb] = priv;
+    const [clientes, assinaturas, cupons, pedidos, avise, lanc, movs, pagProb, envios] = priv;
+    /* etiqueta ativa de cada pedido (a mais nova que não foi cancelada nem expirou) */
+    const envioDe = id => { const e = envios.find(x => Number(x.pedido_id) === Number(id) && x.status !== 'cancelada' && x.status !== 'expirada'); return e ? { meId: e.me_id, status: e.status, preco: num(e.preco), servico: e.servico_nome || '', rastreio: e.rastreio || '', rastreioUrl: e.rastreio_url || '', credito: e.credito || null } : null; };
 
     if (!site.length) throw Object.assign(new Error('conteudo_site está vazio: as migrations de dados iniciais não rodaram.'), { code: 'PGRST205' });
     const s = site[0], dados = s.dados || {};
@@ -155,6 +158,7 @@ window.Banco = (() => {
         itens: (p.pedido_itens || []).sort((a, b) => a.id - b.id).map(i => ({ cafeId: i.cafe_id, qtd: i.qtd, moagem: i.moagem, ...(i.peso ? { peso: i.peso } : {}), ...(i.sabor_id ? { sabor: i.sabor_id } : {}), preco: num(i.preco_unit) })),
         subtotal: num(p.subtotal), desconto: num(p.desconto), frete: num(p.frete), total: num(p.total),
         status: p.status, pagamento: p.pagamento, origem: p.origem, rastreio: p.rastreio, cupom: p.cupom_codigo,
+        entrega: p.entrega || null, envio: envioDe(p.id),
       })),
       aviseMe: avise.map(a => ({ cafeId: a.cafe_id, email: a.email })),
       lancamentos: lanc.map(l => ({
@@ -345,6 +349,38 @@ window.Banco = (() => {
     }
     return d;
   }
+  /* Funções do painel no servidor (etiquetas do Melhor Envio): iguais a funcao, mas
+     com o token da sessão do dono, que a função confere em public.admins. */
+  async function funcaoAdmin(nome, corpo) {
+    const { data } = await sb.auth.getSession();
+    const token = data && data.session && data.session.access_token;
+    if (!token) throw Object.assign(new Error('A sessão do painel expirou. Entre de novo.'), { status: 401, dados: {} });
+    let r;
+    try {
+      r = await fetch(`${BANCO_CFG.url}/functions/v1/${nome}`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json', apikey: BANCO_CFG.chave, Authorization: 'Bearer ' + token }, body: JSON.stringify(corpo),
+      });
+    } catch (e) {
+      console.error('[Benni] função', nome, 'sem resposta:', e);
+      throw Object.assign(new Error('Sem conexão com o servidor agora. Confira a internet e tente de novo.'), { dados: {} });
+    }
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) {
+      console.error('[Benni] função', nome, 'recusou:', r.status, d);
+      throw Object.assign(new Error(d.erro || `O servidor respondeu com erro ${r.status}. Tente de novo em instantes.`), { status: r.status, dados: d });
+    }
+    return d;
+  }
+  /* Relê tudo do banco e redesenha (depois de uma ação feita fora do banco, como gerar etiqueta).
+     Entra na fila das gravações para não atropelar o que estava pendente. */
+  function recarregar() {
+    return new Promise(ok => {
+      fila = fila.then(async () => {
+        try { await carregar(); } catch (e) { console.error('[Benni] releitura falhou:', e); toast('Não deu para reler os dados: ' + erroHumano(e)); }
+        render(); ok();
+      });
+    });
+  }
   /* "Já pagou?": o cliente consulta o próprio pedido com número + chave (sem login) */
   async function statusPedido(id, chave) {
     const { data, error } = await sb.rpc('status_pedido_site', { p_id: Number(id), p_chave: chave });
@@ -472,5 +508,5 @@ window.Banco = (() => {
     return true;
   }
 
-  return { ligado, iniciar, salvar, acao, funcao, publica, statusPedido, mpPublica: () => MP_PUBLICA, entrar, esqueci, trocarSenha, sair, telaEntrar, fase2, novoId, erroHumano, get admin() { return admin; } };
+  return { ligado, iniciar, salvar, acao, funcao, funcaoAdmin, recarregar, publica, statusPedido, mpPublica: () => MP_PUBLICA, entrar, esqueci, trocarSenha, sair, telaEntrar, fase2, novoId, erroHumano, get admin() { return admin; } };
 })();

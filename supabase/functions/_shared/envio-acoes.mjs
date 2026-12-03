@@ -198,7 +198,7 @@ export async function agencias(empresa, deps) {
 export async function servicos(deps) {
   const c = await deps.me('GET', '/api/v2/me/shipment/companies');
   if (!c.ok) return { ok: false, erro: c.erro };
-  return { ok: true, lista: (Array.isArray(c.dados) ? c.dados : []).flatMap((e) => (e.services || []).map((s) => ({ id: s.id, nome: s.name, empresa: e.name }))) };
+  return { ok: true, lista: (Array.isArray(c.dados) ? c.dados : []).flatMap((e) => (e.services || []).map((s) => ({ id: s.id, nome: s.name, empresa: e.name, empresa_id: e.id }))) };
 }
 
 export async function saldo(deps) {
