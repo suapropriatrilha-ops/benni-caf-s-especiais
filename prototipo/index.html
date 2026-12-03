@@ -2778,7 +2778,7 @@ function propCalc(){
    e não precisa de comprovante. Aqui o pagamento é simulado. */
 const slugCafe=c=>ehKit(c)?'kit':String(c.id).replace(/^n/,'');
 const cafeDoSlug=sl=>D.cafes.find(c=>slugCafe(c)===String(sl));
-const URL_QR='https://benneh-prototipo.vercel.app/p/';
+const URL_QR='https://bennicafe.com.br/p/';
 const urlQr=c=>URL_QR+slugCafe(c);
 function qrSvg(texto,cel){try{const q=qrcode(0,'M');q.addData(texto);q.make();return q.createSvgTag({cellSize:cel||4,margin:2,scalable:true})}catch(e){return '<p class="sub">Não foi possível desenhar o QR agora (sem internet?).</p>'}}
 let QRP={slug:null,etapa:null,qtd:1,cupom:'',erroCupom:'',erro:'',dados:{},pedId:null};

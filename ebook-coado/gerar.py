@@ -5,7 +5,7 @@ import os
 D = os.path.dirname(os.path.abspath(__file__))
 LOGO = open(os.path.join(D, 'logo.svg')).read()
 LINHAS = [('Clássicos', '#FFFFFF', '1·2·3'), ('Frutados', '#E07B2C', '4·5·6'), ('Fermentados', '#6E9E2F', '7·8·9')]
-SITE = 'https://benneh-prototipo.vercel.app'
+SITE = 'https://bennicafe.com.br'
 
 # ---------- desenhos (traço fino, mesma linguagem da marca) ----------
 def svg(corpo, vb='0 0 120 120', cls='des'):
