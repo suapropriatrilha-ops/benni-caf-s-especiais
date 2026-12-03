@@ -204,6 +204,45 @@ await espera('quem já foi pego não sai de novo na mesma hora', async () => (aw
 await S(`select email_resultado(${peg[0].id}, '')`); await S(`select email_resultado(${peg[1].id}, 'Resend fora do ar')`);
 await espera('falha volta para a fila; enviado não volta', async () => (await S('select emails_pegar() r'))[0].r.filter(m => m.pedido.id === pn.id).map(m => m.tipo), r => r.join(',') === 'enviado' || JSON.stringify(r));
 
+console.log('Envios (Melhor Envio):');
+const REM = { nome: 'Gerson Benni', documento: '123.456.789-09', telefone: '(11) 90000-0000', email: 'g@benni.com', rua: 'Rua A', numero: '10', complemento: '', bairro: 'Centro', cidade: 'São Carlos', uf: 'sp', cep: '13560-000' };
+const salvaCfg = (quem, cfg) => quem(`select salvar_envio_config(${IT(cfg)}) c`);
+await esperaErro('visitante não lê a configuração de envio', () => AN('select * from privado.envio_config'), 'permission denied');
+await esperaErro('visitante não lê envios', () => AN('select * from envios'), 'permission denied');
+await esperaErro('visitante não chama ler_envio_config', () => AN('select ler_envio_config()'), 'permission denied');
+await esperaErro('cliente logado não salva a configuração', () => salvaCfg((s) => como('authenticated', UID_CLIENTE, () => q(s)), { remetente: REM }), 'Só a equipe Benni');
+await espera('dono salva remetente; CEP, CPF e UF voltam normalizados', async () => { await salvaCfg(D, { remetente: REM, servicos: [1, 2], opcionais: { aviso: true, mao_propria: false } }); return D('select ler_envio_config() c'); },
+  r => (r[0].c.remetente.cep === '13560000' && r[0].c.remetente.documento === '12345678909' && r[0].c.remetente.uf === 'SP' && r[0].c.servicos.join() === '1,2' && r[0].c.opcionais.aviso === true && r[0].c.opcionais.mao_propria === false) || JSON.stringify(r[0].c));
+await esperaErro('documento de 9 dígitos é recusado com o motivo', () => salvaCfg(D, { remetente: { ...REM, documento: '123456789' } }), 'CPF (11 números) ou CNPJ (14 números)');
+await esperaErro('CEP do remetente incompleto é recusado', () => salvaCfg(D, { remetente: { ...REM, cep: '1356' } }), 'CEP da loja precisa ter 8 números');
+await espera('servidor lê a configuração', () => S('select privado.config_envio_servidor() c'), r => r[0].c.remetente.nome === 'Gerson Benni' || JSON.stringify(r));
+await esperaErro('dono logado não chama a função do servidor', () => D('select privado.config_envio_servidor()'), 'permission denied');
+
+await D(`insert into estoque_movimentos (cafe_id,qtd,motivo,ref) values ('n4',10,'Torra','Lote envios')`);
+const pedMoendo = async (email) => { const p = await novoPed(email, 'Pix'); await S(`select registrar_pagamento_mp(${p.id}, 'mp-${email}', 'approved', 'accredited', ${p.total}, 'pix')`); await D(`select mudar_status_pedido(${p.id},'moendo')`); return p; };
+const ME1 = 'aaaaaaaa-0000-0000-0000-000000000001', ME2 = 'aaaaaaaa-0000-0000-0000-000000000002', ME3 = 'aaaaaaaa-0000-0000-0000-000000000003';
+const novoEnvio = (ped, me) => S(`insert into envios (pedido_id, me_id, servico_id, servico_nome, preco, status) values (${ped}, '${me}', 1, 'PAC', 18.40, 'carrinho') returning status`);
+const AE = (me, st, ras = '') => S(`select (privado.aplicar_envio('${me}', '${st}', '${ras}', 'https://rastreio/${ras}', 'webhook', '{"x":1}'::jsonb)).status s`);
+const pe1 = await pedMoendo('envio1@x.com'), pe2 = await pedMoendo('envio2@x.com'), pe3 = await pedMoendo('envio3@x.com');
+await espera('servidor cria envio no carrinho', () => novoEnvio(pe1.id, ME1), r => r[0].status === 'carrinho' || JSON.stringify(r));
+await esperaErro('segundo envio ativo para o mesmo pedido é barrado', () => S(`insert into envios (pedido_id, me_id, servico_id, preco, status) values (${pe1.id}, gen_random_uuid(), 1, 18.4, 'carrinho')`), 'envios_um_ativo_por_pedido');
+await esperaErro('dono logado não grava envio direto', () => D(`update envios set status='entregue'`), 'permission denied');
+await espera('dono lê os envios', () => D('select count(*)::int n from envios'), r => r[0].n === 1 || JSON.stringify(r));
+await espera('postada: pedido vira enviado com rastreio e entra o e-mail "enviado"', async () => { await AE(ME1, 'paga'); await AE(ME1, 'postada', 'qb1br'); return q(`select p.status, p.rastreio, v.rastreio vr, v.rastreio_url u, (select count(*)::int from privado.emails_fila where pedido_id=p.id and tipo='enviado') e from pedidos p join envios v on v.pedido_id=p.id where p.id=${pe1.id}`); },
+  r => (r[0].status === 'enviado' && r[0].rastreio === 'QB1BR' && r[0].vr === 'QB1BR' && r[0].u === 'https://rastreio/qb1br' && r[0].e === 1) || JSON.stringify(r));
+await espera('aviso velho (gerada) depois de postada não faz voltar', async () => { await AE(ME1, 'gerada'); return q(`select status from envios where me_id='${ME1}'`); }, r => r[0].status === 'postada' || JSON.stringify(r));
+await espera('entregue: pedido vira entregue', async () => { await AE(ME1, 'entregue'); return q(`select status from pedidos where id=${pe1.id}`); }, r => r[0].status === 'entregue' || JSON.stringify(r));
+await espera('cancelada depois de entregue não muda nada', async () => { await AE(ME1, 'cancelada'); return q(`select status from envios where me_id='${ME1}'`); }, r => r[0].status === 'entregue' || JSON.stringify(r));
+await espera('cada aviso fica no log de eventos', () => q(`select count(*)::int n from envio_eventos where me_id='${ME1}'`), r => r[0].n === 5 || JSON.stringify(r));
+await espera('fora de ordem (gerada → entregue → postada): termina entregue, estoque baixou uma vez', async () => { await novoEnvio(pe2.id, ME2); await AE(ME2, 'gerada'); await AE(ME2, 'entregue', 'qb2br'); await AE(ME2, 'postada', 'qb2br');
+  return q(`select v.status vs, p.status ps, p.rastreio, (select sum(qtd)::int from estoque_movimentos where pedido_id=p.id) mov from envios v join pedidos p on p.id=v.pedido_id where v.me_id='${ME2}'`); },
+  r => (r[0].vs === 'entregue' && r[0].ps === 'entregue' && r[0].rastreio === 'QB2BR' && r[0].mov === -1) || JSON.stringify(r));
+await espera('etiqueta cancelada libera gerar outra para o mesmo pedido', async () => { await novoEnvio(pe3.id, ME3); await AE(ME3, 'cancelada'); await novoEnvio(pe3.id, crypto.randomUUID()); return q(`select count(*)::int n from envios where pedido_id=${pe3.id}`); }, r => r[0].n === 2 || JSON.stringify(r));
+await espera('cancelar a etiqueta não mexe no pedido', () => q(`select status from pedidos where id=${pe3.id}`), r => r[0].status === 'moendo' || JSON.stringify(r));
+await espera('aviso de envio desconhecido fica registrado e não dá erro', async () => { const r = await AE('bbbbbbbb-0000-0000-0000-000000000009', 'postada'); return [{ s: r[0].s, n: (await q(`select count(*)::int n from envio_eventos where me_id='bbbbbbbb-0000-0000-0000-000000000009'`))[0].n }]; }, r => (r[0].s === null && r[0].n === 1) || JSON.stringify(r));
+await esperaErro('status inventado é recusado', () => AE(ME3, 'voando'), 'Situação de envio desconhecida');
+await esperaErro('dono logado não chama aplicar_envio', () => D(`select privado.aplicar_envio('${ME1}', 'entregue', '', '', 'painel', '{}')`), 'permission denied');
+
 console.log('Permissões de função:');
 await espera('nenhuma função do public executável por anon', () => q(`select p.proname from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname in ('public','privado') and has_function_privilege('anon', p.oid, 'EXECUTE') and p.proname not in ('e_admin', 'status_pedido_site', 'conta_entrar', 'conta_dados', 'conta_sair')`), r => r.length === 0 || r.map(x => x.proname).join(','));
 await espera('RLS ligada em todas as tabelas do public', () => q(`select relname from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='public' and c.relkind='r' and not c.relrowsecurity`), r => r.length === 0 || r.map(x => x.relname).join(','));
