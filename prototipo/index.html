@@ -3645,7 +3645,7 @@ function admCafe(id){
       <label class="campo">Dicas para apreciar (uma por linha)<textarea name="h_dicas" rows="5" placeholder="Prefira o coado em filtro de papel.">${esc((ha.dicas||[]).join('\n'))}</textarea></label>
     </div>`)}
     ${kit?'':sec('Etiqueta','No padrão do rótulo da Benni. Os dados vêm do que está preenchido acima; aqui ficam só o que é da etiqueta. A prévia muda enquanto você edita.',`<div class="ed-etq">
-      <div class="ed-etq-prev" id="etq-prev">${etiquetaSvg(c,etqOpcoes(null,c))}</div>
+      <div class="ed-etq-prev" id="etq-prev">${etiquetaSvg(c,etqOpcoes(null,c),{previa:true})}</div>
       <div class="ed-etq-campos">
         <label class="campo">Conteúdo<input name="e_cont" value="${esc(et.conteudo||'')}" placeholder="${esc(conteudoAuto(c,250))}"><span class="mini sub">Vazio = escrito sozinho a partir da composição.</span></label>
         <label class="campo">Validade<input name="e_val" value="${esc(et.validade||'')}"></label>
@@ -3657,9 +3657,12 @@ function admCafe(id){
           <label class="campo">Grãos ou moído<select name="e_moagem" onchange="this.form.querySelector('.campo-moido').style.display=this.value==='moido'?'':'none'"><option value="">Deixar para marcar à mão</option><option value="graos">Já marcar "Em grãos"</option><option value="moido">Já marcar "Moído em"</option></select></label>
           <label class="campo campo-moido" style="display:none">Moído em<input name="e_moido" type="date" value="2026-12-03"></label>
         </div>
-        <label class="campo">Impressão<select name="e_folha"><option value="1">Uma etiqueta por folha</option><option value="6">Folha A4 com 6 etiquetas</option></select></label>
+        <div class="grade-campos" style="grid-template-columns:2fr 1fr">
+          <label class="campo">Impressão<select name="e_folha"><option value="1">Impressora térmica (10 × 10 cm)</option><option value="4">Folha A4, 4 por folha</option></select></label>
+          <label class="campo">Quantas<input name="e_qtd" type="number" min="1" max="100" value="1" inputmode="numeric"></label>
+        </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn btn-cafe btn-pq" onclick="imprimeEtq('${id}',this.form)">Imprimir</button><button type="button" class="btn btn-linha btn-pq" style="color:var(--cafe)" onclick="baixaEtq('${id}',this.form,'png')">Baixar PNG</button><button type="button" class="btn btn-linha btn-pq" style="color:var(--cafe)" onclick="baixaEtq('${id}',this.form,'svg')">Baixar SVG</button></div>
-        <span class="mini sub">Tamanho real: 10 × 9,4 cm. Na impressão, deixe a escala em 100% (sem "ajustar à página"). O PNG sai em 300 dpi, bom para gráfica.</span>
+        <span class="mini sub">Tamanho real: 10 × 10 cm. Na impressão, escolha a impressora térmica, papel 100 × 100 mm e escala 100% (sem "ajustar à página"). O PNG sai em 300 dpi, bom para gráfica.</span>
       </div></div>`)}
     <div class="ed-salvar"><button class="btn btn-cafe">Salvar café</button><a class="btn btn-linha" style="color:var(--cafe)" href="#/admin/cafes">Voltar sem salvar</a></div>
   </form>`);
@@ -3685,7 +3688,7 @@ function lerCafeForm(c,f){
 let _edT=null;
 function edMudou(f){
   BARRAS.forEach(([k])=>{if(f['ob_'+k])f['ob_'+k].value=nivel(+f['b_'+k].value)});
-  clearTimeout(_edT);_edT=setTimeout(()=>{const p=$('#etq-prev');if(!p)return;const c=cafeP(ED_CAFE&&ED_CAFE.id);if(!c)return;const x=lerCafeForm(c,f);p.innerHTML=etiquetaSvg(x,etqOpcoes(f,x))},120);
+  clearTimeout(_edT);_edT=setTimeout(()=>{const p=$('#etq-prev');if(!p)return;const c=cafeP(ED_CAFE&&ED_CAFE.id);if(!c)return;const x=lerCafeForm(c,f);p.innerHTML=etiquetaSvg(x,etqOpcoes(f,x),{previa:true})},120);
 }
 function salvaCafe(id,f){
   const c=cafeP(id),antes=JSON.stringify(c);
@@ -3697,9 +3700,11 @@ function salvaCafe(id,f){
 }
 
 /* ============ Etiqueta no padrão do rótulo Benni (01/12) ============
-   Desenho em SVG, 1 unidade = 0,1 mm (100 × 94 mm). Fonte Arial, como no rótulo, e preto e branco,
-   para sair bem em qualquer impressora. */
-const ETQ_W=1000, ETQ_H=940;
+   Desenho em SVG, 1 unidade = 0,1 mm. Fonte Arial, como no rótulo, e preto e branco,
+   para sair bem em qualquer impressora. 03/12 (Edu): a impressora é térmica, etiqueta de 10 × 10 cm:
+   o desenho (94 mm de altura) fica centrado na etiqueta de 100 mm, e a moldura tracejada só aparece
+   na prévia da tela (na térmica o cinza vira pontilhado e a etiqueta já vem cortada). */
+const ETQ_W=1000, ETQ_H=1000, ETQ_DESENHO=940;
 function conteudoAuto(c,peso){
   const o=((c.ficha&&c.ficha.origens)||[]).map(x=>x.pct).filter(Boolean);
   return `${peso||250} g de café torrado${o.length?' · '+o.join(' + '):''}`;
@@ -3707,21 +3712,21 @@ function conteudoAuto(c,peso){
 function etqOpcoes(f,c){
   const et=c.etiqueta||{}, v=n=>f&&f[n]?f[n].value:'';
   const peso=+(v('e_peso')||et.peso||250);
-  return{peso,torradoEm:v('e_torra')||et.torradoEm||new Date().toISOString().slice(0,10),moagem:v('e_moagem'),moidoEm:v('e_moido')||new Date().toLocaleDateString('sv-SE'),folha:+(v('e_folha')||1)};
+  return{peso,torradoEm:v('e_torra')||et.torradoEm||new Date().toISOString().slice(0,10),moagem:v('e_moagem'),moidoEm:v('e_moido')||new Date().toLocaleDateString('sv-SE'),folha:+(v('e_folha')||1),qtd:Math.min(100,Math.max(1,+(v('e_qtd')||1)|0))};
 }
 function quebra(txt,larg,fs){
   const max=Math.max(4,Math.floor(larg/(fs*.53)));const out=[];let l='';
   String(txt||'').split(/\s+/).filter(Boolean).forEach(p=>{if((l+' '+p).trim().length>max&&l){out.push(l);l=p}else l=(l+' '+p).trim()});
   if(l)out.push(l);return out;
 }
-function etiquetaSvg(c,op){
+function etiquetaSvg(c,op,{previa=false}={}){
   const f=c.ficha||{}, et=c.etiqueta||{}, pf=f.perfil, l=LINHAS.find(x=>x.id===c.perfil)||{nome:'',nums:[]};
   const n=numDoNome(c), X=s=>esc(s==null?'':String(s));
   const dt=d=>{const m=String(d||'').match(/^(\d{4})-(\d{2})-(\d{2})/);return m?`${m[3]} / ${m[2]} / ${m[1].slice(2)}`:'    /    /    '};
   const T=(x,y,s,txt,ext='')=>`<text x="${x}" y="${y}" font-size="${s}" ${ext}>${X(txt)}</text>`;
   let g='';
   /* moldura de corte */
-  g+=`<rect x="4" y="4" width="${ETQ_W-8}" height="${ETQ_H-8}" rx="22" fill="#fff" stroke="#b9b9b9" stroke-width="3" stroke-dasharray="14 10"/>`;
+  const moldura=`<rect x="4" y="4" width="${ETQ_W-8}" height="${ETQ_H-8}" rx="22" fill="#fff" ${previa?'stroke="#b9b9b9" stroke-width="3" stroke-dasharray="14 10"':''}/>`;
   /* cabeçalho: número | linha e subtítulo | tipo */
   g+=`<rect x="34" y="34" width="932" height="150" fill="none" stroke="#111" stroke-width="4"/>`;
   g+=`<line x1="150" y1="34" x2="150" y2="184" stroke="#111" stroke-width="4"/><line x1="690" y1="34" x2="690" y2="184" stroke="#111" stroke-width="4"/>`;
@@ -3764,14 +3769,17 @@ function etiquetaSvg(c,op){
   const caixa=(x,on)=>`<rect x="${x}" y="${yr-24}" width="28" height="28" fill="#fff" stroke="#111" stroke-width="3"/>${on?`<path d="M${x+5} ${yr-19} L${x+23} ${yr-1} M${x+23} ${yr-19} L${x+5} ${yr-1}" stroke="#111" stroke-width="4"/>`:''}`;
   const hoje=new Date().toISOString().slice(0,10);
   g+=caixa(318,op.moagem==='graos')+T(358,yr,27,'Em grãos')+caixa(530,op.moagem==='moido')+T(570,yr,27,'Moído em: '+(op.moagem==='moido'?dt(op.moidoEm||hoje):'    /    /'));
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${ETQ_W} ${ETQ_H}" width="100mm" height="94mm" font-family="Arial, Helvetica, sans-serif" fill="#111" role="img" aria-label="Etiqueta do ${X(c.nome)}">${g}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${ETQ_W} ${ETQ_H}" width="100mm" height="100mm" font-family="Arial, Helvetica, sans-serif" fill="#111" role="img" aria-label="Etiqueta do ${X(c.nome)}">${moldura}<g transform="translate(0 ${(ETQ_H-ETQ_DESENHO)/2})">${g}</g></svg>`;
 }
 function etqDoForm(id,f){const c=cafeP(id);const x=lerCafeForm(c,f);return{x,op:etqOpcoes(f,x)}}
 function imprimeEtq(id,f){
   const {x,op}=etqDoForm(id,f), svg=etiquetaSvg(x,op);
   const w=window.open('','_blank');if(!w)return toast('O navegador bloqueou a janela de impressão. Libere pop-ups para este site.');
-  const n=op.folha===6?6:1;
-  w.document.write(`<!doctype html><meta charset="utf-8"><title>Etiqueta ${esc(x.nome)}</title><style>@page{size:A4;margin:8mm}body{margin:0}.g{display:grid;grid-template-columns:repeat(${n===6?2:1},100mm);gap:2mm;justify-content:center}svg{width:100mm;height:94mm;display:block}</style><div class="g">${Array(n).fill(svg).join('')}</div><script>setTimeout(()=>print(),300)<\/script>`);
+  const n=op.qtd||1, termica=op.folha!==4;
+  /* térmica: uma etiqueta por página de 10 × 10 cm, sem margem; A4: 2 × 2 por folha */
+  const css=termica?'@page{size:100mm 100mm;margin:0}body{margin:0}svg{width:100mm;height:100mm;display:block;break-after:page}svg:last-child{break-after:auto}'
+    :'@page{size:A4;margin:8mm}body{margin:0}.g{display:grid;grid-template-columns:repeat(2,100mm);gap:2mm;justify-content:center}svg{width:100mm;height:100mm;display:block}svg:nth-child(4n){break-after:page}';
+  w.document.write(`<!doctype html><meta charset="utf-8"><title>Etiqueta ${esc(x.nome)}</title><style>${css}</style><div class="g">${Array(n).fill(svg).join('')}</div><script>setTimeout(()=>print(),300)<\/script>`);
   w.document.close();
 }
 function baixaEtq(id,f,tipo){
