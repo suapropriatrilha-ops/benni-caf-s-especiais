@@ -758,6 +758,39 @@ label.campo{display:flex;flex-direction:column;gap:6px;font-family:var(--f-mono)
 .ped-meta{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline;padding:8px 18px 12px;font-size:.84rem;color:var(--suave);border-top:1px dashed var(--linha)}
 .ped-meta .total{margin-left:auto;font-family:var(--f-tit);font-weight:500;font-size:1.25rem;color:var(--tinta)}
 .ped-meta .grat{color:var(--ok);font-weight:600}
+.num-ped{display:inline-flex;flex-direction:column;align-items:center;gap:2px;margin:6px auto 18px;padding:14px 26px;border:1px solid var(--tinta);background:#fff;max-width:420px}
+.num-ped span{font-size:.86rem;color:var(--suave)}
+.num-ped b{font-family:var(--f-tit);font-size:2.4rem;line-height:1.1;color:var(--cafe);letter-spacing:.02em}
+.num-ped small{font-size:.8rem;color:var(--suave);line-height:1.4;margin-top:4px}
+.ped-busca{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.ped-busca .busca{max-width:none}
+.ped-busca .sub{font-size:.86rem}
+.quem-link{color:inherit;text-decoration:none}
+.quem-link:hover b{text-decoration:underline;text-underline-offset:3px}
+.ver-ped{font-size:.84rem;font-weight:600;color:var(--cafe);text-underline-offset:3px}
+.ped-tit{align-items:flex-start}
+.ped-det{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(280px,1fr);gap:18px;align-items:start}
+.ped-det-pri{display:flex;flex-direction:column;gap:18px}
+.ped-det-pri .ped-adm .ver-ped{display:none}
+.ped-det-lado{display:flex;flex-direction:column;gap:18px;position:sticky;top:60px}
+.ped-det .painel+.painel{margin-top:0}
+.ped-det .painel h2{margin:0 0 12px;font-size:1.15rem}
+.dls{margin:0;display:flex;flex-direction:column}
+.dl{display:grid;grid-template-columns:minmax(110px,40%) 1fr;gap:12px;padding:7px 0;border-bottom:1px dotted var(--linha);font-size:.92rem}
+.dl:last-child{border-bottom:0}
+.dl dt{color:var(--suave)}
+.dl dd{margin:0;overflow-wrap:anywhere}
+.dl dd a{color:var(--cafe);text-underline-offset:3px}
+.dl.total{border-top:1px solid var(--tinta);border-bottom:1px solid var(--tinta);margin:4px 0}
+.dl.total dt{color:var(--tinta);font-weight:600}
+.dl.total dd{font-family:var(--f-tit);font-size:1.3rem}
+.ped-end{font-style:normal;line-height:1.55;margin:0 0 6px;padding:10px 12px;background:var(--papel);border-left:3px solid var(--oliva)}
+.ped-tl{list-style:none;margin:0;padding:0 0 0 14px;border-left:2px solid var(--linha)}
+.ped-tl li{position:relative;display:grid;grid-template-columns:96px 1fr;gap:10px;padding:6px 0;font-size:.9rem}
+.ped-tl li::before{content:"";position:absolute;left:-20px;top:12px;width:10px;height:10px;border-radius:50%;background:var(--oliva);box-shadow:0 0 0 3px #FBF7EE}
+.ped-tl li:last-child::before{background:var(--cafe)}
+.ped-tl time{font-family:var(--f-mono);font-size:.76rem;color:var(--suave);padding-top:2px}
+@media (max-width:1000px){.ped-det{grid-template-columns:1fr}.ped-det-lado{position:static}}
 .ped-adm .acao{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:12px 18px;background:rgba(233,224,206,.45);border-top:1px solid var(--linha)}
 .ped-adm .acao input{border:1px solid var(--tinta);background:#fff;padding:8px 12px;font-size:.88rem;min-width:200px;flex:1;max-width:280px}
 /* etiqueta do Melhor Envio (03/12) */
@@ -2455,7 +2488,7 @@ function pgPagoLoja(id){
   const txt=ok?`Pagamento confirmado. Seu café sai da torra da semana, é moído na hora (se você pediu moído) e você recebe um e-mail em <b>${esc(p.email||'')}</b> com o código de rastreio quando ele for despachado.`
     :p.status==='aguardando'?(CHK.aviso?esc(CHK.aviso):'Assim que o Mercado Pago confirmar, esta página muda sozinha.')
     :p.status==='cancelado'?'Nenhum valor foi cobrado. Você pode tentar de novo com outro cartão ou pagar com Pix.':esc(p.erro||'');
-  return layoutSite('',`<div class="wrap texto" style="text-align:center;margin:0 auto"><span class="rot">Pedido #${esc(p.id)}</span><h1>${tit}</h1><p>${txt}</p>
+  return layoutSite('',`<div class="wrap texto" style="text-align:center;margin:0 auto"><h1>${tit}</h1><div class="num-ped"><span>Número do seu pedido</span><b>#${esc(p.id)}</b><small>Guarde este número: ele aparece nos e-mails de cada etapa e é por ele que a gente acha o seu pedido no WhatsApp.</small></div><p>${txt}</p>
     ${(p.itens||[]).length?`<div class="bloco" style="text-align:left;margin:26px 0">${p.itens.map(i=>`<div class="lin" style="display:flex;justify-content:space-between;padding:6px 0"><span>${i.qtd} × ${esc(i.nome)} <span class="sub">(${esc(rotIt(i))})</span></span><b class="num">${fmt(i.preco_unit*i.qtd)}</b></div>`).join('')}
       ${+p.desconto?`<div class="lin" style="display:flex;justify-content:space-between;padding:6px 0;color:var(--ok)"><span>Desconto</span><b class="num">− ${fmt(+p.desconto)}</b></div>`:''}
       <div class="lin" style="display:flex;justify-content:space-between;padding:6px 0"><span>Frete</span><b class="num">${+p.frete?fmt(+p.frete):'Grátis'}</b></div>
@@ -2528,7 +2561,7 @@ function pgPago(id){
   const p=D.pedidos.find(x=>x.id==id);
   if(!p)return layoutSite('',`<div class="wrap texto"><h1>Pedido não encontrado</h1><a class="btn btn-cafe" href="#/">Voltar ao início</a></div>`);
   const c=cliP(p.clienteId);
-  return layoutSite('',`<div class="wrap texto" style="text-align:center;margin:0 auto"><span class="rot">Pedido #${p.id}</span><h1>Obrigado, ${esc(c.nome.split(' ')[0])}! ☕</h1><p>Pagamento confirmado. Seu café sai da torra da semana, é moído na hora (se você pediu moído) e você recebe um e-mail em <b>${esc(c.email)}</b> com o código de rastreio assim que ele sair daqui.</p>
+  return layoutSite('',`<div class="wrap texto" style="text-align:center;margin:0 auto"><h1>Obrigado, ${esc(c.nome.split(' ')[0])}! ☕</h1><div class="num-ped"><span>Número do seu pedido</span><b>#${p.id}</b><small>Guarde este número: ele aparece nos e-mails de cada etapa e é por ele que a gente acha o seu pedido no WhatsApp.</small></div><p>Pagamento confirmado. Seu café sai da torra da semana, é moído na hora (se você pediu moído) e você recebe um e-mail em <b>${esc(c.email)}</b> com o código de rastreio assim que ele sair daqui.</p>
     <div class="bloco" style="text-align:left;margin:26px 0">${p.itens.map(i=>`<div class="lin" style="display:flex;justify-content:space-between;padding:6px 0"><span>${i.qtd} × ${esc(cafeP(i.cafeId).nome)} <span class="sub">(${esc(rotIt(i))})</span></span><b class="num">${fmt(i.preco*i.qtd)}</b></div>`).join('')}<div style="display:flex;justify-content:space-between;border-top:1px solid var(--linha);margin-top:8px;padding-top:10px;font-weight:700"><span>Total pago (${p.pagamento})</span><span class="num">${fmt(p.total)}</span></div></div>
     <p class="sub" style="margin:0 0 18px">Enquanto o café não chega: <a href="#/preparo" style="color:var(--cafe)">veja como preparar e tirar o melhor dele</a>.</p>
     <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><a class="btn btn-cafe" href="#/">Voltar à loja</a><a class="btn btn-ouro" href="#/admin/pedidos">Ver este pedido no painel do dono →</a></div></div>`);
@@ -3272,12 +3305,24 @@ function imprimeFila(){
     <script>print()<\/script>`);
   w.document.close();
 }
+let BUSCA_PED='';
+const semAcento=x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+function pedCasaBusca(p,q){
+  const n=q.replace(/^#/,'').trim();
+  if(/^\d+$/.test(n))return String(p.id).includes(n)||soDig(cliP(p.clienteId)?.telefone).includes(n);
+  const c=cliP(p.clienteId)||{}, alvo=semAcento([c.nome,c.email,c.telefone,c.instagram,p.entrega&&p.entrega.nome].join(' '));
+  return semAcento(q).split(/\s+/).filter(Boolean).every(w=>alvo.includes(w));
+}
+function buscaPed(v){BUSCA_PED=v;atualizar();const i=document.getElementById('busca-ped');if(i){i.focus();const n=i.value.length;i.setSelectionRange(n,n)}}
 function admPedidos(){
   const peds=pedidosTela(), ex=ehExemplo(peds);
   const grupos={abertos:['pago','moendo'],aguardando:['aguardando'],enviado:['enviado'],entregue:['entregue'],cancelado:['cancelado'],todos:Object.keys(ST_PED)};
-  grupos.embalagem=[];const nomes={embalagem:'QR da embalagem',abertos:'Fila de moer',aguardando:'Aguardando pagamento',enviado:'Enviados',entregue:'Entregues',cancelado:'Cancelados',todos:'Todos'};
-  const noFiltro=(p,k)=>k==='embalagem'?String(p.origem).startsWith('embalagem'):grupos[k].includes(p.status);
-  const lista=peds.filter(p=>noFiltro(p,FILTRO_PED));
+  /* 03/12 (Edu): sem o filtro "QR da embalagem" por enquanto; busca por número ou cliente em todas as situações */
+  const nomes={abertos:'Fila de moer',aguardando:'Aguardando pagamento',enviado:'Enviados',entregue:'Entregues',cancelado:'Cancelados',todos:'Todos'};
+  if(!grupos[FILTRO_PED])FILTRO_PED='abertos';
+  const noFiltro=(p,k)=>grupos[k].includes(p.status);
+  const busca=BUSCA_PED.trim();
+  const lista=busca?peds.filter(p=>pedCasaBusca(p,busca)):peds.filter(p=>noFiltro(p,FILTRO_PED));
   const fila=filaMoer(peds), totalPac=fila.reduce((s,x)=>s+x.qtd,0), kg=fila.reduce((s,x)=>s+x.g,0)/1000;
   const hoje=moidosHoje(peds);FILA_G=[];
   const peds2=(x,g,feito)=>`<div class="fila-peds">${Object.entries(x.peds).map(([pid,q])=>`<button class="fila-ped" title="${feito?'Dar baixa só no':'Desfazer só o'} pedido #${pid}" onclick="baixaPedido(${g},${pid},${feito})">#${pid}${q>1?` <span>×${q}</span>`:''}</button>`).join('')}</div>`;
@@ -3290,8 +3335,9 @@ function admPedidos(){
     ${ex?avisoExemplo('Os pedidos de verdade chegam aqui quando a compra pelo site for ligada (próxima fase). Até lá, esta tela mostra como vai ficar, e os botões não gravam nada.'):''}
     <div class="duas">
       <div>
-        <div class="filtros" style="margin-bottom:14px">${Object.keys(grupos).map(k=>`<a class="chip" href="javascript:void 0" onclick="FILTRO_PED='${k}';atualizar()" ${FILTRO_PED===k?'aria-current="true"':''}>${nomes[k]} <span class="num">${peds.filter(p=>noFiltro(p,k)).length}</span></a>`).join('')}</div>
-        ${barraLote()}${lista.length?lista.map(cardPedAdm).join(''):`<div class="painel"><p class="sub" style="margin:0">Nenhum pedido em “${nomes[FILTRO_PED]}”.</p></div>`}
+        <div class="ped-busca"><input class="busca" id="busca-ped" type="search" placeholder="Buscar por nº do pedido ou nome do cliente" aria-label="Buscar pedido" value="${esc(BUSCA_PED)}" oninput="buscaPed(this.value)">${busca?`<span class="sub">${lista.length} pedido${lista.length===1?'':'s'} em todas as situações · <a href="javascript:void 0" onclick="buscaPed('')">limpar</a></span>`:''}</div>
+        <div class="filtros" style="margin-bottom:14px">${Object.keys(grupos).map(k=>`<a class="chip" href="javascript:void 0" onclick="FILTRO_PED='${k}';BUSCA_PED='';atualizar()" ${!busca&&FILTRO_PED===k?'aria-current="true"':''}>${nomes[k]} <span class="num">${peds.filter(p=>noFiltro(p,k)).length}</span></a>`).join('')}</div>
+        ${barraLote()}${lista.length?lista.map(cardPedAdm).join(''):`<div class="painel"><p class="sub" style="margin:0">${busca?`Nenhum pedido com “${esc(busca)}”. Procure pelo número (ex.: 1043) ou por parte do nome, e-mail ou telefone do cliente.`:`Nenhum pedido em “${nomes[FILTRO_PED]}”.`}</p></div>`}
       </div>
       <section class="painel torra-fixa"><h2>Fila de moer</h2><p class="sub" style="margin:-6px 0 14px;font-size:.9rem">Falta moer ou separar: ${totalPac} pacote${totalPac===1?'':'s'} (${kg.toLocaleString('pt-BR',{maximumFractionDigits:2})} kg), tirados do café já torrado.</p>
         ${fila.length?`${moer.length?`<div class="rot" style="margin-bottom:6px">Moer</div><div class="torra">${moer.map(linhaFila).join('')}</div>`:''}${grao.length?`<div class="rot" style="margin:14px 0 6px">Em grão · só separar</div><div class="torra">${grao.map(linhaFila).join('')}</div>`:''}`:'<p class="sub">Nada para moer agora.</p>'}
@@ -3315,11 +3361,79 @@ function cardPedAdm(p){
   const origem=p.origem==='clube'?'Clube':p.origem==='embalagem'?'<b style="color:var(--oliva)">QR da embalagem</b> · '+esc(p.pagamento):p.origem==='embalagem-extra'?'<b style="color:var(--oliva)">QR da embalagem, pedido a mais</b> · entrega a combinar':'Avulso · '+esc(p.pagamento);
   const onde=[c.cidade,c.uf].filter(Boolean).map(esc).join(' · ');
   return `<article class="ped-adm st-${p.status}" id="ped-${p.id}">
-    <header class="ped-topo"><span class="id">${selecionavel?`<label><input type="checkbox" aria-label="Selecionar pedido #${p.id}" ${ETQ_SEL.has(p.id)?'checked':''} onchange="etqMarca(${p.id},this.checked)">#${p.id}</label>`:`#${p.id}`}</span><div class="quem"><b>${esc(c.nome||'')}</b>${onde?`<span>${onde}</span>`:''}</div><div class="st-l">${st(ST_PED,p.status)}</div></header>
+    <header class="ped-topo"><span class="id">${selecionavel?`<label><input type="checkbox" aria-label="Selecionar pedido #${p.id}" ${ETQ_SEL.has(p.id)?'checked':''} onchange="etqMarca(${p.id},this.checked)">#${p.id}</label>`:`#${p.id}`}</span><div class="quem"><a class="quem-link" href="#/admin/pedido/${p.id}"><b>${esc(c.nome||'')}</b></a>${onde?`<span>${onde}</span>`:''}</div><div class="st-l">${st(ST_PED,p.status)}</div></header>
     <ul class="ped-itens">${p.itens.map(i=>`<li><span class="q">${i.qtd}×</span><span>${esc(cafeP(i.cafeId)?.nome||'')} <span class="det">${esc(rotIt(i))}</span>${i.moidoEm&&['pago','moendo'].includes(p.status)?` <span class="ja-moido">${soGrao(i)?'separado':'moído'}</span>`:''}</span></li>`).join('')}</ul>
-    <div class="ped-meta"><span>${fData(p.data)}</span><span>${origem}</span>${p.cupom?`<span>Cupom ${esc(p.cupom)}</span>`:''}${p.frete===0&&p.origem!=='clube'?'<span class="grat">Frete grátis</span>':p.frete>0?`<span>Frete ${fmt(p.frete)}</span>`:''}<b class="total num">${fmt(p.total)}</b></div>
+    <div class="ped-meta"><span>${fData(p.data)}</span><span>${origem}</span>${p.cupom?`<span>Cupom ${esc(p.cupom)}</span>`:''}${p.frete===0&&p.origem!=='clube'?'<span class="grat">Frete grátis</span>':p.frete>0?`<span>Frete ${fmt(p.frete)}</span>`:''}<a class="ver-ped" href="#/admin/pedido/${p.id}">Ver detalhes</a><b class="total num">${fmt(p.total)}</b></div>
     ${etqLigada()?`<div class="etq" id="etq-${p.id}">${blocoEtiqueta(p)}</div>`:''}
     ${acao?`<div class="acao">${acao}</div>`:''}</article>`;
+}
+
+/* ---------------- página do pedido (03/12, Edu) ----------------
+   Tudo de um pedido num lugar: quando e como foi pago, quem comprou, para onde vai, a etiqueta e o
+   que aconteceu com ele. Os botões são os mesmos do cartão (o cartão é renderizado aqui dentro). */
+const fDataHora=iso=>iso?new Date(iso).toLocaleString('pt-BR',{weekday:'long',day:'2-digit',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'}):'';
+const fCpf=v=>{const d=soDig(v);return d.length===11?d.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/,'$1.$2.$3-$4'):v||''};
+const fCep=v=>{const d=soDig(v);return d.length===8?d.slice(0,5)+'-'+d.slice(5):v||''};
+let PED_EVT={};
+function pedEventos(p){
+  const e=p.envio;if(!e||!e.meId||!Banco.ligado())return null;
+  if(PED_EVT[e.meId])return PED_EVT[e.meId];
+  PED_EVT[e.meId]='lendo';
+  Banco.eventosEnvio(e.meId).then(l=>{PED_EVT[e.meId]=l||[];atualizar()}).catch(err=>{PED_EVT[e.meId]={erro:err.message};atualizar()});
+  return 'lendo';
+}
+function admPedido(idTxt){
+  const id=+idTxt, p=pedidosTela().find(x=>x.id===id);
+  if(!p)return layoutAdm('pedidos',`<div class="painel"><p style="margin:0">Pedido #${esc(idTxt)} não encontrado. <a href="#/admin/pedidos">Voltar para Pedidos</a></p></div>`);
+  const c=cliP(p.clienteId)||{}, ent=p.entrega&&typeof p.entrega==='object'?p.entrega:{}, serv=ent.servico||{}, op=ent.opcoes||serv.opcoes||{};
+  const doCli=D.pedidos.filter(x=>x.clienteId===c.id&&x.id!==p.id).sort((a,b)=>b.id-a.id);
+  const gastou=D.pedidos.filter(x=>x.clienteId===c.id&&!['cancelado','aguardando'].includes(x.status)).reduce((s,x)=>s+x.total,0);
+  const lin=(r,v)=>v?`<div class="dl"><dt>${r}</dt><dd>${v}</dd></div>`:'';
+  const endereco=[[ent.rua,ent.numero].filter(Boolean).join(', '),ent.complemento,ent.bairro,[ent.cidade,ent.uf].filter(Boolean).join(' / '),fCep(ent.cep)].filter(Boolean);
+  const endTxt=[ent.nome||c.nome,...endereco].filter(Boolean).join('\n');
+  /* linha do tempo: o que se sabe com data */
+  const tl=[[p.data,'Pedido feito no '+(p.origem==='avulso'?'site':p.origem==='clube'?'Clube':'QR da embalagem')]];
+  if(p.pagoEm)tl.push([p.pagoEm,`Pagamento confirmado (${esc(p.pagamento||'')})`]);
+  p.itens.filter(i=>i.moidoEm).forEach(i=>tl.push([i.moidoEm,`${soGrao(i)?'Separado':'Moído'}: ${i.qtd}× ${esc(cafeP(i.cafeId)?.nome||'')}`]));
+  const evt=pedEventos(p), NOME_EVT={carrinho:'Etiqueta no carrinho do Melhor Envio',paga:'Etiqueta paga',gerada:'Etiqueta gerada',postada:'Postado na transportadora',entregue:'Entregue ao cliente',nao_entregue:'A transportadora não conseguiu entregar',cancelada:'Etiqueta cancelada',expirada:'Etiqueta expirou'};
+  if(Array.isArray(evt))evt.forEach(x=>tl.push([x.recebido_em,NOME_EVT[x.status]||esc(x.status)]));
+  tl.sort((a,b)=>String(a[0]).localeCompare(String(b[0])));
+  const tlHtml=`<ol class="ped-tl">${tl.map(([d,txt])=>`<li><time>${new Date(d).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</time><span>${txt}</span></li>`).join('')}</ol>${evt==='lendo'?'<p class="carregando">Buscando o histórico da etiqueta…</p>':evt&&evt.erro?`<p class="sub">Não deu para ler o histórico da etiqueta: ${esc(evt.erro)}</p>`:''}`;
+  const rastreioUrl=soHttps(p.envio&&p.envio.rastreioUrl)||(p.rastreio&&!/^ORD-/.test(p.rastreio)?'https://www.melhorrastreio.com.br/rastreio/'+encodeURIComponent(p.rastreio):'');
+  return layoutAdm('pedidos',`<a class="voltar" href="#/admin/pedidos">← Pedidos</a>
+    <div class="tit ped-tit"><div><h1>Pedido #${p.id}</h1><p>${esc(fDataHora(p.data).replace(/^./,x=>x.toUpperCase()))}</p></div><div>${st(ST_PED,p.status)}</div></div>
+    <div class="ped-det">
+      <div class="ped-det-pri">
+        ${cardPedAdm(p)}
+        <section class="painel"><h2>Valores</h2><dl class="dls">
+          ${lin('Produtos',fmt(p.subtotal))}${p.desconto?lin('Desconto'+(p.cupom?' (cupom '+esc(p.cupom)+')':''),'− '+fmt(p.desconto)):''}
+          ${lin('Frete',p.frete?fmt(p.frete):'Grátis')}${p.envio?lin('Custo da etiqueta',fmt(p.envio.preco)+(p.frete||p.frete===0?` <span class="sub">(${p.envio.preco>p.frete?'a loja paga '+fmt(p.envio.preco-p.frete):'sobra '+fmt(p.frete-p.envio.preco)})</span>`:'')):''}
+          <div class="dl total"><dt>Total pago pelo cliente</dt><dd>${fmt(p.total)}</dd></div>
+          ${lin('Forma de pagamento',esc(p.pagamento||''))}${lin('Pago em',p.pagoEm?esc(fDataHora(p.pagoEm)):'')}${lin('Código no Mercado Pago',p.mpId?`<code>${esc(p.mpId)}</code>`:'')}
+        </dl></section>
+        <section class="painel"><h2>Histórico</h2>${tlHtml}</section>
+      </div>
+      <div class="ped-det-lado">
+        <section class="painel"><h2>Quem comprou</h2><dl class="dls">
+          ${lin('Nome',`<a href="#/admin/cliente/${esc(c.id||'')}">${esc(c.nome||'')}</a>`)}
+          ${lin('E-mail',c.email?`<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>`:'')}
+          ${lin('Telefone',c.telefone?`${esc(c.telefone)} · <a href="${esc(linkWhats(c.telefone))}" target="_blank" rel="noopener">WhatsApp</a>`:'')}
+          ${lin('CPF',c.cpf?esc(fCpf(c.cpf)):'')}${lin('Instagram',c.instagram?esc(c.instagram):'')}
+          ${lin('Como conheceu',c.origem?esc(ORIGENS[c.origem]||c.origem)+(c.origemDetalhe?': '+esc(c.origemDetalhe):''):'')}
+          ${lin('Cliente desde',c.desde?esc(new Date(c.desde).toLocaleDateString('pt-BR')):'')}
+          ${lin('Outros pedidos',doCli.length?doCli.slice(0,6).map(x=>`<a href="#/admin/pedido/${x.id}">#${x.id}</a>`).join(' ')+(doCli.length>6?` e mais ${doCli.length-6}`:'')+` <span class="sub">· gastou ${fmt(gastou)} no total</span>`:'Primeira compra')}
+        </dl></section>
+        <section class="painel"><h2>Entrega</h2>
+          ${endereco.length?`<address class="ped-end">${esc(ent.nome||c.nome||'')}<br>${endereco.map(esc).join('<br>')}</address><button class="btn-txt" onclick="navigator.clipboard.writeText(${esc(JSON.stringify(endTxt))}).then(()=>toast('Endereço copiado.'),()=>toast('Não deu para copiar.'))">Copiar endereço</button>`:p.origem==='embalagem-extra'||ent==='combinar'?'<p class="sub">Entrega a combinar pelo WhatsApp.</p>':'<p class="sub">Sem endereço de entrega neste pedido.</p>'}
+          <dl class="dls">
+            ${lin('Transportadora',serv.nome?esc([serv.empresa,serv.nome].filter(Boolean).join(' · '))+(serv.id==='tabela'?' <span class="sub">(tabela da loja)</span>':''):'')}
+            ${lin('Prazo informado',serv.prazo?`${serv.prazo} ${serv.prazo>1?'dias úteis':'dia útil'}`:'')}
+            ${lin('Opcionais',[op.aviso&&'Aviso de recebimento',op.mao_propria&&'Mão própria'].filter(Boolean).join(', '))}
+            ${lin('Rastreio',p.rastreio?`<b>${esc(p.rastreio)}</b>${rastreioUrl?` · <a href="${esc(rastreioUrl)}" target="_blank" rel="noopener">acompanhar</a>`:''}`:'')}
+          </dl>
+        </section>
+      </div>
+    </div>`);
 }
 
 /* ---------------- etiquetas do Melhor Envio (03/12) ----------------
@@ -4221,7 +4335,7 @@ function render(){
   let h;
   if(a==='admin'){
     if(!ADM_LOGADO)h=pgEntrar();
-    else{const s=partes[1]||'';h=s==='qr'?admQr():s==='pedidos'?admPedidos():s==='envios'?admEnvios():s==='assinantes'?admAssinantes():s==='cafe-do-mes'?admCafeDoMes():s==='cafes'?admCafes():s==='cafe'?admCafe(partes[2]):s==='clientes'?admClientes():s==='cliente'?admCliente(partes[2]):s==='financeiro'?(partes[2]==='venda'?admVenda(q):partes[2]==='saida'?admSaida():admFinanceiro()):s==='estoque'?(partes[2]==='entrada'?admEntradaEstoque(q):admEstoque()):s==='instagram'?admInstagram():s==='cupons'?admCupons():s==='site'?admSite():admInicio()}
+    else{const s=partes[1]||'';h=s==='qr'?admQr():s==='pedidos'?admPedidos():s==='pedido'?admPedido(partes[2]):s==='envios'?admEnvios():s==='assinantes'?admAssinantes():s==='cafe-do-mes'?admCafeDoMes():s==='cafes'?admCafes():s==='cafe'?admCafe(partes[2]):s==='clientes'?admClientes():s==='cliente'?admCliente(partes[2]):s==='financeiro'?(partes[2]==='venda'?admVenda(q):partes[2]==='saida'?admSaida():admFinanceiro()):s==='estoque'?(partes[2]==='entrada'?admEntradaEstoque(q):admEstoque()):s==='instagram'?admInstagram():s==='cupons'?admCupons():s==='site'?admSite():admInicio()}
   }
   else if(a==='conta')h=pgConta();
   else if(a==='cafes')h=pgCafes();

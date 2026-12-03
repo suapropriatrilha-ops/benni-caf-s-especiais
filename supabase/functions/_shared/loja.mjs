@@ -262,6 +262,17 @@ export function emailPedido(tipo, p, site = 'https://bennicafe.com.br') {
   const ola = p.nome ? `Olá, ${p.nome}!` : 'Olá!';
   const itens = (p.itens || []).map((i) => `${i.qtd}× ${i.nome}${i.peso ? ` ${i.peso} g` : ''}${i.moagem ? ` · ${i.moagem}` : ''}`);
   const conta = `${site}/#/conta`;
+  if (tipo === 'entregue') {
+    return {
+      assunto: `Pedido #${p.id} entregue · Benni Cafés`,
+      texto: `${ola}\n\nSeu pedido #${p.id} foi entregue. Esperamos que goste do café!\n\n${itens.join('\n')}\n\nSe algo chegou errado, responda este e-mail ou fale com a gente pelo WhatsApp informando o número do pedido.\n\nComo preparar: ${site}/#/preparo\nSeus pedidos: ${conta}\n\nBenni Cafés`,
+      html: moldura(`<p style="font-size:17px;margin:0 0 14px">${escHtml(ola)}</p>
+<p style="margin:0 0 16px">Seu pedido <b>#${p.id}</b> foi entregue. Esperamos que goste do café!</p>
+<p style="margin:0 0 16px;color:#6b5a4e">${itens.map(escHtml).join('<br>')}</p>
+<p style="margin:0 0 16px">Se algo chegou errado, responda este e-mail ou fale com a gente pelo WhatsApp informando o número do pedido.</p>
+<p style="margin:0"><a href="${escHtml(site + '/#/preparo')}" style="color:#3b2a20">Como preparar</a> · <a href="${escHtml(conta)}" style="color:#3b2a20">Ver meus pedidos</a></p>`),
+    };
+  }
   if (tipo === 'enviado') {
     const ras = String(p.rastreio || '');
     const link = `https://www.melhorrastreio.com.br/rastreio/${encodeURIComponent(ras)}`;

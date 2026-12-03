@@ -196,12 +196,14 @@ await S(`select registrar_pagamento_mp(${pn.id}, 'mp-fila-1', 'approved', 'accre
 await espera('pagou: entra "Pedido confirmado" uma vez só (aviso repetido não duplica)', () => q(`select tipo, para from privado.emails_fila where pedido_id = ${pn.id}`), r => (r.length === 1 && r[0].tipo === 'confirmado' && r[0].para === 'pn@x.com') || JSON.stringify(r));
 await D(`select mudar_status_pedido(${pn.id}, 'enviado', 'br999')`);
 await espera('enviado: entra "Pedido enviado"', () => q(`select tipo from privado.emails_fila where pedido_id = ${pn.id} order by id`), r => r.map(x => x.tipo).join(',') === 'confirmado,enviado' || JSON.stringify(r));
+await D(`select mudar_status_pedido(${pn.id}, 'entregue', null)`);
+await espera('entregue: entra "Pedido entregue"', () => q(`select tipo from privado.emails_fila where pedido_id = ${pn.id} order by id`), r => r.map(x => x.tipo).join(',') === 'confirmado,enviado,entregue' || JSON.stringify(r));
 await esperaErro('anon não pega a fila', () => AN('select emails_pegar()'), 'permission denied');
 await esperaErro('dono logado também não (só o servidor)', () => D('select emails_pegar()'), 'permission denied');
 const peg = (await S('select emails_pegar() r'))[0].r.filter(m => m.pedido.id === pn.id);
-await espera('servidor pega os e-mails com o pedido completo', async () => peg, r => (r.length === 2 && r[1].pedido.rastreio === 'BR999' && r[0].pedido.itens.length === 1 && r[0].pedido.nome === 'Teste') || JSON.stringify(r));
+await espera('servidor pega os e-mails com o pedido completo', async () => peg, r => (r.length === 3 && r[1].pedido.rastreio === 'BR999' && r[0].pedido.itens.length === 1 && r[0].pedido.nome === 'Teste') || JSON.stringify(r));
 await espera('quem já foi pego não sai de novo na mesma hora', async () => (await S('select emails_pegar() r'))[0].r.filter(m => m.pedido.id === pn.id), r => r.length === 0 || JSON.stringify(r));
-await S(`select email_resultado(${peg[0].id}, '')`); await S(`select email_resultado(${peg[1].id}, 'Resend fora do ar')`);
+await S(`select email_resultado(${peg[0].id}, '')`); await S(`select email_resultado(${peg[1].id}, 'Resend fora do ar')`); await S(`select email_resultado(${peg[2].id}, '')`);
 await espera('falha volta para a fila; enviado não volta', async () => (await S('select emails_pegar() r'))[0].r.filter(m => m.pedido.id === pn.id).map(m => m.tipo), r => r.join(',') === 'enviado' || JSON.stringify(r));
 
 console.log('Envios (Melhor Envio):');

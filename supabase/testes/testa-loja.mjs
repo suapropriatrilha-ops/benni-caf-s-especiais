@@ -128,6 +128,8 @@ confere('confirmado: número, itens, total, frete grátis e endereço', conf.ass
 confere('confirmado: HTML escapado e link para Minha conta', conf.html.includes('&lt;Amarelas&gt;') && conf.html.includes('https://bennicafe.com.br/#/conta'));
 const env = emailPedido('enviado', PED, 'https://teste.com');
 confere('enviado: rastreio e link de acompanhar', env.assunto.includes('#1042') && env.html.includes('BR123456789BR') && env.html.includes('melhorrastreio.com.br/rastreio/BR123456789BR') && env.texto.includes('https://teste.com/#/conta'));
+const ent = emailPedido('entregue', PED, 'https://teste.com');
+confere('entregue: número do pedido no assunto e no texto', ent.assunto === 'Pedido #1042 entregue · Benni Cafés' && ent.texto.includes('pedido #1042 foi entregue') && ent.html.includes('<b>#1042</b>') && ent.html.includes('&lt;Amarelas&gt;'));
 const marcados = [];
 const sbFalso = (fila) => ({ rpc: async (nome, args) => nome === 'emails_pegar' ? { data: fila, error: null } : (marcados.push(args), { data: null, error: null }) });
 let chamadasResend = 0;

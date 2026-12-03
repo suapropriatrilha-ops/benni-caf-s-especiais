@@ -226,6 +226,7 @@ console.log('Modo banco (Supabase falso):');
   await pg.evaluate(() => { window.__statusPedido = { '1001|ch-1': { id: 1001, status: 'pago', nome: 'Bia', email: 'bia@teste.com', subtotal: 106.66, desconto: 0, frete: 35.9, total: 142.56, itens: [{ nome: 'Nº 4 · Frutas Amarelas', qtd: 2, peso: 250, moagem: 'Moído', preco_unit: 53.33 }] } }; });
   await pg.waitForFunction(() => location.hash === '#/pago/1001', null, { timeout: 9000 });
   await pg.waitForFunction(() => document.querySelector('#app').textContent.includes('Obrigado'));
+  confere('compra concluída: número do pedido em destaque', ((await pg.textContent('.num-ped').catch(() => '')) || '').includes('#1001'));
   confere('pagou: a página muda sozinha para o obrigado, com o resumo', (await pg.textContent('#app')).includes('Pagamento confirmado') && (await pg.textContent('#app')).includes('142,56'));
   confere('carrinho esvaziou depois do pagamento', await pg.evaluate(() => D.carrinho.length === 0));
   // segunda compra no mesmo aparelho: dados prontos e sem a pergunta de origem
@@ -377,6 +378,26 @@ console.log('Modo banco (Supabase falso):');
   await pg.evaluate(() => { window.__andou = true; etqAtualizarSeVelho(true); });
   await pg.waitForFunction(() => (document.querySelector('#etq-1043 .trilha li.agora') || {}).textContent === 'Postada', null, { timeout: 4000 });
   confere('etiqueta que andou no Melhor Envio aparece como Postada sem recarregar a página', await pg.evaluate(() => window.__semRecarregar === true));
+
+  // busca, sem o filtro do QR e página do pedido (Edu, 03/12)
+  await pg.goto(BASE + '/#/admin/pedidos'); await pg.waitForSelector('#busca-ped');
+  confere('filtros de Pedidos sem "QR da embalagem"', !(await pg.textContent('.filtros')).includes('QR da embalagem'));
+  await pg.type('#busca-ped', '1043'); await espera(200);
+  confere('busca pelo número acha o pedido (em qualquer situação)', (await pg.$$('.ped-adm')).length >= 1 && (await pg.textContent('#app')).includes('#1043') && (await pg.inputValue('#busca-ped')) === '1043');
+  const nome = await pg.evaluate(() => cliP(D.pedidos.find(p => p.id === 1043).clienteId).nome);
+  const todosDoCli = await pg.evaluate(() => { const c = D.pedidos.find(p => p.id === 1043).clienteId; return D.pedidos.filter(p => p.clienteId === c).length; });
+  await pg.fill('#busca-ped', ''); await pg.type('#busca-ped', nome.split(' ')[0].toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''));  await espera(200);
+  confere('busca pelo nome (sem acento, minúsculo) traz as compras daquele cliente', (await pg.$$('.ped-adm')).length >= todosDoCli);
+  await pg.fill('#busca-ped', 'zzzninguem'); await espera(200);
+  confere('busca sem resultado explica como procurar', (await pg.textContent('#app')).includes('Nenhum pedido com'));
+  await pg.evaluate(() => buscaPed(''));
+  await pg.evaluate(() => { window.__T.envio_eventos = [{ me_id: 'u-1043', status: 'paga', origem: 'painel', recebido_em: new Date(Date.now() - 3600e3).toISOString() }, { me_id: 'u-1043', status: 'postada', origem: 'cron', recebido_em: new Date().toISOString() }]; });
+  await pg.goto(BASE + '/#/admin/pedido/1043');
+  await pg.waitForFunction(() => document.querySelector('#app').textContent.includes('Postado na transportadora'), null, { timeout: 4000 }).catch(() => {});
+  const det = await pg.textContent('#app');
+  confere('página do pedido: data completa, quem comprou, entrega, valores e histórico da etiqueta', det.includes('Pedido #1043') && det.includes('Quem comprou') && det.includes(nome) && det.includes('Entrega') && det.includes('Total pago pelo cliente') && det.includes('Postado na transportadora') && det.includes('Etiqueta paga'));
+  confere('página do pedido mantém os botões do cartão (etiqueta)', !!(await pg.$('#etq-1043')));
+  if (process.env.PRINTS) await print(pg, 'pedido-detalhe');
 
   // tela Envios
   await pg.goto(BASE + '/#/admin/envios');

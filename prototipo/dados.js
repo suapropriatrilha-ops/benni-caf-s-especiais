@@ -142,7 +142,7 @@ window.Banco = (() => {
       })),
       cafeDoMes: cdm[0] ? cdm[0].cafe_id : (cafes[0] && cafes[0].id) || null,
       clientes: clientes.map(c => ({
-        id: c.id, nome: c.nome, email: c.email || '', telefone: c.telefone || '', instagram: c.instagram || '', origem: c.origem, origemDetalhe: c.origem_detalhe || '',
+        id: c.id, nome: c.nome, email: c.email || '', telefone: c.telefone || '', cpf: c.cpf || '', instagram: c.instagram || '', origem: c.origem, origemDetalhe: c.origem_detalhe || '',
         cidade: c.cidade, uf: c.uf, cep: c.cep, endereco: c.endereco, obs: c.obs, desde: c.criado_em,
       })),
       assinaturas: assinaturas.map(a => ({
@@ -158,7 +158,7 @@ window.Banco = (() => {
         itens: (p.pedido_itens || []).sort((a, b) => a.id - b.id).map(i => ({ id: i.id, moidoEm: i.moido_em || null, cafeId: i.cafe_id, qtd: i.qtd, moagem: i.moagem, ...(i.peso ? { peso: i.peso } : {}), ...(i.sabor_id ? { sabor: i.sabor_id } : {}), preco: num(i.preco_unit) })),
         subtotal: num(p.subtotal), desconto: num(p.desconto), frete: num(p.frete), total: num(p.total),
         status: p.status, pagamento: p.pagamento, origem: p.origem, rastreio: p.rastreio, cupom: p.cupom_codigo,
-        entrega: p.entrega || null, envio: envioDe(p.id),
+        entrega: p.entrega || null, envio: envioDe(p.id), pagoEm: p.pago_em || null, mpId: p.mp_pagamento_id || '',
       })),
       aviseMe: avise.map(a => ({ cafeId: a.cafe_id, email: a.email })),
       lancamentos: lanc.map(l => ({
@@ -395,6 +395,13 @@ window.Banco = (() => {
     return data;
   }
 
+  /* histórico de uma etiqueta (página do pedido no painel): lido só quando a página abre */
+  async function eventosEnvio(meId) {
+    const { data, error } = await sb.from('envio_eventos').select('status, origem, recebido_em').eq('me_id', meId).order('recebido_em');
+    if (error) { console.error('[Benni] envio_eventos', error); throw new Error(erroHumano(error)); }
+    return data || [];
+  }
+
   /* ---------------- painel: entrar, sair, senha ---------------- */
   async function confereAdmin() {
     const { data: { session } } = await sb.auth.getSession();
@@ -508,5 +515,5 @@ window.Banco = (() => {
     return true;
   }
 
-  return { ligado, iniciar, salvar, acao, funcao, funcaoAdmin, recarregar, publica, statusPedido, mpPublica: () => MP_PUBLICA, entrar, esqueci, trocarSenha, sair, telaEntrar, fase2, novoId, erroHumano, get admin() { return admin; } };
+  return { ligado, iniciar, salvar, acao, funcao, funcaoAdmin, eventosEnvio, recarregar, publica, statusPedido, mpPublica: () => MP_PUBLICA, entrar, esqueci, trocarSenha, sair, telaEntrar, fase2, novoId, erroHumano, get admin() { return admin; } };
 })();
