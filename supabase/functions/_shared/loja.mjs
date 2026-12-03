@@ -1,6 +1,9 @@
 // Regras da loja usadas pelas Edge Functions frete, checkout e mp-webhook.
 // JavaScript puro (sem Deno.*) para rodar também nos testes do Node:
 // supabase/testes/testa-loja.mjs. Configuração e fetch entram por parâmetro.
+// O acesso ao Melhor Envio (endereço, cabeçalhos, pacotes) fica em envio.mjs.
+import { meBase, meCab, montarProdutos } from './envio.mjs';
+export { montarProdutos };
 
 export const soDig = (t) => String(t ?? '').replace(/\D/g, '');
 
@@ -31,20 +34,6 @@ export function freteTabela(cep) {
   return [{ id: 'tabela', nome: 'Entrega padrão', empresa: 'Correios', valor, prazo }];
 }
 
-// Um "produto" do Melhor Envio por item do carrinho. Medidas em cm e kg.
-export function montarProdutos(itens, embalagens = {}) {
-  const padrao = embalagens['250'] || { peso: 0.3, altura: 7, largura: 13, comprimento: 20 };
-  return itens.map((i) => {
-    const chave = i.peso ? String(i.peso) : (i.perfil === 'drip' ? 'drip' : 'kit-drip');
-    const e = embalagens[chave] || padrao;
-    return {
-      id: `${i.cafe_id}-${i.peso || 'un'}`,
-      width: e.largura, height: e.altura, length: e.comprimento, weight: e.peso,
-      insurance_value: Number(i.preco_unit) || 0, quantity: i.qtd,
-    };
-  });
-}
-
 // Resposta do Melhor Envio → opções que o site mostra. Serviço com "error"
 // (não atende o CEP, passou do peso…) fica de fora.
 export function opcoesME(lista, servicos) {
@@ -70,15 +59,11 @@ export function aplicaGratis(opcoes, gratis) {
 export async function cotar(cep, orc, cfg, f = fetch) {
   const tabela = (aviso) => ({ opcoes: aplicaGratis(freteTabela(cep), orc.gratis), estimativa: true, aviso });
   if (!cfg.meToken || soDig(cfg.cepOrigem).length !== 8) return tabela('sem_token');
-  const base = cfg.meAmbiente === 'producao' ? 'https://melhorenvio.com.br' : 'https://sandbox.melhorenvio.com.br';
+  const base = meBase(cfg.meAmbiente);
   try {
     const r = await f(`${base}/api/v2/me/shipment/calculate`, {
       method: 'POST',
-      headers: {
-        'Accept': 'application/json', 'Content-Type': 'application/json',
-        'Authorization': `Bearer ${cfg.meToken}`,
-        'User-Agent': `Benni Cafes (${cfg.contato || 'contato@bennicafe.com.br'})`,
-      },
+      headers: meCab(cfg),
       body: JSON.stringify({
         from: { postal_code: soDig(cfg.cepOrigem) }, to: { postal_code: cep },
         products: montarProdutos(orc.itens, orc.embalagens || {}),
