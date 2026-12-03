@@ -147,7 +147,8 @@ console.log('Modo banco (Supabase falso):');
   // compra de verdade: frete e pagamento pelas funções do servidor (simuladas aqui)
   const chamadas = [];
   let modoCheckout = 'desligado';
-  await pg.route('**/functions/v1/frete', async r => { const b = JSON.parse(r.request().postData()); chamadas.push({ f: 'frete', b }); r.fulfill({ contentType: 'application/json', body: JSON.stringify({ opcoes: [{ id: '1', nome: 'PAC', empresa: 'Correios', valor: 21.4, prazo: 6 }, { id: '2', nome: 'SEDEX', empresa: 'Correios', valor: 35.9, prazo: 2 }], estimativa: false, subtotal: 106.66, desconto: 0, base: 106.66, gratis: false }) }); });
+  let ofereceAviso = false;   // painel › Envios: o que a loja oferece ao cliente
+  await pg.route('**/functions/v1/frete', async r => { const b = JSON.parse(r.request().postData()); chamadas.push({ f: 'frete', b }); const ar = b.opcoes && b.opcoes.aviso && ofereceAviso ? 6.5 : 0; r.fulfill({ contentType: 'application/json', body: JSON.stringify({ opcoes: [{ id: '1', nome: 'PAC', empresa: 'Correios', valor: 21.4 + ar, prazo: 6 }, { id: '2', nome: 'SEDEX', empresa: 'Correios', valor: 35.9 + ar, prazo: 2 }], estimativa: false, subtotal: 106.66, desconto: 0, base: 106.66, gratis: false, opcionais: { aviso: ofereceAviso, mao_propria: false } }) }); });
   await pg.route('**/functions/v1/checkout', async r => {
     const b = JSON.parse(r.request().postData()); chamadas.push({ f: 'checkout', b });
     if (modoCheckout === 'desligado') return r.fulfill({ status: 503, contentType: 'application/json', body: JSON.stringify({ codigo: 'mp_desligado', erro: 'O pagamento pelo site ainda não foi ligado. Fale com a gente pelo WhatsApp para fechar seu pedido.' }) });
@@ -164,6 +165,19 @@ console.log('Modo banco (Supabase falso):');
   confere('mostra PAC e SEDEX e já escolhe o mais barato', (await pg.$$('.frete-op')).length === 2 && await pg.evaluate(() => CHK.frete.id === '1'));
   await pg.click('.frete-op:nth-child(2) input'); await espera(100);
   confere('trocar para SEDEX muda o total', await pg.evaluate(() => CHK.frete.id === '2' && Math.abs(contas().total - (106.66 + 35.9)) < 0.01));
+  confere('loja sem opcionais ligados: nenhuma caixa extra', !(await pg.$('.frete-extra')));
+  const fretes = () => chamadas.filter(c => c.f === 'frete');
+  const esperaCota = async (n) => { for (let i = 0; i < 40 && (fretes().length <= n || await pg.evaluate(() => !!CHK.cotando)); i++) await espera(100); };
+  ofereceAviso = true;
+  let nFr = fretes().length;
+  await pg.click('.resumo form.linha-form button'); await esperaCota(nFr); await pg.waitForSelector('.frete-extra input[name=aviso]');
+  confere('loja oferece aviso: aparece a caixa explicada, mão própria não', (await pg.textContent('.frete-extra')).includes('comprovante assinado') && !(await pg.$('.frete-extra input[name=mao_propria]')));
+  nFr = fretes().length;
+  await pg.click('.frete-extra input[name=aviso]'); await esperaCota(nFr);
+  confere('marcar o aviso cota de novo com o opcional e o total muda', fretes().pop().b.opcoes.aviso === true && await pg.evaluate(() => CHK.frete.id === '2' && Math.abs(contas().total - (106.66 + 42.4)) < 0.01 && document.querySelector('.frete-extra input[name=aviso]').checked), fretes().pop().b);
+  nFr = fretes().length;
+  await pg.click('.frete-extra input[name=aviso]'); await esperaCota(nFr);
+  confere('desmarcar volta ao valor sem o opcional', fretes().pop().b.opcoes.aviso === false && await pg.evaluate(() => Math.abs(contas().total - (106.66 + 35.9)) < 0.01));
   await pg.goto(BASE + '/#/checkout'); await pg.waitForSelector('#form-loja'); await espera(300);
   confere('checkout sem dados de exemplo e com o endereço do CEP', await pg.$eval('#form-loja input[name=nome]', e => e.value === '') && await pg.$eval('#form-loja input[name=rua]', e => e.value === 'Avenida Paulista') && await pg.$eval('#form-loja select[name=uf]', e => e.value === 'SP'));
   confere('sem chave pública do Mercado Pago: só Pix', !(await pg.$('#form-loja input[value=cartao]')));
@@ -175,7 +189,7 @@ console.log('Modo banco (Supabase falso):');
   modoCheckout = 'pix';
   await pg.click('#form-loja button.btn-cafe'); await pg.waitForSelector('.pix img');
   const ck = chamadas.filter(c => c.f === 'checkout').pop();
-  confere('checkout manda dados, entrega, frete escolhido e o total visto', ck.b.cliente.origem === 'outro' && ck.b.cliente.origem_detalhe === 'Vi na cafeteria' && ck.b.cliente.nome === 'Bia Souza' && ck.b.entrega.cep === '01310-100' && ck.b.entrega.numero === '1000' && ck.b.servico_id === '2' && Math.abs(ck.b.total_visto - 142.56) < 0.01 && ck.b.pagamento === 'pix', ck.b);
+  confere('checkout manda dados, entrega, frete escolhido e o total visto', ck.b.cliente.origem === 'outro' && ck.b.cliente.origem_detalhe === 'Vi na cafeteria' && ck.b.cliente.nome === 'Bia Souza' && ck.b.entrega.cep === '01310-100' && ck.b.entrega.numero === '1000' && ck.b.servico_id === '2' && Math.abs(ck.b.total_visto - 142.56) < 0.01 && ck.b.pagamento === 'pix' && ck.b.opcoes && ck.b.opcoes.aviso === false, ck.b);
   confere('Pix de verdade: QR e copia e cola na tela', (await pg.textContent('#app')).includes('00020126PIXDETESTE') && (await pg.textContent('#app')).includes('Pedido #1001'));
   for (let i = 0; i < 25 && !chamadas.some(c => c.f === 'pix-conferir'); i++) await espera(500);
   const pc = chamadas.find(c => c.f === 'pix-conferir');

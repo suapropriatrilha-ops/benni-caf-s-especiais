@@ -36,8 +36,11 @@ export function freteTabela(cep) {
 
 // Resposta do Melhor Envio → opções que o site mostra. Serviço com "error"
 // (não atende o CEP, passou do peso…) fica de fora.
+// servicos: lista de ids do painel ([1, 2]) ou texto "1,2" (ME_SERVICOS); vazio = todos.
 export function opcoesME(lista, servicos) {
-  const filtro = servicos ? new Set(String(servicos).split(',').map((s) => s.trim()).filter(Boolean)) : null;
+  const ids = Array.isArray(servicos) ? servicos.map(String) : String(servicos || '').split(',');
+  const limpos = ids.map((s) => s.trim()).filter(Boolean);
+  const filtro = limpos.length ? new Set(limpos) : null;
   return (Array.isArray(lista) ? lista : [])
     .filter((s) => !s.error && (s.custom_price ?? s.price) != null)
     .filter((s) => !filtro || filtro.has(String(s.id)))
@@ -55,8 +58,33 @@ export function aplicaGratis(opcoes, gratis) {
   return opcoes.map((o, i) => (i === 0 ? { ...o, valor: 0, valor_cheio: o.valor } : o));
 }
 
+// Opcionais que o cliente marcou, só os que a loja oferece (painel › Envios).
+export function opcoesPermitidas(pedidas, oferecidas) {
+  const p = pedidas || {}, o = oferecidas || {};
+  return { aviso: !!(p.aviso && o.aviso), mao_propria: !!(p.mao_propria && o.mao_propria) };
+}
+
+// Configuração de envio do banco (sb com service_role). Fora do ar: nada
+// oferecido e todas as transportadoras, para a loja continuar vendendo.
+export async function lerConfigEnvio(sb) {
+  const padrao = { remetente: {}, servicos: [], opcionais: { aviso: false, mao_propria: false } };
+  try {
+    const { data, error } = await sb.rpc('config_envio_servidor');
+    if (error || !data) { console.error('[envio] configuração não lida:', error?.message || 'vazia'); return padrao; }
+    return {
+      remetente: data.remetente || {}, servicos: Array.isArray(data.servicos) ? data.servicos : [],
+      opcionais: { aviso: !!data.opcionais?.aviso, mao_propria: !!data.opcionais?.mao_propria },
+    };
+  } catch (e) {
+    console.error('[envio] configuração não lida:', e?.message || e);
+    return padrao;
+  }
+}
+
 // cfg: { meToken, meAmbiente ('sandbox'|'producao'), cepOrigem, contato, servicos }
-export async function cotar(cep, orc, cfg, f = fetch) {
+// opcoes: { aviso, mao_propria } já filtradas por opcoesPermitidas.
+// Devolve também a cotação crua (cotacao), de onde saem os pacotes da etiqueta.
+export async function cotar(cep, orc, cfg, f = fetch, opcoes = {}) {
   const tabela = (aviso) => ({ opcoes: aplicaGratis(freteTabela(cep), orc.gratis), estimativa: true, aviso });
   if (!cfg.meToken || soDig(cfg.cepOrigem).length !== 8) return tabela('sem_token');
   const base = meBase(cfg.meAmbiente);
@@ -67,14 +95,15 @@ export async function cotar(cep, orc, cfg, f = fetch) {
       body: JSON.stringify({
         from: { postal_code: soDig(cfg.cepOrigem) }, to: { postal_code: cep },
         products: montarProdutos(orc.itens, orc.embalagens || {}),
-        options: { receipt: false, own_hand: false },
+        options: { receipt: !!opcoes.aviso, own_hand: !!opcoes.mao_propria },
       }),
       signal: AbortSignal.timeout(8000),
     });
     if (!r.ok) throw new Error(`Melhor Envio respondeu ${r.status}: ${(await r.text()).slice(0, 300)}`);
-    const op = opcoesME(await r.json(), cfg.servicos);
+    const cotacao = await r.json();
+    const op = opcoesME(cotacao, cfg.servicos);
     if (!op.length) return { opcoes: [], estimativa: false, erro: 'Nenhuma transportadora entrega nesse CEP pelo site. Confira o CEP ou fale com a gente pelo WhatsApp.' };
-    return { opcoes: aplicaGratis(op, orc.gratis), estimativa: false };
+    return { opcoes: aplicaGratis(op, orc.gratis), estimativa: false, cotacao };
   } catch (e) {
     console.error('[frete] Melhor Envio falhou, usando a tabela:', e?.message || e);
     return tabela('me_fora');

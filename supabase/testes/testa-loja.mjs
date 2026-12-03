@@ -1,7 +1,7 @@
 // Testa as regras das Edge Functions (supabase/functions/_shared/loja.mjs) no Node,
 // com o Melhor Envio simulado. Uso: cd supabase/testes && npm test
 import crypto from 'node:crypto';
-import { aplicaGratis, assinaturaValida, corpoOrder, cotar, lerOrder, freteTabela, montarProdutos, motivoMP, opcoesME, emailCodigo, enviarEmail, emailPedido, drenarEmails } from '../functions/_shared/loja.mjs';
+import { aplicaGratis, assinaturaValida, corpoOrder, cotar, lerConfigEnvio, opcoesPermitidas, lerOrder, freteTabela, montarProdutos, motivoMP, opcoesME, emailCodigo, enviarEmail, emailPedido, drenarEmails } from '../functions/_shared/loja.mjs';
 
 let ok = 0, falhas = 0;
 const confere = (n, c, info) => { if (c) { ok++; console.log('  ✓', n); } else { falhas++; console.log('  ✗', n, info !== undefined ? '→ ' + JSON.stringify(info).slice(0, 300) : ''); } };
@@ -45,6 +45,25 @@ console.error = errLog;
 confere('Melhor Envio fora do ar: tabela, e o frete grátis continua valendo', r.estimativa && r.aviso === 'me_fora' && r.opcoes[0].valor === 0, r);
 r = await cotar('01310100', ORC, { meToken: 'tk', cepOrigem: '13560000' }, async () => new Response(JSON.stringify([{ id: 1, error: 'x' }]), { status: 200 }));
 confere('nenhuma transportadora atende: motivo claro', !!r.erro && r.opcoes.length === 0, r);
+// opcionais e transportadoras do painel (Melhor Envio, 03/12)
+await cotar('01310100', ORC, { meToken: 'tk', cepOrigem: '13560000' }, fakeOk, { aviso: true, mao_propria: false });
+let opEnv = JSON.parse(pedido.o.body).options;
+confere('aviso de recebimento marcado vai como receipt', opEnv.receipt === true && opEnv.own_hand === false, opEnv);
+await cotar('01310100', ORC, { meToken: 'tk', cepOrigem: '13560000' }, fakeOk);
+opEnv = JSON.parse(pedido.o.body).options;
+confere('sem opcionais, os dois vão desligados', opEnv.receipt === false && opEnv.own_hand === false, opEnv);
+confere('transportadoras do painel (lista de números) filtram', opcoesME(ME, [2]).length === 1 && opcoesME(ME, [2])[0].nome === 'SEDEX');
+confere('lista vazia de transportadoras = todas', opcoesME(ME, []).length === 2);
+const perm = opcoesPermitidas({ aviso: true, mao_propria: true }, { aviso: true, mao_propria: false });
+confere('opcional que a loja não oferece é ignorado', perm.aviso === true && perm.mao_propria === false, perm);
+confere('sem pedido do cliente, nada marcado', (() => { const p = opcoesPermitidas(undefined, { aviso: true, mao_propria: true }); return p.aviso === false && p.mao_propria === false; })());
+const sbCfg = (resp) => ({ rpc: async (nome) => (nome === 'config_envio_servidor' ? resp : { error: { message: 'nome errado' } }) });
+let ce = await lerConfigEnvio(sbCfg({ data: { remetente: { cep: '13560000' }, servicos: [1, 2], opcionais: { aviso: true, mao_propria: false } } }));
+confere('lê a configuração de envio do banco', ce.servicos.join() === '1,2' && ce.opcionais.aviso === true && ce.remetente.cep === '13560000', ce);
+console.error = () => {};
+ce = await lerConfigEnvio(sbCfg({ error: { message: 'fora' } }));
+console.error = errLog;
+confere('configuração fora do ar: nada oferecido, todas as transportadoras', ce.servicos.length === 0 && ce.opcionais.aviso === false && ce.opcionais.mao_propria === false, ce);
 
 confere('motivo de recusa em português (saldo)', motivoMP('cc_rejected_insufficient_amount').includes('saldo'));
 confere('recusa desconhecida ainda diz o que fazer', motivoMP('cc_rejected_xyz').includes('Pix'));

@@ -217,6 +217,9 @@ await esperaErro('documento de 9 dígitos é recusado com o motivo', () => salva
 await esperaErro('CEP do remetente incompleto é recusado', () => salvaCfg(D, { remetente: { ...REM, cep: '1356' } }), 'CEP da loja precisa ter 8 números');
 await espera('servidor lê a configuração', () => S('select privado.config_envio_servidor() c'), r => r[0].c.remetente.nome === 'Gerson Benni' || JSON.stringify(r));
 await esperaErro('dono logado não chama a função do servidor', () => D('select privado.config_envio_servidor()'), 'permission denied');
+await espera('Edge Functions leem pela API (public.config_envio_servidor, só servidor)', () => S('select config_envio_servidor() c'), r => r[0].c.opcionais.aviso === true || JSON.stringify(r));
+await esperaErro('dono logado não chama a versão da API', () => D('select config_envio_servidor()'), 'permission denied');
+await esperaErro('visitante não chama a versão da API', () => AN('select config_envio_servidor()'), 'permission denied');
 
 await D(`insert into estoque_movimentos (cafe_id,qtd,motivo,ref) values ('n4',10,'Torra','Lote envios')`);
 const pedMoendo = async (email) => { const p = await novoPed(email, 'Pix'); await S(`select registrar_pagamento_mp(${p.id}, 'mp-${email}', 'approved', 'accredited', ${p.total}, 'pix')`); await D(`select mudar_status_pedido(${p.id},'moendo')`); return p; };

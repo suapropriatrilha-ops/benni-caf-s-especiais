@@ -621,6 +621,9 @@ label.campo{display:flex;flex-direction:column;gap:6px;font-family:var(--f-mono)
 .fretes{display:flex;flex-direction:column;gap:6px}
 .frete-op{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;font-size:.9rem;padding:8px 10px;border:1px solid var(--linha);background:#fff;cursor:pointer}
 .frete-op:has(input:checked){border-color:var(--cafe)}
+.frete-extra{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.frete-extra label{display:grid;grid-template-columns:auto 1fr;gap:8px;align-items:start;font-size:.84rem;line-height:1.35;cursor:pointer}
+.frete-extra input{margin-top:3px}
 .mp-cartao{min-height:120px}
 .pix{display:grid;grid-template-columns:180px 1fr;gap:24px;align-items:center;border:1px solid var(--tinta);padding:24px;background:#FBF7EE}
 .pix svg{width:180px;height:180px}
@@ -2167,18 +2170,29 @@ function cotaLoja(cep){
   const n=String(cep||'').replace(/\D/g,'');CHK.cep=cep;
   if(n.length!==8){CHK.erroCep='O CEP precisa ter 8 números.';CHK.frete=null;CHK.opcoes=null;atualizar();return}
   CHK.cotando=true;CHK.erroCep='';atualizar();
-  Banco.funcao('frete',{cep:n,itens:itensServidor(),cupom:CHK.cupom||null,email:(CHK.dados&&CHK.dados.email)||null})
-    .then(r=>{CHK.opcoes=r.opcoes||[];CHK.estimativa=!!r.estimativa;const igual=CHK.frete&&CHK.opcoes.find(o=>o.id===CHK.frete.id);CHK.frete=igual||CHK.opcoes[0]||null})
+  Banco.funcao('frete',{cep:n,itens:itensServidor(),cupom:CHK.cupom||null,email:(CHK.dados&&CHK.dados.email)||null,opcoes:extrasFrete()})
+    .then(r=>{CHK.opcoes=r.opcoes||[];CHK.estimativa=!!r.estimativa;CHK.opcionais=r.opcionais||null;if(r.extras)CHK.extras=r.extras;const igual=CHK.frete&&CHK.opcoes.find(o=>o.id===CHK.frete.id);CHK.frete=igual||CHK.opcoes[0]||null})
     .catch(e=>{CHK.frete=null;CHK.opcoes=null;CHK.erroCep=e.message})
     .finally(()=>{CHK.cotando=false;atualizar()});
 }
 function escolheFrete(id){const o=(CHK.opcoes||[]).find(x=>x.id===id);if(o)CHK.frete=o;atualizar()}
+/* Opcionais dos Correios que a loja oferece (painel › Envios). Marcar cota de novo: o preço vem do Melhor Envio. */
+function extrasFrete(){const x=CHK.extras||{};return{aviso:!!x.aviso,mao_propria:!!x.mao_propria}}
+function marcaExtra(k,v){CHK.extras={...extrasFrete(),[k]:!!v};cotaLoja(CHK.cep)}
+const EXTRAS_FRETE={aviso:['Aviso de recebimento','os Correios devolvem um comprovante assinado por quem recebeu'],mao_propria:['Mão própria','os Correios só entregam nas mãos da pessoa indicada']};
+function extrasFreteHtml(){
+  const o=CHK.opcionais;if(!o||CHK.estimativa||!CHK.frete)return '';
+  const ks=Object.keys(EXTRAS_FRETE).filter(k=>o[k]);if(!ks.length)return '';
+  const x=extrasFrete();
+  return `<div class="frete-extra">${ks.map(k=>`<label><input type="checkbox" name="${k}" ${x[k]?'checked':''} ${CHK.cotando?'disabled':''} onchange="marcaExtra('${k}',this.checked)"><span><b>${EXTRAS_FRETE[k][0]}</b>: ${EXTRAS_FRETE[k][1]}. Tem custo extra, já somado no frete ao marcar.</span></label>`).join('')}</div>`;
+}
 function opcoesFreteHtml(){
   if(!lojaReal())return '';
   let h='';
   if(CHK.cotando)h+='<div class="sub" style="font-size:.88rem">Calculando o frete…</div>';
   if(CHK.opcoes&&CHK.opcoes.length>1)h+=`<div class="fretes">${CHK.opcoes.map(o=>`<label class="frete-op"><input type="radio" name="frete-op" ${CHK.frete&&CHK.frete.id===o.id?'checked':''} onchange="escolheFrete('${esc(o.id)}')"><span>${esc([o.empresa,o.nome].filter(Boolean).join(' '))}${o.prazo?` · ${o.prazo} dias úteis`:''}</span><b class="num">${o.valor===0?'Grátis':fmt(o.valor)}</b></label>`).join('')}</div>`;
   if(CHK.estimativa&&CHK.frete)h+='<div class="sub" style="font-size:.8rem">Frete pela tabela da loja, por região.</div>';
+  h+=extrasFreteHtml();
   return h;
 }
 function lerFormLoja(f){if(!f)return;['nome','email','cpf','telefone','origem','origem_detalhe','uf','cidade','bairro','rua','numero','complemento'].forEach(n=>{if(f[n])CHK.dados[n]=f[n].value.trim()})}
@@ -2251,7 +2265,7 @@ async function fecharLoja(pag,cartao){
     const r=await Banco.funcao('checkout',{itens:itensServidor(),cupom:CHK.cupom||'',
       cliente:{nome:d.nome,email:d.email,cpf:d.cpf,telefone:d.telefone,origem:d.origem||'',origem_detalhe:d.origem_detalhe||''},
       entrega:{cep:CHK.cep,uf:d.uf,cidade:d.cidade,bairro:d.bairro,rua:d.rua,numero:d.numero,complemento:d.complemento},
-      servico_id:CHK.frete.id,total_visto:Math.round(contas().total*100)/100,pagamento:pag,cartao:cartao||null});
+      servico_id:CHK.frete.id,opcoes:extrasFrete(),total_visto:Math.round(contas().total*100)/100,pagamento:pag,cartao:cartao||null});
     CHK.pedido=r.pedido;guardaPedido(r.pedido);lembraCliente(d,CHK.cep);
     if(r.erro){CHK.erro=r.erro;return false}                 /* cartão recusado: o motivo do banco */
     if(pag==='pix'){CHK.pix=r.pix;CHK.etapa='pix';return true}

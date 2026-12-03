@@ -7,13 +7,14 @@
 //  4. registra a resposta (registrar_pagamento_mp): cartão aprovado já vira "pago";
 //     o Pix fica aguardando o aviso (mp-webhook).
 import { createClient } from 'npm:@supabase/supabase-js@2';
-import { corpoOrder, cors, cotar, emailsEmSegundoPlano, lerOrder, motivoMP, resposta, soDig } from '../_shared/loja.mjs';
+import { corpoOrder, cors, cotar, emailsEmSegundoPlano, lerConfigEnvio, lerOrder, motivoMP, opcoesPermitidas, resposta, soDig } from '../_shared/loja.mjs';
 
 const URL_SB = Deno.env.get('SUPABASE_URL')!;
 const sb = createClient(URL_SB, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } });
-const cfgFrete = () => ({
+const cfgFrete = (servicos: number[]) => ({
   meToken: Deno.env.get('ME_TOKEN'), meAmbiente: Deno.env.get('ME_AMBIENTE') || 'sandbox',
-  cepOrigem: Deno.env.get('ME_CEP_ORIGEM'), contato: Deno.env.get('ME_CONTATO'), servicos: Deno.env.get('ME_SERVICOS'),
+  cepOrigem: Deno.env.get('ME_CEP_ORIGEM'), contato: Deno.env.get('ME_CONTATO'),
+  servicos: servicos.length ? servicos : Deno.env.get('ME_SERVICOS'),
 });
 
 Deno.serve(async (req) => {
@@ -28,7 +29,7 @@ Deno.serve(async (req) => {
 
   let pedido: { id: number; chave: string; total: number } | null = null;
   try {
-    const { itens, cupom, cliente, entrega, servico_id, total_visto, pagamento, cartao } = await req.json();
+    const { itens, cupom, cliente, entrega, servico_id, total_visto, pagamento, cartao, opcoes } = await req.json();
     if (pagamento !== 'pix' && pagamento !== 'cartao') return resposta(400, { erro: 'Escolha Pix ou cartão.' }, cab);
     if (pagamento === 'cartao' && !cartao?.token) return resposta(400, { erro: 'Os dados do cartão não chegaram. Preencha o cartão de novo.' }, cab);
 
@@ -37,7 +38,11 @@ Deno.serve(async (req) => {
     if (eOrc) return resposta(400, { erro: eOrc.message }, cab);
     const cep = soDig(entrega?.cep);
     if (cep.length !== 8) return resposta(400, { erro: 'O CEP precisa ter 8 números.' }, cab);
-    const cot = await cotar(cep, orc, cfgFrete());
+    const env = await lerConfigEnvio(sb);
+    const pedidas = opcoesPermitidas(opcoes, env.opcionais);
+    const cot = await cotar(cep, orc, cfgFrete(env.servicos), fetch, pedidas);
+    // na tabela (estimativa) não há opcionais: não grava o que não foi cobrado
+    const extras = cot.estimativa ? { aviso: false, mao_propria: false } : pedidas;
     if (cot.erro) return resposta(422, { erro: cot.erro }, cab);
     const op = cot.opcoes.find((o: { id: string }) => o.id === String(servico_id)) || (cot.opcoes.length === 1 ? cot.opcoes[0] : null);
     if (!op) return resposta(409, { codigo: 'frete_mudou', erro: 'O frete mudou desde o cálculo. Escolha a entrega de novo.', opcoes: cot.opcoes }, cab);
@@ -50,7 +55,7 @@ Deno.serve(async (req) => {
     // 2) pedido
     const { data: ped, error: ePed } = await sb.rpc('criar_pedido_site', {
       p_itens: itens, p_cupom: cupom || '', p_cliente: cliente,
-      p_entrega: { ...entrega, servico: { id: op.id, nome: op.nome, empresa: op.empresa, prazo: op.prazo, estimativa: !!cot.estimativa } },
+      p_entrega: { ...entrega, servico: { id: op.id, nome: op.nome, empresa: op.empresa, prazo: op.prazo, estimativa: !!cot.estimativa, opcoes: extras } },
       p_frete: op.valor, p_pagamento: pagamento === 'pix' ? 'Pix' : 'Cartão',
     });
     if (ePed) return resposta(400, { erro: ePed.message }, cab);

@@ -3,12 +3,14 @@
 // do banco (orcar_carrinho), o frete do Melhor Envio. Sem token do Melhor
 // Envio, ou se ele cair, devolve a tabela por região marcada como estimativa.
 import { createClient } from 'npm:@supabase/supabase-js@2';
-import { cors, cotar, resposta, soDig } from '../_shared/loja.mjs';
+import { cors, cotar, lerConfigEnvio, opcoesPermitidas, resposta, soDig } from '../_shared/loja.mjs';
 
 const sb = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } });
-const cfg = () => ({
+// transportadoras: as do painel (Envios); sem lista lá, a reserva ME_SERVICOS
+const cfg = (servicos: number[]) => ({
   meToken: Deno.env.get('ME_TOKEN'), meAmbiente: Deno.env.get('ME_AMBIENTE') || 'sandbox',
-  cepOrigem: Deno.env.get('ME_CEP_ORIGEM'), contato: Deno.env.get('ME_CONTATO'), servicos: Deno.env.get('ME_SERVICOS'),
+  cepOrigem: Deno.env.get('ME_CEP_ORIGEM'), contato: Deno.env.get('ME_CONTATO'),
+  servicos: servicos.length ? servicos : Deno.env.get('ME_SERVICOS'),
 });
 
 Deno.serve(async (req) => {
@@ -16,15 +18,19 @@ Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response(null, { headers: cab });
   if (req.method !== 'POST') return resposta(405, { erro: 'Use POST.' }, cab);
   try {
-    const { cep, itens, cupom, email } = await req.json();
+    const { cep, itens, cupom, email, opcoes } = await req.json();
     const c = soDig(cep);
     if (c.length !== 8) return resposta(400, { erro: 'O CEP precisa ter 8 números.' }, cab);
     const { data: orc, error } = await sb.rpc('orcar_carrinho', { p_itens: itens, p_cupom: cupom || null, p_email: email || null });
     if (error) return resposta(400, { erro: error.message }, cab);
-    const cot = await cotar(c, orc, cfg());
+    const env = await lerConfigEnvio(sb);
+    const extras = opcoesPermitidas(opcoes, env.opcionais);
+    const cot = await cotar(c, orc, cfg(env.servicos), fetch, extras);
     if (cot.erro) return resposta(422, { erro: cot.erro }, cab);
     return resposta(200, {
       opcoes: cot.opcoes, estimativa: cot.estimativa,
+      opcionais: cot.estimativa ? { aviso: false, mao_propria: false } : env.opcionais,
+      extras: cot.estimativa ? { aviso: false, mao_propria: false } : extras,
       subtotal: orc.subtotal, desconto: orc.desconto, base: orc.base, cupom: orc.cupom,
       gratis: orc.gratis, frete_gratis_acima: orc.frete_gratis_acima,
     }, cab);
