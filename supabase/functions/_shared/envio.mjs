@@ -166,3 +166,25 @@ export async function assinaturaMEValida(segredo, corpoCru, cabecalho) {
   };
   return igual(recebido, b64) || igual(recebido.toLowerCase(), hex);
 }
+
+// ---------------------------------------------------------------- aviso (webhook)
+// Quando o "data" não traz status, vale o nome do evento.
+const EVENTO_ME = {
+  'order.created': 'carrinho', 'order.pending': 'carrinho', 'order.released': 'paga', 'order.generated': 'gerada',
+  'order.posted': 'postada', 'order.delivered': 'entregue', 'order.undelivered': 'nao_entregue',
+  'order.cancelled': 'cancelada', 'order.canceled': 'cancelada', 'order.expired': 'expirada',
+};
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+// aplicar(meId, status, rastreio, rastreioUrl, bruto). Assinatura conferida: sempre
+// 200 (o Melhor Envio reenvia o que não recebe 200), salvo erro do banco, que sobe.
+export async function processarAviso(corpoCru, cabecalho, segredo, aplicar) {
+  if (!(await assinaturaMEValida(segredo, corpoCru, cabecalho))) return { status: 401, corpo: { erro: 'Assinatura inválida.' } };
+  let av;
+  try { av = JSON.parse(corpoCru); } catch { return { status: 200, corpo: { ok: false, ignorado: 'corpo não é JSON' } }; }
+  const d = lerEnvioME(av?.data || {});
+  const status = d.status || EVENTO_ME[String(av?.event || '').toLowerCase()] || null;
+  if (!UUID.test(d.meId) || !status) return { status: 200, corpo: { ok: true, ignorado: String(av?.event || 'sem evento') } };
+  await aplicar(d.meId, status, d.rastreio, d.rastreioUrl, av);
+  return { status: 200, corpo: { ok: true } };
+}

@@ -263,6 +263,21 @@ await esperaErro('dono logado não lê os dados pelo atalho do servidor', () => 
 await esperaErro('visitante não registra etiqueta', () => AN(`select envio_registrar(${pe4.id}, gen_random_uuid(), '', 1, '', 1)`), 'permission denied');
 await esperaErro('dono logado não aplica aviso pela API', () => D(`select envio_aplicar('${ME4}', 'entregue', '', '', 'painel', '{}')`), 'permission denied');
 
+console.log('Rastreio automático (cron):');
+const semGatilho = async (sql) => { await q('set session_replication_role = replica'); try { await q(sql); } finally { await q('set session_replication_role = origin'); } };
+const paraConferir = async () => (await S(`select envio_para_conferir(50) d`))[0].d || [];
+await semGatilho(`update envios set atualizado_em = now() - interval '1 hour', conferido_em = null where me_id='${ME4}'`);
+await espera('etiqueta paga parada há 1 h entra na conferência', paraConferir, r => r.some(e => e.me_id === ME4 && e.status === 'paga') || JSON.stringify(r));
+await espera('conferida agora: não volta na próxima rodada (25 min)', paraConferir, r => !r.some(e => e.me_id === ME4) || JSON.stringify(r));
+await semGatilho(`update envios set conferido_em = now() - interval '26 minutes' where me_id='${ME4}'`);
+await espera('passados 25 min volta', paraConferir, r => r.some(e => e.me_id === ME4) || JSON.stringify(r));
+await semGatilho(`update envios set conferido_em = null, atualizado_em = now() where me_id='${ME4}'`);
+await espera('mexida há pouco não entra', paraConferir, r => !r.some(e => e.me_id === ME4) || JSON.stringify(r));
+await semGatilho(`update envios set conferido_em = null, atualizado_em = now() - interval '1 hour' where status in ('carrinho', 'cancelada', 'entregue')`);
+await espera('aviso repetido sem novidade não renova a data da etiqueta', async () => { await semGatilho(`update envios set atualizado_em = now() - interval '2 hours' where me_id='${ME4}'`); await S(`select envio_aplicar('${ME4}', 'paga', '', '', 'cron', '{}')`); return q(`select atualizado_em < now() - interval '1 hour' velho from envios where me_id='${ME4}'`); }, r => r[0].velho === true || JSON.stringify(r));
+await espera('carrinho, cancelada e entregue nunca entram', paraConferir, r => !r.some(e => ['carrinho', 'cancelada', 'entregue'].includes(e.status)) || JSON.stringify(r));
+await esperaErro('visitante não pede a lista do cron', () => AN(`select envio_para_conferir(50)`), 'permission denied');
+
 console.log('Permissões de função:');
 await espera('nenhuma função do public executável por anon', () => q(`select p.proname from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname in ('public','privado') and has_function_privilege('anon', p.oid, 'EXECUTE') and p.proname not in ('e_admin', 'status_pedido_site', 'conta_entrar', 'conta_dados', 'conta_sair')`), r => r.length === 0 || r.map(x => x.proname).join(','));
 await espera('RLS ligada em todas as tabelas do public', () => q(`select relname from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='public' and c.relkind='r' and not c.relrowsecurity`), r => r.length === 0 || r.map(x => x.relname).join(','));

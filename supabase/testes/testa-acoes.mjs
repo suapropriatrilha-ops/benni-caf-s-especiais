@@ -1,6 +1,8 @@
 // Testa as ações do painel sobre etiquetas (supabase/functions/_shared/envio-acoes.mjs)
 // com Melhor Envio e banco simulados. Uso: cd supabase/testes && npm test
-import { agencias, cancelarEtiquetas, conferirPagamento, gerarEtiquetas, pagarEtiquetas, imprimirEtiquetas, linkCarrinho, saldo, servicos } from '../functions/_shared/envio-acoes.mjs';
+import { createHmac } from 'node:crypto';
+import { processarAviso } from '../functions/_shared/envio.mjs';
+import { agencias, atualizarEnvios, cancelarEtiquetas, conferirPagamento, gerarEtiquetas, pagarEtiquetas, imprimirEtiquetas, linkCarrinho, saldo, servicos } from '../functions/_shared/envio-acoes.mjs';
 
 let ok = 0, falhas = 0;
 const confere = (n, c, info) => { if (c) { ok++; console.log('  ✓', n); } else { falhas++; console.log('  ✗', n, info !== undefined ? '→ ' + JSON.stringify(info).slice(0, 400) : ''); } };
@@ -173,6 +175,49 @@ const carr = (id, meId, preco, extra = {}) => ped(id, { envio: { me_id: meId, st
   confere('etiqueta que já estava paga: responde pago, sem erro', r.pago === true, r);
   const sem = await pagarEtiquetas([1037], { me, db: bancoFalso([]), cfg: {} });
   confere('sem etiqueta no carrinho: erro com o motivo', sem.pago === false && /Gere a etiqueta/.test(sem.erro), sem);
+}
+
+console.log('Aviso do Melhor Envio (webhook) e rodada do cron:');
+{
+  const SEG = 'segredo-do-app';
+  const assina = (c) => createHmac('sha256', SEG).update(c).digest('base64');
+  const chamadas = []; const aplicar = async (...a) => { chamadas.push(a); return null; };
+  const corpo = JSON.stringify({ event: 'order.posted', data: { id: 'aaaaaaaa-0000-0000-0000-000000000001', protocol: 'ORD-1', status: 'posted', tracking: 'QB1BR', tracking_url: 'https://rastreio/QB1BR' } });
+  const errado = await processarAviso(corpo, 'assinatura-falsa', SEG, aplicar);
+  confere('assinatura errada: 401 e nada aplicado', errado.status === 401 && chamadas.length === 0, errado);
+  const semSeg = await processarAviso(corpo, assina(corpo), '', aplicar);
+  confere('sem o segredo do app no servidor: recusa tudo', semSeg.status === 401 && chamadas.length === 0, semSeg);
+  const certo = await processarAviso(corpo, assina(corpo), SEG, aplicar);
+  confere('order.posted com rastreio: aplica postada com QB1BR', certo.status === 200 && chamadas.length === 1 && chamadas[0][0] === 'aaaaaaaa-0000-0000-0000-000000000001' && chamadas[0][1] === 'postada' && chamadas[0][2] === 'QB1BR' && chamadas[0][3] === 'https://rastreio/QB1BR', chamadas);
+  const soEvento = JSON.stringify({ event: 'order.delivered', data: { id: 'aaaaaaaa-0000-0000-0000-000000000002' } });
+  await processarAviso(soEvento, assina(soEvento), SEG, aplicar);
+  confere('sem status no data: usa o nome do evento', chamadas[1] && chamadas[1][1] === 'entregue', chamadas[1]);
+  const pausa = JSON.stringify({ event: 'order.paused', data: { id: 'aaaaaaaa-0000-0000-0000-000000000003', status: 'paused' } });
+  const rp = await processarAviso(pausa, assina(pausa), SEG, aplicar);
+  confere('evento que o site não acompanha: 200 sem aplicar', rp.status === 200 && chamadas.length === 2, rp);
+  const lixo = 'não é json';
+  const rl = await processarAviso(lixo, assina(lixo), SEG, aplicar);
+  confere('corpo que não é JSON (assinado): 200 sem aplicar, para não reenviar', rl.status === 200 && chamadas.length === 2, rl);
+  const idRuim = JSON.stringify({ event: 'order.posted', data: { id: '123', status: 'posted' } });
+  const ri = await processarAviso(idRuim, assina(idRuim), SEG, aplicar);
+  confere('id que não é de etiqueta: 200 sem aplicar', ri.status === 200 && chamadas.length === 2, ri);
+}
+{
+  const lista = [{ me_id: 'u-1', status: 'gerada', rastreio: '' }, { me_id: 'u-2', status: 'paga', rastreio: '' }, { me_id: 'u-3', status: 'postada', rastreio: '' }];
+  const apl = [];
+  const db = { paraConferir: async () => lista, aplicar: async (m, st, r) => { apl.push({ m, st, r }); return {}; } };
+  const { me } = meFalso({ 'POST /api/v2/me/shipment/tracking': (c) => Object.fromEntries(c.orders.map((id) => [id, id === 'u-1' ? { id, status: 'delivered', tracking: 'QB9BR' } : id === 'u-3' ? { id, status: 'posted', tracking: 'QB3BR' } : { id, status: 'released', tracking: null }])) });
+  const r = await atualizarEnvios({ me, db });
+  confere('cron: gerada que o Melhor Envio diz entregue vira entregue', apl.some((x) => x.m === 'u-1' && x.st === 'entregue' && x.r === 'QB9BR'), apl);
+  confere('cron: postada que ganhou rastreio reaplica para gravar o código', apl.some((x) => x.m === 'u-3' && x.st === 'postada' && x.r === 'QB3BR'), apl);
+  confere('cron: sem novidade não aplica', !apl.some((x) => x.m === 'u-2') && r.conferidos === 3 && r.mudaram === 2, { apl, r });
+  const muitos = Array.from({ length: 120 }, (_, i) => ({ me_id: 'm' + i, status: 'paga', rastreio: '' }));
+  const m2 = meFalso({ 'POST /api/v2/me/shipment/tracking': {} });
+  await atualizarEnvios({ me: m2.me, db: { paraConferir: async () => muitos, aplicar: async () => ({}) } });
+  confere('cron: pergunta em lotes de 50', m2.chamadas.length === 3 && m2.chamadas[0].corpo.orders.length === 50 && m2.chamadas[2].corpo.orders.length === 20, m2.chamadas.map((c) => c.corpo.orders.length));
+  const m3 = meFalso({ 'POST /api/v2/me/shipment/tracking': { ok: false, status: 500, erro: 'fora do ar' } });
+  const r3 = await atualizarEnvios({ me: m3.me, db: { paraConferir: async () => lista, aplicar: async () => ({}) } });
+  confere('cron: Melhor Envio fora do ar volta o erro sem quebrar', r3.mudaram === 0 && r3.erros[0] === 'fora do ar', r3);
 }
 
 console.log(`\n${ok} ok · ${falhas} falha(s)`);

@@ -431,3 +431,9 @@ verify_jwt = false
 
 [functions.envios]
 verify_jwt = false
+
+[functions.me-webhook]
+verify_jwt = false
+
+[functions.envios-atualizar]
+verify_jwt = false

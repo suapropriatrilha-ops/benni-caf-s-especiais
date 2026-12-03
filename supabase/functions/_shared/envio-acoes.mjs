@@ -6,7 +6,7 @@
 //   deps.cfg: { remetente, ambiente }
 // Cada pedido volta com { pedido, ok, ... } ou { pedido, ok: false, erro }: um com
 // problema não derruba os outros.
-import { corpoCarrinho, meBase, montarProdutos, volumesDoServico } from './envio.mjs';
+import { corpoCarrinho, lerEnvioME, meBase, montarProdutos, volumesDoServico } from './envio.mjs';
 
 const soDig = (t) => String(t ?? '').replace(/\D/g, '');
 const remetentePronto = (r) => !!(r && soDig(r.cep).length === 8 && [11, 14].includes(soDig(r.documento).length) && r.rua && r.cidade);
@@ -208,3 +208,27 @@ export async function saldo(deps) {
 }
 
 export const linkCarrinho = (ambiente) => `${meBase(ambiente)}/carrinho`;
+
+// ---------------------------------------------------------------- rodada do cron
+// deps.db.paraConferir() → [{ me_id, status, rastreio }] (já marcados como conferidos no banco)
+export async function atualizarEnvios(deps) {
+  const lista = await deps.db.paraConferir();
+  let mudaram = 0;
+  const erros = [];
+  for (let i = 0; i < lista.length; i += 50) {
+    const lote = lista.slice(i, i + 50);
+    const t = await deps.me('POST', '/api/v2/me/shipment/tracking', { orders: lote.map((e) => e.me_id) });
+    if (!t.ok) { erros.push(t.erro); continue; }
+    for (const e of lote) {
+      const info = t.dados?.[e.me_id];
+      if (!info) continue;
+      const d = lerEnvioME({ ...info, id: e.me_id });
+      if (!d.status) continue;
+      const rastreioNovo = d.rastreio && d.rastreio.toUpperCase() !== String(e.rastreio || '').toUpperCase();
+      if (d.status === e.status && !rastreioNovo) continue;
+      await deps.db.aplicar(e.me_id, d.status, d.rastreio, d.rastreioUrl, 'cron', info);
+      mudaram++;
+    }
+  }
+  return { conferidos: lista.length, mudaram, erros };
+}
