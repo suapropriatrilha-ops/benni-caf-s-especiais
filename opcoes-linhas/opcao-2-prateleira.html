@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Linhas · Opção 2 · Prateleira · Benni</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rethink+Sans:wght@400;500;600;700;800&display=swap">
+<style>
+/* Ideia: a primeira coisa que a pessoa vê é a linha inteira, como numa prateleira de loja:
+   nove pacotes kraft com a etiqueta colorida de cada perfil, agrupados nas três linhas.
+   Embaixo de cada grupo, o que aquela linha é. Tocar num pacote mostra o perfil. */
+:root{--parede:#DDE4E0;--tinta:#1F2420;--tinta2:#525C55;--madeira:#8A5B37;--madeira2:#6E4527;--kraft:#C59B68;--kraft2:#B0844F;--branco:#FBF9F4}
+*{box-sizing:border-box}
+body{margin:0;background:var(--parede);color:var(--tinta);font-family:"Rethink Sans",system-ui,sans-serif;font-size:17px;line-height:1.5}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--tinta);outline-offset:3px}
+.wrap{max-width:1220px;margin:0 auto;padding:0 24px}
+header{display:flex;justify-content:space-between;align-items:center;padding:18px 0}
+header img{height:78px;display:block}
+nav{display:flex;gap:24px;font-weight:600}nav a{text-decoration:none}nav a:hover{text-decoration:underline;text-underline-offset:4px}
+.intro{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:end;padding:14px 0 34px}
+h1{margin:0;font-weight:800;font-size:clamp(2.3rem,4.6vw,3.7rem);line-height:1;letter-spacing:-.025em;max-width:14ch}
+.intro p{margin:0;font-size:1.12rem;color:var(--tinta2);max-width:44ch}
+
+.estante{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;position:relative}
+.grupo .pacs{display:flex;justify-content:center;align-items:flex-end;gap:10px;height:250px;padding:0 6px}
+.prat{height:16px;background:linear-gradient(180deg,var(--madeira) 0 70%,var(--madeira2) 70%);border-radius:2px;box-shadow:0 14px 18px -12px rgba(40,25,10,.6)}
+.pac{all:unset;cursor:pointer;width:30%;max-width:118px;height:210px;position:relative;border-radius:8px 8px 4px 4px;background:linear-gradient(90deg,var(--kraft2),var(--kraft) 18%,var(--kraft) 82%,var(--kraft2));box-shadow:inset 0 14px 0 rgba(0,0,0,.07);transition:transform .25s ease}
+.pac:hover,.pac[aria-pressed="true"]{transform:translateY(-10px)}
+.pac:focus-visible{outline:3px solid var(--tinta);outline-offset:4px}
+.pac .etq{position:absolute;left:50%;top:-22px;transform:translateX(-50%);width:70%;padding:6px 4px 7px;text-align:center;border-radius:2px;box-shadow:0 2px 0 rgba(0,0,0,.12)}
+.pac .etq b{display:block;font-size:2rem;line-height:1;font-weight:800}
+.pac .etq small{display:block;font-size:.66rem;font-weight:700;line-height:1.15;margin-top:2px}
+.pac .tri{position:absolute;left:50%;top:92px;transform:translateX(-50%);width:44%;opacity:.75}
+.pac.fora{background:transparent;box-shadow:none;border:2px dashed rgba(31,36,32,.4)}
+.pac.fora .etq{opacity:.75}
+.pac.fora .tri{opacity:.25}
+.grupo h2{margin:18px 0 4px;font-size:1.6rem;font-weight:800;letter-spacing:-.01em;display:flex;align-items:center;gap:10px}
+.grupo h2 i{width:16px;height:16px;border-radius:3px;display:inline-block;border:1.5px solid var(--tinta)}
+.grupo p{margin:0;color:var(--tinta2);max-width:38ch}
+
+.detalhe{margin:34px 0 0;background:var(--branco);border-radius:14px;padding:22px 26px;display:grid;grid-template-columns:auto 1fr auto;gap:22px;align-items:center;min-height:104px}
+.detalhe .n{font-size:3.6rem;font-weight:800;line-height:.9;width:76px;height:76px;display:grid;place-items:center;border-radius:6px}
+.detalhe h3{margin:0;font-size:1.3rem}
+.detalhe p{margin:2px 0 0;color:var(--tinta2)}
+.btn{display:inline-block;padding:13px 20px;border-radius:999px;background:var(--tinta);color:var(--branco);font-weight:700;text-decoration:none;white-space:nowrap}
+.btn.claro{background:transparent;color:var(--tinta);box-shadow:inset 0 0 0 2px var(--tinta)}
+
+.tamanhos{display:grid;grid-template-columns:1fr 1.6fr;gap:48px;align-items:center;padding:80px 0 30px}
+.tamanhos h2,.drip h2{margin:0 0 8px;font-size:clamp(1.8rem,3.4vw,2.5rem);font-weight:800;letter-spacing:-.02em;line-height:1.05}
+.tamanhos p{margin:0;color:var(--tinta2)}
+.tam{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;align-items:end}
+.tam div{text-align:center}
+.tam .s{margin:0 auto 12px;border-radius:8px 8px 4px 4px;background:linear-gradient(90deg,var(--kraft2),var(--kraft) 18%,var(--kraft) 82%,var(--kraft2));display:grid;place-items:center}
+.tam .s b{background:var(--branco);padding:6px 10px;border-radius:3px;font-size:.95rem}
+.tam strong{display:block}
+.tam span{color:var(--tinta2);font-size:.92rem}
+.drip{display:grid;grid-template-columns:1.3fr 1fr;gap:40px;align-items:center;background:var(--tinta);color:var(--branco);border-radius:18px;padding:40px;margin:40px 0}
+.drip p{margin:0;color:#c9d0cb}
+.drip .acoes{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.drip .btn{background:var(--branco);color:var(--tinta)}
+.drip .btn.claro{background:transparent;color:var(--branco);box-shadow:inset 0 0 0 2px var(--branco)}
+.fecho{text-align:center;padding:30px 0 50px}
+.fecho p{font-size:clamp(1.5rem,3vw,2.2rem);font-weight:700;letter-spacing:-.01em;margin:0 auto;max-width:28ch;line-height:1.15}
+.fecho span{display:block;margin-top:10px;color:var(--tinta2)}
+footer{border-top:1px solid #b9c3bd;padding:22px 0 36px;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;font-size:.9rem;color:var(--tinta2)}
+@media (max-width:900px){.intro,.estante,.tamanhos,.drip{grid-template-columns:1fr}.detalhe{grid-template-columns:auto 1fr}.detalhe .btn{grid-column:1/-1;justify-self:start}.drip .acoes{justify-content:flex-start}nav{display:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><a href="#" aria-label="Benni, página inicial"><img src="logo.svg" alt="Benni Café Especial"></a><nav id="nav" aria-label="Principal"></nav></header>
+  <section class="intro"><h1 id="titulo"></h1><p id="intro"></p></section>
+  <section class="estante" id="estante" aria-label="As três linhas"></section>
+  <div class="detalhe" id="detalhe" aria-live="polite"></div>
+
+  <section class="tamanhos">
+    <div><h2>Do tamanho que você precisa</h2><p id="tam-txt"></p></div>
+    <div class="tam" id="tam"></div>
+  </section>
+  <section class="drip"><div><h2>Drip Coffee</h2><p id="drip-txt"></p></div>
+    <div class="acoes"><a class="btn" href="https://bennicafe.com.br/#/cafe/kit-drip">Kit com as três linhas</a><a class="btn claro" href="https://bennicafe.com.br/#/cafe/drip">Sachê avulso</a></div></section>
+  <section class="fecho"><p id="frase"></p><span id="assin"></span></section>
+  <footer><span>Benni Café Especial · CNPJ 70.124.797/0001-14</span><span><a href="https://wa.me/5511961942708">WhatsApp (11) 96194-2708</a> · <a href="mailto:contato@bennicafe.com.br">contato@bennicafe.com.br</a></span></footer>
+</div>
+<script src="linhas.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+$('nav').innerHTML=NAV;$('titulo').textContent=INTRO.titulo;$('intro').textContent=INTRO.texto;
+const tri=`<svg class="tri" viewBox="0 0 100 90" aria-hidden="true"><path d="M6 8 L94 8 L50 84 Z M22 36 L78 36" fill="none" stroke="#2a2016" stroke-width="5" stroke-linejoin="round"/></svg>`;
+$('estante').innerHTML=LINHAS.map(L=>`<div class="grupo"><div class="pacs">${L.perfis.map(p=>`<button type="button" class="pac${p.venda?'':' fora'}" data-n="${p.n}" aria-pressed="false" aria-label="Nº ${p.n}, ${p.nome}"><span class="etq" style="background:${L.cor}"><b>${p.n}</b><small>${L.nome}</small></span>${tri}</button>`).join('')}</div><div class="prat"></div>
+  <h2><i style="background:${L.cor}"></i>${L.nome}</h2><p>${L.texto}</p></div>`).join('');
+const todos=LINHAS.flatMap(L=>L.perfis.map(p=>({...p,L})));
+function mostra(n){const p=todos.find(x=>x.n===n);
+  document.querySelectorAll('.pac').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.n===n)));
+  $('detalhe').innerHTML=`<span class="n" style="background:${p.L.cor}">${p.n}</span><div><h3>${p.L.nome} · ${p.nome}</h3><p>${p.detalhe?p.detalhe.charAt(0).toUpperCase()+p.detalhe.slice(1)+'. ':''}${statusPerfil(p)}${p.venda?', ou de 50 g a 600 g':''}.</p></div>${p.venda?`<a class="btn" href="${linkCafe(p.id)}">Ver o Nº ${p.n}</a>`:`<a class="btn claro" href="https://bennicafe.com.br/#/cafes">Ver os que já estão à venda</a>`}`}
+$('estante').addEventListener('click',e=>{const b=e.target.closest('.pac');if(b)mostra(+b.dataset.n)});
+$('tam-txt').textContent=TAMANHOS.texto;
+$('tam').innerHTML=TAMANHOS.faixas.map((f,i)=>`<div><div class="s" style="width:${96+i*22}px;height:${110+i*40}px"><b>${f.pesos.replace(' ou ',' ou ')}</b></div><strong>${f.pesos}</strong><span>${f.para}</span></div>`).join('');
+$('drip-txt').textContent=DRIP.texto+` Porção individual de 10 g, ${brl(DRIP.preco)} o sachê. O kit traz 3 de cada linha por ${brl(KIT.preco)}.`;
+$('frase').textContent=FECHO.frase;$('assin').textContent=FECHO.assinatura;
+mostra(4);
+</script>
+</body>
+</html>

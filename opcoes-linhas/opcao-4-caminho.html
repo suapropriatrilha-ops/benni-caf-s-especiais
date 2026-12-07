@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Linhas · Opção 4 · Caminho · Benni</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600;7..72,700&family=Karla:wght@400;500;700&display=swap">
+<style>
+/* Ideia: os números da Benni contam um caminho, do café mais tradicional (1) ao mais
+   complexo (9). A página abre com esse caminho numa faixa só, do branco ao laranja e ao
+   verde, com os nove perfis em ordem. A pessoa se localiza: "eu sou do começo ou do fim?" */
+:root{--tinta:#2A1E15;--tinta2:#6A5848;--fundo:#FFFFFF;--branco:#F6F3EC;--laranja:#F5862A;--verde:#8FD05F}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fundo);color:var(--tinta);font-family:Karla,system-ui,sans-serif;font-size:17px;line-height:1.55}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--tinta);outline-offset:3px}
+.wrap{max-width:1220px;margin:0 auto;padding:0 24px}
+h1,h2,h3{font-family:Literata,Georgia,serif;font-weight:600;letter-spacing:-.015em}
+header{display:flex;justify-content:space-between;align-items:center;padding:18px 0}
+header img{height:76px;display:block}
+nav{display:flex;gap:24px;font-weight:700}nav a{text-decoration:none}nav a:hover{text-decoration:underline;text-underline-offset:4px}
+.intro{text-align:center;padding:26px 0 40px}
+h1{font-size:clamp(2.3rem,5vw,3.8rem);line-height:1.02;margin:0 auto 14px;max-width:16ch}
+.intro p{margin:0 auto;max-width:52ch;color:var(--tinta2);font-size:1.12rem}
+
+.caminho{position:relative;padding:0 0 10px}
+.extremos{display:flex;justify-content:space-between;font-weight:700;font-size:.92rem;color:var(--tinta2);padding:0 6px 10px}
+.faixa{display:grid;grid-template-columns:repeat(9,1fr);border-radius:999px;background:linear-gradient(90deg,#FBF8F1 0%,#F1E7D6 22%,#F9B47A 38%,#F5862A 55%,#C9DB8A 70%,#8FD05F 86%,#6DB43F 100%);padding:10px;gap:6px;box-shadow:inset 0 0 0 1.5px rgba(42,30,21,.18)}
+.ponto{display:grid;place-items:center;aspect-ratio:1;border-radius:50%;background:var(--fundo);font-family:Literata;font-weight:700;font-size:clamp(1.3rem,2.8vw,2.3rem);text-decoration:none;border:2px solid var(--tinta);transition:transform .2s}
+a.ponto:hover{transform:scale(1.08)}
+.ponto.fora{background:transparent;border-style:dashed;color:rgba(42,30,21,.55)}
+.rotulos{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:14px;text-align:center}
+.rotulos div{border-top:2px solid var(--tinta);margin:0 10px;padding-top:10px}
+.rotulos b{font-family:Literata;font-size:1.35rem;display:block}
+.rotulos span{color:var(--tinta2);font-size:.92rem}
+
+.linhas{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;padding:60px 0}
+.lin{border-radius:16px;padding:26px 24px 22px;display:flex;flex-direction:column}
+.lin h2{margin:0;font-size:1.9rem}
+.lin .nums{font-weight:700;margin:2px 0 12px;opacity:.75}
+.lin>p{margin:0 0 18px}
+.lin ol{list-style:none;margin:auto 0 0;padding:0;display:grid;gap:8px}
+.lin li a,.lin li div{display:grid;grid-template-columns:40px 1fr;gap:10px;align-items:start;text-decoration:none;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.62)}
+.lin li a:hover{background:#fff}
+.lin li b{font-family:Literata;font-size:1.7rem;line-height:1}
+.lin li strong{display:block;line-height:1.25}
+.lin li small{display:block;font-size:.86rem;line-height:1.35;margin-top:2px}
+.lin li .fora{background:transparent;border:1.5px dashed rgba(42,30,21,.4)}
+
+.tam{padding:10px 0 60px}
+.tam h2,.drip h2{font-size:clamp(1.8rem,3.4vw,2.6rem);margin:0 0 8px;line-height:1.05}
+.tam>p{margin:0 0 28px;color:var(--tinta2);max-width:52ch}
+.regua{position:relative;height:46px;border-bottom:2px solid var(--tinta);background:repeating-linear-gradient(90deg,var(--tinta) 0 2px,transparent 2px calc(100%/11)) bottom/100% 14px no-repeat}
+.regua span{position:absolute;bottom:-28px;transform:translateX(-50%);font-size:.85rem;font-weight:700;white-space:nowrap}.regua span:last-child{transform:translateX(-100%)}
+.segs{display:grid;grid-template-columns:2fr 4fr 5fr;margin-top:40px;gap:8px}
+.segs div{border-radius:10px;padding:14px 16px;background:#F3EDE3}
+.segs b{display:block;font-family:Literata;font-size:1.25rem}
+.segs span{font-size:.92rem;color:var(--tinta2)}
+.drip{display:grid;grid-template-columns:1.3fr 1fr;gap:40px;align-items:center;border-top:2px solid var(--tinta);padding:44px 0}
+.drip p{margin:0;color:var(--tinta2)}
+.btn{display:inline-block;padding:14px 22px;border-radius:999px;background:var(--tinta);color:#fff;font-weight:700;text-decoration:none}
+.btn.claro{background:transparent;color:var(--tinta);box-shadow:inset 0 0 0 2px var(--tinta)}
+.acoes{display:flex;gap:10px;flex-wrap:wrap}
+.fecho{background:var(--tinta);color:#F6EFE4;text-align:center;padding:56px 24px}
+.fecho p{font-family:Literata;font-size:clamp(1.6rem,3.4vw,2.5rem);margin:0 auto;max-width:24ch;line-height:1.15}
+.fecho span{display:block;margin-top:12px;opacity:.8}
+footer{padding:22px 0 34px;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;font-size:.9rem;color:var(--tinta2)}
+@media (max-width:900px){.linhas,.drip{grid-template-columns:1fr}.rotulos span{display:none}nav{display:none}.segs{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><a href="#" aria-label="Benni, página inicial"><img src="logo.svg" alt="Benni Café Especial"></a><nav id="nav" aria-label="Principal"></nav></header>
+  <section class="intro"><h1 id="titulo"></h1><p id="intro"></p></section>
+  <section class="caminho" aria-label="Os nove perfis em ordem">
+    <div class="extremos"><span>Mais tradicional</span><span>Mais complexo</span></div>
+    <div class="faixa" id="faixa"></div>
+    <div class="rotulos" id="rotulos"></div>
+  </section>
+  <section class="linhas" id="linhas"></section>
+  <section class="tam"><h2>Escolha quanto levar</h2><p id="tam-txt"></p>
+    <div class="regua" aria-hidden="true" id="regua"></div><div class="segs" id="segs"></div></section>
+</div>
+<div class="wrap"><section class="drip"><div><h2>Drip Coffee</h2><p id="drip-txt"></p></div><div class="acoes"><a class="btn" href="https://bennicafe.com.br/#/cafe/kit-drip">Kit com as três linhas</a><a class="btn claro" href="https://bennicafe.com.br/#/cafe/drip">Sachê avulso</a></div></section></div>
+<section class="fecho"><p id="frase"></p><span id="assin"></span></section>
+<div class="wrap"><footer><span>Benni Café Especial · CNPJ 70.124.797/0001-14</span><span><a href="https://wa.me/5511961942708">WhatsApp (11) 96194-2708</a> · <a href="mailto:contato@bennicafe.com.br">contato@bennicafe.com.br</a></span></footer></div>
+<script src="linhas.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+$('nav').innerHTML=NAV;$('titulo').textContent=INTRO.titulo;$('intro').textContent=INTRO.texto;
+const todos=LINHAS.flatMap(L=>L.perfis.map(p=>({...p,L})));
+$('faixa').innerHTML=todos.map(p=>p.venda?`<a class="ponto" href="${linkCafe(p.id)}" aria-label="Nº ${p.n}, ${p.L.nome}, ${p.nome}">${p.n}</a>`:`<span class="ponto fora" aria-label="Nº ${p.n}, ${p.breve?'em breve':'em estudo'}">${p.n}</span>`).join('');
+$('rotulos').innerHTML=LINHAS.map(L=>`<div><b>${L.nome}</b><span>Perfis ${L.numeros}</span></div>`).join('');
+$('linhas').innerHTML=LINHAS.map(L=>`<article class="lin" style="background:${L.suave}"><h2>${L.nome}</h2><div class="nums">Perfis ${L.numeros}</div><p>${L.texto}</p>
+  <ol>${L.perfis.map(p=>`<li>${perfilLink(p,`<b>${p.n}</b><span><strong>${p.nome}</strong>${p.detalhe?`<small>${p.detalhe}</small>`:''}<small>${statusPerfil(p)}</small></span>`)}</li>`).join('')}</ol></article>`).join('');
+$('tam-txt').textContent=TAMANHOS.texto+' De 50 g a 600 g, em grão ou moído.';
+$('regua').innerHTML=[50,100,200,300,400,500,600].map(g=>`<span style="left:${(g/600)*100}%">${g} g</span>`).join('');
+$('segs').innerHTML=TAMANHOS.faixas.map(f=>`<div><b>${f.pesos}</b><span>${f.para}</span></div>`).join('');
+$('drip-txt').textContent=`${DRIP.texto} Porção individual de 10 g, ${brl(DRIP.preco)} o sachê; o kit traz 3 de cada linha por ${brl(KIT.preco)}.`;
+$('frase').textContent=FECHO.frase;$('assin').textContent=FECHO.assinatura;
+</script>
+</body>
+</html>

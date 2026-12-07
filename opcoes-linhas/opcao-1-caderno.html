@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Linhas · Opção 1 · Caderno · Benni</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Courier+Prime:wght@400;700&display=swap">
+<style>
+/* Ideia: o material das linhas já tem uma voz (caderno, letra de mão, texto datilografado,
+   manchas de aquarela na cor de cada linha). Esta opção é ele mesmo, transformado em página:
+   mesma ordem, mesmo tom, só que clicável e legível no celular. */
+:root{--papel:#F4EBDB;--tinta:#2A221B;--tinta2:#5C4E40;--risco:#A8552B;--branco:#FBF8F2;--laranja:#F5862A;--verde:#8FD05F}
+*{box-sizing:border-box}
+body{margin:0;background:var(--papel);color:var(--tinta);font-family:"Courier Prime",ui-monospace,monospace;font-size:16.5px;line-height:1.55}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--risco);outline-offset:3px}
+.folha{max-width:1060px;margin:0 auto;padding:22px 28px 40px 64px;position:relative}
+.folha::before{content:"";position:absolute;left:16px;top:0;bottom:0;width:26px;background:radial-gradient(circle at 13px 19px,#F4EBDB 3px,#7a6c5d 4px,#7a6c5d 6px,transparent 7px) 0 0/26px 38px repeat-y;opacity:.6}
+.mao{font-family:Caveat,cursive;font-weight:700;line-height:1}
+nav{display:flex;justify-content:flex-end;gap:22px;font-weight:700;font-size:.92rem;padding-bottom:6px}
+nav a{text-decoration:none}nav a:hover{text-decoration:underline}
+.topo{display:grid;grid-template-columns:230px 1fr;gap:34px;align-items:center;padding:6px 0 30px}
+.topo img{width:100%;max-width:210px;display:block}
+.topo .div{border-left:2px solid var(--tinta);padding-left:30px}
+h1{font-size:clamp(2.6rem,5.4vw,3.6rem);margin:0 0 4px}
+.sub{height:4px;width:210px;background:var(--risco);border-radius:4px;transform:rotate(-1deg);margin:2px 0 16px}
+.topo p{margin:0;max-width:52ch}
+.linha{position:relative;display:grid;grid-template-columns:230px 1fr 1.25fr;gap:26px;align-items:center;padding:26px 30px;margin:0 -10px 18px;border-radius:30px 14px 26px 18px}
+.linha .nome{font-size:clamp(2.2rem,4vw,2.9rem)}
+.linha .nome small{display:block;font-size:.72em;margin-top:4px}
+.linha .nome .sub{width:120px;margin:8px 0 0}
+.linha .txt{border-left:2px solid var(--tinta);padding-left:20px;margin:0}
+.perfis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center}
+.perfil{text-decoration:none;display:block;padding:6px 4px;border-radius:12px}
+a.perfil:hover{background:rgba(255,255,255,.55)}
+.perfil .n{width:58px;height:58px;margin:0 auto 6px;border-radius:50%;display:grid;place-items:center;font-family:Caveat;font-weight:700;font-size:2.3rem;border:3px solid currentColor;background:var(--branco)}
+.perfil b{display:block;font-size:.95rem;line-height:1.25}
+.perfil span{display:block;font-size:.84rem;color:var(--tinta2);line-height:1.3;margin-top:2px}
+.perfil em{display:block;font-style:normal;font-size:.8rem;font-weight:700;margin-top:6px;text-decoration:underline;text-underline-offset:3px}
+.perfil.fora{opacity:.78}
+.perfil.fora em{text-decoration:none}
+.duas{display:grid;grid-template-columns:1.25fr 1fr;gap:0;border-top:2px dashed #b8a993;margin-top:30px;padding-top:26px}
+.duas>div{padding:0 26px}
+.duas>div+div{border-left:2px solid var(--tinta)}
+h2{font-size:clamp(2.1rem,3.6vw,2.7rem);margin:0 0 8px}
+.pacotes{display:flex;align-items:flex-end;gap:12px;margin-top:16px}
+.pac{background:linear-gradient(180deg,#C79E6B,#B88C58);color:var(--tinta);border-radius:6px 6px 3px 3px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:10px 8px 12px;text-align:center;flex:1;position:relative;box-shadow:inset 0 10px 0 rgba(0,0,0,.08)}
+.pac b{background:var(--branco);padding:6px 6px;border-radius:3px;font-size:.92rem;line-height:1.2;width:100%}
+.pac small{display:block;font-size:.76rem;margin-top:8px;line-height:1.25}
+.drip .selo{display:inline-block;background:#FCE7B9;border-radius:50%;width:96px;height:96px;display:grid;place-items:center;text-align:center;font-family:Caveat;font-weight:700;font-size:1.3rem;line-height:1;transform:rotate(-8deg);margin-top:14px}
+.drip .acoes{display:flex;gap:16px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.btn{display:inline-block;background:var(--tinta);color:var(--branco);padding:12px 18px;border-radius:999px;text-decoration:none;font-weight:700}
+.flex{display:grid;grid-template-columns:200px repeat(4,1fr);gap:0;align-items:center;border-top:2px solid var(--tinta);margin-top:30px;padding-top:22px}
+.flex>div{padding:4px 14px;text-align:center;font-size:.92rem}
+.flex>div+div{border-left:1.5px solid #b8a993}
+.flex h2{text-align:left;font-size:2.1rem}
+.fecho{margin:40px auto 0;text-align:center}
+.fecho .faixa{display:inline-block;background:#8a5a32;color:#FBF1E2;padding:16px 34px;border-radius:40px 12px 36px 14px;font-size:clamp(1.6rem,3.2vw,2.3rem);transform:rotate(-1.5deg)}
+.fecho p{font-size:2rem;margin:16px 0 0}
+footer{margin-top:40px;font-size:.85rem;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;color:var(--tinta2)}
+@media (max-width:860px){.folha{padding-left:28px}.folha::before{display:none}.topo,.linha,.duas,.flex{grid-template-columns:1fr}.topo .div,.linha .txt{border-left:0;padding-left:0}.duas>div{padding:0}.duas>div+div{border-left:0;margin-top:26px}.flex>div+div{border-left:0}.flex>div{text-align:left}nav{display:none}}
+</style>
+</head>
+<body>
+<div class="folha">
+  <nav id="nav" aria-label="Principal"></nav>
+  <header class="topo"><img src="logo.svg" alt="Benni Café Especial">
+    <div class="div"><h1 class="mao" id="titulo"></h1><div class="sub"></div><p id="intro"></p></div></header>
+  <main>
+    <section id="linhas" aria-label="Linhas de café"></section>
+    <section class="duas">
+      <div><h2 class="mao">Tamanhos de embalagem</h2><p id="tam-txt"></p><div class="pacotes" id="pacotes"></div></div>
+      <div class="drip"><h2 class="mao">Drip Coffee</h2><p id="drip-txt"></p><div class="acoes"><span class="selo">Porção<br>individual<br>10 g</span><div><a class="btn" href="https://bennicafe.com.br/#/cafe/drip">Comprar drip avulso</a><p style="margin:10px 0 0;font-size:.9rem">Ou prove as três linhas no <a href="https://bennicafe.com.br/#/cafe/kit-drip">kit degustação</a> (<span id="pk"></span>).</p></div></div></div>
+    </section>
+    <section class="flex" aria-label="Flexibilidade na compra"><h2 class="mao">Flexibilidade na compra</h2>
+      <div>Experimente em pequenas quantidades<br><b>50 g ou 100 g</b></div><div>Tenha seus favoritos no dia a dia<br><b>200 g ou 300 g</b></div><div>Garanta seu café preferido por mais tempo<br><b>400 g a 600 g</b></div><div>Opte pelo Drip Coffee para praticidade<br><b>10 g</b></div></section>
+    <section class="fecho"><span class="faixa mao" id="frase"></span><p class="mao" id="assin"></p></section>
+  </main>
+  <footer><span>Benni Café Especial · CNPJ 70.124.797/0001-14</span><span><a href="https://wa.me/5511961942708">WhatsApp (11) 96194-2708</a> · <a href="mailto:contato@bennicafe.com.br">contato@bennicafe.com.br</a></span></footer>
+</div>
+<script src="linhas.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+$('nav').innerHTML=NAV;$('titulo').textContent=INTRO.titulo;$('intro').textContent=INTRO.texto;
+const mancha=(c)=>`radial-gradient(120% 90% at 20% 40%,${c}cc 0%,${c}55 45%,transparent 75%),radial-gradient(90% 120% at 85% 60%,${c}88 0%,transparent 70%)`;
+$('linhas').innerHTML=LINHAS.map(L=>`<article class="linha" style="background:${L.k==='classicos'?'radial-gradient(120% 100% at 20% 40%,#fffdf8 0%,#fbf6ec 55%,transparent 80%)':mancha(L.k==='frutados'?'#F7A867':'#B6DE95')}">
+  <h2 class="nome mao">${L.nome}<small>(${L.numeros})</small><div class="sub"></div></h2>
+  <p class="txt">${L.texto}</p>
+  <div class="perfis">${L.perfis.map(p=>perfilLink(p,`<span class="n" style="color:${L.forte}">${p.n}</span><b>${p.nome}</b>${p.detalhe?`<span>${p.detalhe}</span>`:''}<em>${p.venda?'Ver o Nº '+p.n:(p.breve?'Em breve':'Em estudo')}</em>`,'perfil')).join('')}</div></article>`).join('');
+$('tam-txt').textContent=TAMANHOS.texto;
+$('pacotes').innerHTML=TAMANHOS.faixas.map((f,i)=>`<div class="pac" style="height:${130+i*40}px"><b>${f.pesos.replace(' ou ','<br>ou ').replace(' a ','<br>a ')}</b><small>${f.para}</small></div>`).join('');
+$('drip-txt').textContent=DRIP.texto;$('pk').textContent=brl(KIT.preco);
+$('frase').textContent=FECHO.frase;$('assin').textContent=FECHO.assinatura;
+</script>
+</body>
+</html>

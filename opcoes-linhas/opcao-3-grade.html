@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Linhas · Opção 3 · Grade · Benni</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap">
+<style>
+/* Ideia: três linhas × três perfis é literalmente uma grade. A página abre com ela inteira,
+   como um quadro de referência: cada linha numa faixa da sua cor, a descrição à esquerda e
+   os três números grandes à direita. Dá para entender a loja toda sem rolar. */
+:root{--tinta:#141414;--tinta2:#55524D;--fundo:#FFFFFF;--branco:#F6F3EC;--laranja:#F5862A;--verde:#8FD05F;--linha:#141414}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fundo);color:var(--tinta);font-family:"Schibsted Grotesk",system-ui,sans-serif;font-size:17px;line-height:1.5}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--tinta);outline-offset:-3px}
+.wrap{max-width:1280px;margin:0 auto;padding:0 24px}
+header{display:flex;justify-content:space-between;align-items:center;padding:16px 0}
+header img{height:72px;display:block}
+nav{display:flex;gap:24px;font-weight:600}nav a{text-decoration:none}nav a:hover{text-decoration:underline;text-underline-offset:4px}
+.cab{display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:end;padding:10px 0 22px;border-bottom:3px solid var(--linha)}
+h1{margin:0;font-weight:900;font-size:clamp(2.3rem,5vw,4rem);line-height:.95;letter-spacing:-.035em;max-width:13ch}
+.cab p{margin:0;max-width:46ch;color:var(--tinta2);font-size:1.08rem}
+.grade{border-bottom:3px solid var(--linha)}
+.fila{display:grid;grid-template-columns:minmax(260px,1.15fr) repeat(3,1fr);border-top:1px solid var(--linha)}
+.fila:first-child{border-top:0}
+.rot{padding:24px 24px 24px 0}
+.rot h2{margin:0;font-weight:900;font-size:clamp(1.7rem,2.8vw,2.4rem);line-height:1;letter-spacing:-.025em}
+.rot .nums{font-weight:700;opacity:.8;margin:4px 0 10px}
+.rot p{margin:0;font-size:.95rem;max-width:34ch}
+.cel{display:flex;flex-direction:column;padding:20px 22px 22px;border-left:1px solid var(--linha);text-decoration:none;min-height:230px;transition:background .2s}
+a.cel:hover{background:#fff}
+.cel .n{font-weight:900;font-size:clamp(4.4rem,8vw,7rem);line-height:.82;letter-spacing:-.06em}
+.cel b{display:block;font-size:1.12rem;margin-top:auto;line-height:1.2;padding-top:16px}
+.cel span{display:block;font-size:.9rem;line-height:1.35;margin-top:3px}
+.cel em{font-style:normal;font-weight:700;font-size:.88rem;margin-top:10px;display:block}
+a.cel em{text-decoration:underline;text-underline-offset:3px}
+.cel.fora{background-image:repeating-linear-gradient(135deg,rgba(0,0,0,.07) 0 2px,transparent 2px 12px)}
+.cel.fora .n{opacity:.4}
+
+.baixo{display:grid;grid-template-columns:minmax(260px,1.15fr) repeat(3,1fr) 1.15fr;border-bottom:3px solid var(--linha)}
+.baixo>div{padding:24px 22px;border-left:1px solid var(--linha)}
+.baixo>div:first-child{border-left:0;padding-left:0}
+.baixo h2{margin:0 0 6px;font-weight:900;font-size:1.7rem;letter-spacing:-.02em;line-height:1}
+.baixo p{margin:0;font-size:.95rem;color:var(--tinta2)}
+.baixo strong{display:block;font-weight:900;font-size:1.8rem;letter-spacing:-.03em;line-height:1.05;margin-bottom:6px}
+.baixo .drip{background:var(--tinta);color:#fff}
+.baixo .drip p{color:#cfcac2}
+.baixo .drip a{display:inline-block;margin-top:12px;font-weight:700}
+.fecho{display:flex;justify-content:space-between;align-items:end;gap:24px;flex-wrap:wrap;padding:40px 0}
+.fecho p{margin:0;font-weight:800;font-size:clamp(1.5rem,3vw,2.3rem);letter-spacing:-.02em;line-height:1.1;max-width:26ch}
+.btn{display:inline-block;padding:14px 22px;background:var(--tinta);color:#fff;font-weight:700;text-decoration:none}
+footer{border-top:1px solid #ddd;padding:20px 0 34px;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;font-size:.9rem;color:var(--tinta2)}
+@media (max-width:980px){.fila{grid-template-columns:repeat(3,1fr)}.rot{grid-column:1/-1;padding:22px 0 14px}.cel{min-height:190px}.fila .cel:nth-child(2){border-left:0}
+  .baixo{grid-template-columns:1fr}.baixo>div{border-left:0;border-top:1px solid var(--linha);padding-left:0}.baixo .drip{padding-left:22px}.cab{grid-template-columns:1fr}nav{display:none}}
+@media (max-width:560px){.cel{padding:14px 10px}.cel .n{font-size:3.6rem}.cel b{font-size:.98rem}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><a href="#" aria-label="Benni, página inicial"><img src="logo.svg" alt="Benni Café Especial"></a><nav id="nav" aria-label="Principal"></nav></header>
+  <section class="cab"><h1 id="titulo"></h1><p id="intro"></p></section>
+  <section class="grade" id="grade" aria-label="Três linhas, nove perfis"></section>
+  <section class="baixo" aria-label="Tamanhos e drip">
+    <div><h2>Tamanhos</h2><p id="tam-txt"></p></div>
+    <div id="t0"></div><div id="t1"></div><div id="t2"></div>
+    <div class="drip"><strong>Drip Coffee</strong><p id="drip-txt"></p><a href="https://bennicafe.com.br/#/cafe/kit-drip">Kit com as três linhas</a></div>
+  </section>
+  <section class="fecho"><p id="frase"></p><a class="btn" href="https://bennicafe.com.br/#/cafes">Escolher meu café</a></section>
+  <footer><span>Benni Café Especial · CNPJ 70.124.797/0001-14</span><span><a href="https://wa.me/5511961942708">WhatsApp (11) 96194-2708</a> · <a href="mailto:contato@bennicafe.com.br">contato@bennicafe.com.br</a></span></footer>
+</div>
+<script src="linhas.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+$('nav').innerHTML=NAV;$('titulo').textContent=INTRO.titulo;$('intro').textContent=INTRO.texto;
+$('grade').innerHTML=LINHAS.map(L=>`<div class="fila" style="background:${L.cor}"><div class="rot"><h2>${L.nome}</h2><div class="nums">Perfis ${L.numeros}</div><p>${L.texto}</p></div>
+  ${L.perfis.map(p=>perfilLink(p,`<span class="n">${p.n}</span><b>${p.nome}</b>${p.detalhe?`<span>${p.detalhe}</span>`:''}<em>${statusPerfil(p)}</em>`,'cel')).join('')}</div>`).join('');
+$('tam-txt').textContent=TAMANHOS.texto;
+TAMANHOS.faixas.forEach((f,i)=>$('t'+i).innerHTML=`<strong>${f.pesos}</strong><p>${f.para}.</p>`);
+$('drip-txt').textContent=`${DRIP.texto} Porção de 10 g, ${brl(DRIP.preco)}.`;
+$('frase').textContent=FECHO.frase;
+</script>
+</body>
+</html>

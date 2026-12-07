@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Linhas · Opção 6 · Cardápio · Benni</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800;900&family=Kalam:wght@400;700&display=swap">
+<style>
+/* Ideia: todo mundo sabe ler o quadro de giz de uma cafeteria. A linha da Benni vira esse
+   cardápio: três colunas, uma por linha, escritas a giz na cor da etiqueta (branco,
+   laranja, verde), com número, nome do perfil, o que esperar e o preço com pontilhado. */
+:root{--quadro:#232A24;--quadro2:#2B332C;--giz:#EDEBE4;--giz2:#B9BDB4;--laranja:#F7A35C;--verde:#A9DD80;--moldura:#6B4426;--fundo:#E9E2D6;--tinta:#231B14}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fundo);color:var(--tinta);font-family:Kalam,cursive;font-size:18px;line-height:1.45}
+a{color:inherit}
+:focus-visible{outline:3px dashed var(--laranja);outline-offset:3px}
+.wrap{max-width:1220px;margin:0 auto;padding:0 24px}
+header{display:flex;justify-content:space-between;align-items:center;padding:16px 0}
+header img{height:76px;display:block}
+nav{display:flex;gap:22px;font-family:"Big Shoulders Display";font-weight:800;font-size:1.15rem;letter-spacing:.02em}
+nav a{text-decoration:none}nav a:hover{text-decoration:underline;text-underline-offset:4px}
+.quadro{background:radial-gradient(120% 80% at 30% 20%,var(--quadro2),var(--quadro) 70%);color:var(--giz);border:18px solid var(--moldura);border-radius:6px;box-shadow:inset 0 0 60px rgba(0,0,0,.45),0 24px 40px -24px rgba(40,20,5,.7);padding:40px 44px 36px;position:relative}
+.quadro::after{content:"";position:absolute;inset:0;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.quadro h1{font-family:"Big Shoulders Display";font-weight:900;font-size:clamp(2.4rem,5vw,4rem);line-height:.95;letter-spacing:.01em;margin:0;text-align:center}
+.quadro .intro{text-align:center;max-width:56ch;margin:12px auto 30px;color:var(--giz2)}
+.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:34px}
+.col h2{font-family:"Big Shoulders Display";font-weight:800;font-size:2.3rem;letter-spacing:.02em;margin:0;line-height:1}
+.col .nums{font-size:1rem;opacity:.85}
+.col .desc{color:var(--giz2);font-size:1rem;margin:8px 0 18px;min-height:5.6em}
+.item{display:block;text-decoration:none;padding:8px 0 10px;border-top:1.5px dashed rgba(237,235,228,.25)}
+a.item:hover .nome{text-decoration:underline;text-underline-offset:4px}
+.item .lin{display:flex;align-items:baseline;gap:8px}
+.item .n{font-family:"Big Shoulders Display";font-weight:900;font-size:2rem;line-height:1;min-width:26px}
+.item .nome{font-weight:700;font-size:1.12rem}
+.item .pont{flex:1;border-bottom:2px dotted currentColor;opacity:.5;transform:translateY(-5px)}
+.item .preco{font-weight:700;white-space:nowrap}
+.item .det{display:block;font-size:.95rem;color:var(--giz2);padding-left:34px;line-height:1.3}
+.item.fora{opacity:.6}
+.rodape-quadro{display:grid;grid-template-columns:1.2fr 1fr;gap:34px;margin-top:30px;padding-top:22px;border-top:2px solid rgba(237,235,228,.35)}
+.rodape-quadro h3{font-family:"Big Shoulders Display";font-weight:800;font-size:1.7rem;margin:0 0 6px;letter-spacing:.02em}
+.tam{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.tam div{border:1.5px solid rgba(237,235,228,.4);border-radius:10px;padding:10px 12px;text-align:center}
+.tam b{display:block;font-size:1.15rem}
+.tam span{font-size:.9rem;color:var(--giz2);line-height:1.25;display:block}
+.rodape-quadro p{margin:0;color:var(--giz2);font-size:1rem}
+.giz-btn{display:inline-block;margin-top:12px;font-weight:700;border:2px solid var(--giz);border-radius:999px;padding:8px 18px;text-decoration:none}
+.giz-btn:hover{background:var(--giz);color:var(--quadro)}
+.obs{font-size:.92rem;color:var(--giz2);text-align:right;margin:18px 0 0}
+.fora-quadro{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;padding:40px 0 20px}
+.fora-quadro p{margin:0;font-size:clamp(1.5rem,3vw,2.2rem);font-weight:700;line-height:1.15;max-width:26ch}
+.fora-quadro span{display:block;font-size:1.1rem;font-weight:400;margin-top:6px}
+.btn{display:inline-block;padding:14px 24px;background:var(--tinta);color:var(--fundo);font-family:"Big Shoulders Display";font-weight:800;font-size:1.3rem;letter-spacing:.03em;text-decoration:none;border-radius:4px}
+footer{border-top:1.5px solid #c9bfae;padding:20px 0 34px;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;font-size:.95rem}
+@media (max-width:920px){.cols,.rodape-quadro{grid-template-columns:1fr}.col .desc{min-height:0}.quadro{padding:28px 22px;border-width:12px}nav{display:none}.tam{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><a href="#" aria-label="Benni, página inicial"><img src="logo.svg" alt="Benni Café Especial"></a><nav id="nav" aria-label="Principal"></nav></header>
+  <main class="quadro">
+    <h1 id="titulo"></h1>
+    <p class="intro" id="intro"></p>
+    <div class="cols" id="cols"></div>
+    <div class="rodape-quadro">
+      <div><h3>Tamanhos</h3><div class="tam" id="tam"></div></div>
+      <div><h3>Drip Coffee · 10 g</h3><p id="drip-txt"></p><a class="giz-btn" href="https://bennicafe.com.br/#/cafe/kit-drip">Kit com as três linhas</a></div>
+    </div>
+    <p class="obs">Preços do pacote de 250 g. Você leva de 50 g a 600 g.</p>
+  </main>
+  <section class="fora-quadro"><p><span id="frase"></span><span id="assin"></span></p><a class="btn" href="https://bennicafe.com.br/#/cafes">Pedir o meu</a></section>
+  <footer><span>Benni Café Especial · CNPJ 70.124.797/0001-14</span><span><a href="https://wa.me/5511961942708">WhatsApp (11) 96194-2708</a> · <a href="mailto:contato@bennicafe.com.br">contato@bennicafe.com.br</a></span></footer>
+</div>
+<script src="linhas.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+$('nav').innerHTML=NAV;$('titulo').textContent=INTRO.titulo;$('intro').textContent=INTRO.texto;
+const GIZ={classicos:'var(--giz)',frutados:'var(--laranja)',fermentados:'var(--verde)'};
+$('cols').innerHTML=LINHAS.map(L=>`<section class="col" style="color:${GIZ[L.k]}"><h2>${L.nome}</h2><div class="nums">perfis ${L.numeros}</div><p class="desc">${L.texto}</p>
+  ${L.perfis.map(p=>perfilLink(p,`<span class="lin"><span class="n">${p.n}</span><span class="nome">${p.nome}</span><span class="pont"></span><span class="preco">${p.venda?brl(p.preco):(p.breve?'em breve':'em estudo')}</span></span>${p.detalhe?`<span class="det">${p.detalhe}</span>`:''}`,'item')).join('')}</section>`).join('');
+$('tam').innerHTML=TAMANHOS.faixas.map(f=>`<div><b>${f.pesos}</b><span>${f.para}</span></div>`).join('');
+$('drip-txt').textContent=`${DRIP.texto} ${brl(DRIP.preco)} o sachê.`;
+$('frase').textContent=FECHO.frase;$('assin').textContent=FECHO.assinatura;
+</script>
+</body>
+</html>
