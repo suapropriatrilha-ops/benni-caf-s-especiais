@@ -1326,6 +1326,123 @@ body:has(.m3-barra) .whats{bottom:92px}
 @media (max-width:600px){.m3-pilha .m3-cena{grid-template-columns:1fr}}
 .m3-perfil.vazio{display:none}
 @media (prefers-reduced-motion:reduce){.m3-barras i b{animation:none;width:var(--w)}.m3-gaveta,.m3-veu{animation:none}.m3-palco,.m3-cena{transition:none}}
+
+/* ===== Inicial da prateleira (07/12, Edu): a linha inteira numa estante, igual aos pacotes de verdade
+   (kraft com a etiqueta colorida grampeada no topo). Tocar numa linha abre embaixo a linha e os três cafés. ===== */
+.pr-parede{background:#DCE3DE;background-image:linear-gradient(180deg,rgba(255,255,255,.35),rgba(255,255,255,0) 340px);padding:54px 0 64px;border-bottom:1px solid var(--tinta)}
+.pr-intro{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:48px;align-items:end;margin-bottom:58px}
+.pr-intro h1{font-size:clamp(2.6rem,5.6vw,4.6rem);line-height:.98;max-width:13ch}
+.pr-intro p{margin:0;font-size:1.08rem;color:#3F4A43;max-width:40ch}
+.pr-estante{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:30px}
+.pr-grupo{position:relative;display:flex;flex-direction:column;font:inherit;color:inherit;text-align:left;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.pr-grupo:focus-visible{outline:3px solid var(--tinta);outline-offset:8px}
+.pr-pacs{display:flex;justify-content:center;align-items:flex-end;gap:10px;height:236px;padding:0 8px}
+.pr-pac{position:relative;flex:0 0 30%;max-width:116px;height:198px;border-radius:7px 7px 3px 3px;background:linear-gradient(90deg,#B2864E,#C9A06A 15%,#D0A874 50%,#C9A06A 85%,#B2864E);box-shadow:inset 0 13px 0 rgba(60,38,16,.08),0 1px 0 rgba(40,25,10,.25);transition:transform .35s cubic-bezier(.2,.7,.2,1)}
+.pr-pac::before{content:"";position:absolute;left:8px;right:8px;top:26px;border-top:1px dashed rgba(60,38,16,.28)}
+.pr-pac:nth-child(2){transition-delay:.04s}.pr-pac:nth-child(3){transition-delay:.08s}
+.pr-grupo:hover .pr-pac{transform:translateY(-5px)}
+.pr-grupo[aria-pressed="true"] .pr-pac{transform:translateY(-12px)}
+.pr-etq{position:absolute;left:50%;top:-20px;transform:translateX(-50%);width:78%;background:var(--e);color:#1C1814;padding:6px 3px 7px;text-align:center;box-shadow:0 2px 0 rgba(0,0,0,.13);z-index:1}
+.pr-etq b{display:block;font-family:var(--f-txt);font-weight:700;font-size:1.95rem;line-height:1}
+.pr-etq small{display:block;font-family:var(--f-txt);font-weight:700;font-size:.58rem;line-height:1.1;margin-top:2px}
+.pr-marca{position:absolute;left:0;right:0;top:78px;display:flex;flex-direction:column;align-items:center;gap:4px;font-family:var(--f-txt);font-weight:500;font-size:.7rem;letter-spacing:.34em;padding-left:.34em;color:#33261A;opacity:.82}
+.pr-marca svg{width:46%;height:auto}
+.pr-pac.dev{background:transparent;box-shadow:none;outline:2px dashed rgba(31,36,32,.38);outline-offset:-2px}
+.pr-pac.dev .pr-etq{opacity:.7}.pr-pac.dev .pr-marca{opacity:.22}.pr-pac.dev::before{display:none}
+.pr-tabua{display:block;height:16px;background:linear-gradient(180deg,#8A5B37 0 70%,#6E4527 70%);box-shadow:0 14px 18px -12px rgba(40,25,10,.6)}
+.pr-nome{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;margin-top:20px;font-family:var(--f-tit);font-size:1.75rem;line-height:1.05;letter-spacing:-.02em}
+.pr-nome i{align-self:center;width:15px;height:15px;background:var(--e);border:1.5px solid var(--tinta);flex:none}
+.pr-nome em{font-style:normal;font-family:var(--f-mono);font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:#4E5952}
+.pr-txt{margin-top:8px;color:#3F4A43;font-size:.95rem;max-width:36ch}
+.pr-abrir{margin-top:14px;align-self:flex-start;font-weight:600;font-size:.9rem;border-bottom:1.5px solid currentColor;padding-bottom:1px}
+.pr-grupo[aria-pressed="true"] .pr-abrir{border-color:transparent;color:#4E5952}
+.pr-grupo[aria-pressed="true"]::after{content:"";position:absolute;left:50%;bottom:-38px;transform:translateX(-50%);border:17px solid transparent;border-bottom-color:var(--pc);border-top:0}
+.pr-painel{position:relative;margin-top:38px;background:var(--pc);padding:42px clamp(18px,4vw,48px) 46px;scroll-margin-top:110px;box-shadow:0 22px 40px -30px rgba(30,24,16,.45)}
+.pr-cab{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:44px;align-items:end;margin-bottom:32px;padding-bottom:28px;border-bottom:1px solid var(--tinta)}
+.pr-cab h2{font-size:clamp(2.6rem,5vw,4rem);line-height:.95}
+.pr-cab .rot{display:block;margin-top:12px;color:var(--suave)}
+.pr-cab h3{font-size:1.45rem;margin-bottom:8px}
+.pr-cab p{margin:0;color:var(--suave);max-width:58ch}
+.pr-cafes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;align-items:stretch}
+.pr-cafe{display:flex;flex-direction:column;background:#FFFDF8;border:1px solid var(--tinta);scroll-margin-top:110px;transition:box-shadow .25s}
+.pr-cafe.foco{box-shadow:7px 7px 0 var(--tinta)}
+.pr-foto{position:relative;display:block;aspect-ratio:1/1;overflow:hidden;background:#EFE9DD;border-bottom:1px solid var(--tinta)}
+.pr-foto img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.pr-foto:hover img{transform:scale(1.035)}
+.pr-cafe.dev .pr-foto img{filter:grayscale(.7);opacity:.5}
+.pr-st,.pr-pts{position:absolute;top:12px;font-family:var(--f-mono);font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;padding:5px 9px}
+.pr-st{left:12px;background:#7B2D26;color:#fff}.pr-st.breve{background:var(--ouro);color:var(--tinta)}
+.pr-pts{right:12px;background:var(--tinta);color:var(--papel)}.pr-pts b{font-weight:600}
+.pr-ci{flex:1;display:flex;flex-direction:column;gap:10px;padding:18px 18px 20px}
+.pr-faixa{font-family:var(--f-mono);font-size:.64rem;letter-spacing:.12em;text-transform:uppercase;color:var(--suave)}
+.pr-ci h3{font-size:1.45rem;line-height:1.08}
+.pr-ci h3 a{text-decoration:none}.pr-ci h3 a:hover{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+.pr-tag{margin:-4px 0 0;font-weight:600}
+.pr-desc{margin:0;color:var(--suave);font-size:.92rem}
+.pr-notas{margin:0;font-size:.9rem}.pr-notas span{font-family:var(--f-mono);font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;color:var(--suave);margin-right:4px}
+.pr-ci .m3-barras{margin:2px 0}
+.pr-fim{margin-top:auto;display:grid;gap:10px;padding-top:6px}
+.pr-peso{display:grid;gap:4px}
+.pr-peso span{font-family:var(--f-mono);font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;color:var(--suave)}
+.pr-peso select{font:inherit;font-size:.92rem;border:1px solid var(--tinta);border-radius:0;background:#FBF7EE;color:var(--tinta);padding:9px 10px;width:100%}
+.pr-compra{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid var(--linha);padding-top:12px}
+.pr-preco{font-family:var(--f-tit);font-size:1.55rem;line-height:1}
+.pr-preco small{display:block;white-space:nowrap;margin-top:4px;font-family:var(--f-mono);font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;color:var(--suave)}
+.pr-compra .m3-btn{padding:13px 16px}
+.pr-ult{font-size:.82rem;color:#7B2D26;font-weight:600}
+.pr-frase{margin:auto 0 0;font-family:var(--f-tit);font-style:italic;font-size:1.08rem;color:var(--suave);border-top:1px solid var(--linha);padding-top:12px}
+.pr-link{align-self:flex-start;font-weight:600;font-size:.92rem;text-underline-offset:3px}
+.pr-painel .m3-duvida{margin-top:30px}
+.pr-painel.entra .pr-cab,.pr-painel.entra .pr-cafe{animation:prEntra .5s cubic-bezier(.2,.7,.2,1) both}
+.pr-painel.entra .pr-cafe{animation-delay:calc(60ms + var(--i) * 70ms)}
+@keyframes prEntra{from{opacity:0;transform:translateY(16px)}}
+.pr-tam{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.4fr);gap:56px;align-items:center;padding:80px 0 72px}
+.pr-tam h2,.pr-drip h2{font-size:clamp(2rem,3.8vw,3rem);margin-bottom:12px}
+.pr-tam p{margin:0;color:var(--suave);max-width:38ch}
+.pr-tams{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;align-items:end;text-align:center}
+.pr-tams .s{margin:0 auto 14px;border-radius:8px 8px 4px 4px;background:linear-gradient(90deg,#B2864E,#C9A06A 15%,#D0A874 50%,#C9A06A 85%,#B2864E);display:grid;place-items:center;box-shadow:inset 0 10px 0 rgba(60,38,16,.08)}
+.pr-tams .s b{background:#FFFDF8;padding:5px 9px;font-weight:600;font-size:.86rem;white-space:nowrap}
+.pr-tams strong{display:block;font-family:var(--f-tit);font-weight:400;font-size:1.25rem}
+.pr-tams span{display:block;color:var(--suave);font-size:.9rem;margin-top:2px}
+.pr-drip{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);background:var(--tinta);color:var(--papel);margin-bottom:72px}
+.pr-drip img{width:100%;height:100%;object-fit:cover;display:block;min-height:280px}
+.pr-drip>div{padding:44px clamp(22px,4vw,52px);display:flex;flex-direction:column;justify-content:center;gap:14px}
+.pr-drip p{margin:0;color:#D9D0C2;max-width:48ch}
+.pr-drip .acoes{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+.pr-drip .m3-btn{background:var(--papel);color:var(--tinta)}
+.pr-drip .m3-btn.claro{background:transparent;color:var(--papel);border:1px solid var(--papel)}
+.pr-fecho{text-align:center;padding:10px 0 80px}
+.pr-fecho p{margin:0 auto;max-width:24ch;font-family:var(--f-tit);font-size:clamp(1.7rem,3.4vw,2.6rem);line-height:1.12;letter-spacing:-.02em}
+.pr-fecho span{display:block;margin-top:12px;font-family:var(--f-tit);font-style:italic;color:var(--suave);font-size:1.1rem}
+@media (max-width:980px){
+  .pr-intro,.pr-cab,.pr-tam{grid-template-columns:1fr;gap:18px}
+  .pr-cafes{grid-template-columns:1fr}
+  .pr-cafe{display:grid;grid-template-columns:minmax(0,.75fr) minmax(0,1.25fr)}
+  .pr-foto{aspect-ratio:auto;border-bottom:0;border-right:1px solid var(--tinta)}
+  .pr-drip{grid-template-columns:1fr}.pr-drip img{max-height:320px}
+}
+@media (max-width:760px){
+  .pr-parede{padding:30px 0 40px}.pr-intro{margin-bottom:44px}
+  .pr-estante{gap:10px}
+  .pr-pacs{height:118px;gap:4px;padding:0 2px}
+  .pr-pac{height:92px;border-radius:5px 5px 2px 2px}
+  .pr-pac::before{top:14px;left:4px;right:4px}
+  .pr-etq{top:-14px;width:84%;padding:3px 1px 4px}.pr-etq b{font-size:1.15rem}.pr-etq small,.pr-marca{display:none}
+  .pr-grupo[aria-pressed="true"] .pr-pac{transform:translateY(-8px)}
+  .pr-tabua{height:10px}
+  .pr-nome{font-size:1.08rem;margin-top:12px;gap:2px 6px}.pr-nome i{width:10px;height:10px}.pr-nome em{flex-basis:100%;font-size:.58rem}
+  .pr-txt,.pr-abrir{display:none}
+  .pr-grupo[aria-pressed="true"]::after{bottom:-30px;border-width:13px;border-top:0}
+  .pr-painel{margin-top:30px;padding:28px 16px 30px;margin-left:-4px;margin-right:-4px}
+  .pr-cab{margin-bottom:22px;padding-bottom:20px}
+  .pr-tam{padding:56px 0 48px}.pr-tams{gap:10px}.pr-tams .s b{font-size:.74rem;padding:4px 6px}
+}
+@media (max-width:600px){
+  .pr-cafe{display:flex}
+  .pr-foto{aspect-ratio:3/2;border-right:0;border-bottom:1px solid var(--tinta)}
+  .pr-foto img{object-fit:contain}
+}
+@media (prefers-reduced-motion:reduce){.pr-pac,.pr-foto img{transition:none}.pr-painel.entra .pr-cab,.pr-painel.entra .pr-cafe{animation:none}}
 </style>
 </head>
 <body>
@@ -2030,6 +2147,123 @@ function pgInicio3(){
         <a class="btn btn-linha" style="color:var(--cafe)" href="#/historia">Ler a história</a></div>
     </div>
   </div></section>
+  ${n&&!M3.gaveta?`<div class="m3-barra"><div class="m3-bt"><b>${n} ${n>1?'pacotes':'pacote'} · ${fmt(k.sub)}</b>${k.falta?`Faltam ${fmt(k.falta)} para o frete grátis`:'Frete grátis garantido'}<div class="m3-trilho"><i style="width:${k.pct}%"></i></div></div><button type="button" class="m3-btn" onclick="M3.gaveta=true;atualizar()">Ver caixa</button></div>`:''}
+  ${m3Gaveta()}`);
+}
+/* ===== Inicial da prateleira (07/12, Edu): escolhida entre as propostas de opcoes-linhas (opção 2).
+   A estante mostra a linha inteira, com os pacotes desenhados como os de verdade; tocar numa linha
+   (ou num pacote) abre embaixo a linha e os três cafés dela, do mesmo jeito que a inicial anterior trocava de sabor.
+   Textos das linhas: material de divulgação de 07/12. Textos dos cafés: o cadastro (os mesmos da página do produto).
+   Compra reaproveita a caixa da inicial anterior (m3Add, m3Gaveta, m3-barra). ===== */
+const PR_ETQ={classicos:'#FFFFFF',frutados:'#F5862A',fermentados:'#93D35F'};
+const PR_TXT={
+  classicos:'Cafés de perfil mais tradicional, encorpados e equilibrados, com notas de chocolate, caramelo, nozes e especiarias.',
+  frutados:'Cafés com maior vivacidade, acidez agradável e doçura natural, com notas de frutas amarelas, vermelhas e tropicais.',
+  fermentados:'Cafés que passam por processos de fermentação controlada, que ampliam a complexidade, o corpo e as notas sensoriais.'};
+const PR_TRI='<svg viewBox="0 0 100 86" aria-hidden="true"><path d="M5 5 H95 L50 81 Z M21 32 H79" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/></svg>';
+let M4={linha:'classicos',foco:null,sel:{},anima:false};
+const prNum=c=>+((c.nome.match(/Nº\s*(\d+)/)||[])[1]||0);
+const prDaLinha=id=>m3Venda().filter(c=>c.perfil===id).sort((a,b)=>prNum(a)-prNum(b));
+const prNums=cs=>{const n=cs.map(prNum).filter(Boolean);return n.length>1?n.slice(0,-1).join(', ')+' e '+n[n.length-1]:String(n[0]||'')};
+const prSel=id=>M4.sel[id]||{moagem:MOAGENS[0],peso:PESO_INI};
+const prPainelCor=id=>id==='classicos'?'#FBF8F1':`color-mix(in srgb, ${PR_ETQ[id]} 20%, #FBF8F1)`;
+function prClique(ev,id){const p=ev.target.closest('[data-c]');prLinha(id,p&&p.dataset.c,ev.detail===0)}
+function prLinha(id,foco,teclado){
+  M4.anima=M4.linha!==id;M4.linha=id;M4.foco=foco||null;atualizar();M4.anima=false;
+  /* a tela é redesenhada: devolve o foco ao botão só para quem usa teclado (com mouse, o contorno ficaria aceso) */
+  if(teclado){const b=document.querySelector(`.pr-grupo[data-l="${id}"]`);b&&b.focus({preventScroll:true})}
+  /* o painel fica logo abaixo da estante; só rola quando ele (ou o café tocado) está fora da tela */
+  requestAnimationFrame(()=>{
+    const el=document.getElementById(foco?'pr-c-'+foco:'pr-painel');if(!el)return;
+    const r=el.getBoundingClientRect(), suave=matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth';
+    if(foco?(r.top<90||r.bottom>innerHeight):r.top>innerHeight-140)scrollBy({top:foco?r.top-120:r.top-innerHeight*.3,behavior:suave});
+  });
+}
+function m4Sel(id,k,v){
+  const f=document.activeElement&&document.activeElement.id;
+  M4.sel[id]={...prSel(id),[k]:v};atualizar();
+  const el=f&&document.getElementById(f);el&&el.focus({preventScroll:true});
+}
+function prGrupo(l){
+  const cs=prDaLinha(l.id), on=M4.linha===l.id;
+  return `<button type="button" class="pr-grupo" data-l="${l.id}" style="--e:${PR_ETQ[l.id]}" aria-pressed="${on}" aria-controls="pr-painel" onclick="prClique(event,'${l.id}')">
+    <span class="pr-pacs" aria-hidden="true">${cs.map(c=>`<span class="pr-pac${m3Status(c)==='Em breve'?' dev':''}" data-c="${c.id}"><span class="pr-etq"><b>${prNum(c)}</b><small>${esc(l.nome)}</small></span><span class="pr-marca">BENNI${PR_TRI}</span></span>`).join('')}</span>
+    <span class="pr-tabua" aria-hidden="true"></span>
+    <span class="pr-nome"><i aria-hidden="true"></i>${esc(l.nome)}<em>Cafés ${prNums(cs)}</em></span>
+    <span class="pr-txt">${esc(PR_TXT[l.id]||l.resumo||'')}</span>
+    <span class="pr-abrir">${on?'Aberta logo abaixo':`Ver os ${cs.length} cafés`}</span>
+  </button>`;
+}
+function prCafe(c,l,i){
+  const st=m3Status(c), dev=st==='Em breve', p=m3PerfilDe(c,l)||{}, s=prSel(c.id);
+  const fd=!dev&&fichaDe(c), pf=fd&&!fd.modelo?(fd.f.perfil||{}):null;
+  const barras=pf?[['Corpo',pf.corpo],['Acidez',pf.acidez],['Doçura',pf.docura],['Intensidade',pf.intensidade]].filter(b=>b[1]!=null):[];
+  const pesos=temPesos(c)?PESOS.filter(w=>c.precos[w]!=null):[];
+  let fim;
+  if(dev)fim=`<p class="pr-frase">${esc(p.frase||'Novos sabores estão por vir.')}</p><a class="pr-link" href="#/cafe/${c.id}">Quero ser avisado quando chegar</a>`;
+  else if(st)fim=`<div class="pr-fim"><div class="pr-compra"><span class="pr-preco num">${fmt(precoDe(c,PESO_INI))}<small>pacote de ${PESO_INI} g</small></span><a class="m3-btn claro" href="#/cafe/${c.id}">Avise-me</a></div></div>`;
+  else fim=`<div class="pr-fim">
+        <div class="m3-moagem" role="group" aria-label="Moagem do ${esc(c.nome)}">${MOAGENS.map((m,k)=>`<button type="button" id="pr-m-${c.id}-${k}" aria-pressed="${s.moagem===m}" onclick="m4Sel('${c.id}','moagem','${m}')">${m}</button>`).join('')}</div>
+        ${pesos.length?`<label class="pr-peso"><span>Tamanho do pacote</span><select id="pr-p-${c.id}" onchange="m4Sel('${c.id}','peso',+this.value)">${pesos.map(w=>`<option value="${w}"${w===s.peso?' selected':''}>${w} g · ${fmt(c.precos[w])}</option>`).join('')}</select></label>`:''}
+        <div class="pr-compra"><span class="pr-preco num">${fmt(precoDe(c,s.peso))}<small>pacote de ${pesos.length?s.peso:PESO_INI} g</small></span><button type="button" class="m3-btn" onclick="m3Add('${c.id}','${s.moagem}',${s.peso})">Pôr na caixa</button></div>
+        ${c.estoque<=5?`<span class="pr-ult">Últimos ${c.estoque} pacotes desta torra.</span>`:''}
+      </div>`;
+  return `<article class="pr-cafe${dev?' dev':''}${M4.foco===c.id?' foco':''}" id="pr-c-${c.id}" style="--i:${i}">
+    <a class="pr-foto" href="#/cafe/${c.id}" tabindex="-1" aria-hidden="true"><img src="${fotoSrc(c)}" alt="" loading="lazy">${st?`<span class="pr-st${dev?' breve':''}">${dev?'Em breve':'Esgotado'}</span>`:''}${c.sca&&!dev?`<span class="pr-pts"><b>${c.sca}</b> pontos</span>`:''}</a>
+    <div class="pr-ci">
+      ${p.faixa?`<span class="pr-faixa">${esc(p.faixa)}</span>`:''}
+      <h3><a href="#/cafe/${c.id}">${esc(c.nome)}</a></h3>
+      ${p.tag?`<p class="pr-tag">${esc(p.tag)}</p>`:''}
+      ${p.desc?`<p class="pr-desc">${esc(p.desc)}</p>`:''}
+      ${!dev&&c.notas.length?`<p class="pr-notas"><span>Notas</span>${esc(c.notas.join(', '))}</p>`:''}
+      ${barras.length?`<div class="m3-barras">${barras.map(([t,w])=>`<div><span>${t}</span><i><b style="--w:${w}%"></b></i></div>`).join('')}<div class="m3-escala" aria-hidden="true"><span></span><em><span>Baixa</span><span>Média</span><span>Alta</span></em></div></div>`:''}
+      ${fim}
+    </div>
+  </article>`;
+}
+function pgLinhas(){
+  const l=LINHAS.find(x=>x.id===M4.linha)||LINHAS[0], cs=prDaLinha(l.id);
+  const kit=disponiveis().find(soKit), drip=disponiveis().find(c=>ehDrip(c)&&c.estoque>0), k=m3Conta(), n=qtdCarrinho();
+  const tam=[['50 g ou 100 g','Para experimentar em pequenas quantidades',[50,100]],['200 g ou 300 g','Para ter seus favoritos no dia a dia',[200,300]],['400 g a 600 g','Para garantir seu café preferido por mais tempo',[400,500,600]]];
+  return layoutSite('',`
+  <section class="pr-parede"><div class="wrap">
+    <div class="pr-intro">
+      <h1>Conheça as linhas de cafés da Benni</h1>
+      <p>Cafés especiais com diferentes perfis sensoriais para cada momento. Toque numa linha da estante para ver os cafés dela.</p>
+    </div>
+    <div class="pr-estante" style="--pc:${prPainelCor(l.id)}" role="group" aria-label="As linhas de café">${LINHAS.map(prGrupo).join('')}</div>
+    <section class="pr-painel${M4.anima?' entra':''}" id="pr-painel" style="--pc:${prPainelCor(l.id)}" aria-live="polite" aria-label="Linha ${esc(l.nome)}">
+      <div class="pr-cab">
+        <div><h2>${esc(l.nome)}</h2><span class="rot">Cafés ${prNums(cs)}</span></div>
+        <div>${l.dif?`<h3>${esc(l.dif.titulo)}</h3><p>${esc(l.dif.texto)}</p>`:`<p>${esc(PR_TXT[l.id]||'')}</p>`}</div>
+      </div>
+      <div class="pr-cafes">${cs.map((c,i)=>prCafe(c,l,i)).join('')}</div>
+      <a class="m3-duvida" href="#/quiz"><span class="m3-dv-ic" aria-hidden="true">?</span><span class="m3-dv-tx"><b>Ainda em dúvida entre as linhas?</b><small>Responda 5 perguntas rápidas e a gente indica o café certo para você.</small></span><span class="m3-dv-bt">Fazer o quiz <span aria-hidden="true">→</span></span></a>
+    </section>
+  </div></section>
+  <div class="wrap">
+    <section class="pr-tam" aria-label="Tamanhos de embalagem">
+      <div><h2>Do tamanho que você precisa</h2><p>Escolha a quantidade ideal para o seu consumo, para experimentar ou para presentear. Todo café sai em grão ou moído, como você preferir.</p></div>
+      <div class="pr-tams">${tam.map(([t,d],i)=>`<div><div class="s" style="width:${84+i*26}px;height:${96+i*46}px" aria-hidden="true"><b>${t.split(' ')[0].replace(' g','')} g</b></div><strong>${t}</strong><span>${d}</span></div>`).join('')}</div>
+    </section>
+    ${kit||drip?`<section class="pr-drip" aria-label="Drip coffee">
+      <img src="${kit?kit.foto:drip.foto}" alt="${esc(kit?kit.nome:drip.nome)}" loading="lazy">
+      <div><h2>Drip Coffee</h2>
+        <p>Café especial em dose individual, prático e de alta qualidade, para preparar em qualquer lugar. ${kit?`O ${esc(kit.nome.split('·')[0].trim().toLowerCase())} traz ${esc((kit.notas||[])[0]||'9 sachês')}, três de cada linha: o jeito mais fácil de descobrir a sua.`:''}</p>
+        <div class="acoes">${kit&&kit.estoque>0?`<button type="button" class="m3-btn" onclick="m3Add('${kit.id}','Sachês prontos')">Pôr o kit na caixa · ${fmt(kit.preco)}</button>`:''}${drip?`<a class="m3-btn claro" href="#/cafe/${drip.id}">Drip avulso, ${fmt(drip.preco)} o sachê</a>`:''}</div>
+      </div>
+    </section>`:''}
+  </div>
+  <div class="m3-fatos"><div><b>Torra fresca toda semana</b>Moído na hora do seu pedido</div><div><b>Frete grátis acima de ${fmt(FRETE_GRATIS)}</b>Entrega para todo o Brasil</div><div><b>Pix ou cartão</b>Pagamento pelo Mercado Pago</div><div><b>Sem criar conta</b>Compra em poucos passos</div></div>
+  <section class="secao"><div class="wrap">
+    <div class="teaser-hist">
+      <figure><img src="/img/benni-kraft.jpg" alt="Pacotes de café Benni numerados" loading="lazy"></figure>
+      <div><h2>Quando o café voltou à nossa família</h2>
+        <p>Em 1975, a geada negra levou o cafezal das famílias Servilieri e Barizon, no Paraná. Mais de cinquenta anos depois, o Gerson trouxe o café de volta para a família. Assim nasceu a Benni.</p>
+        <a class="btn btn-linha" style="color:var(--cafe)" href="#/historia">Ler a história</a></div>
+    </div>
+  </div></section>
+  <section class="pr-fecho"><div class="wrap"><p>Mais do que um café, a liberdade de escolher o seu momento.</p><span>Benni, café com afeto.</span></div></section>
   ${n&&!M3.gaveta?`<div class="m3-barra"><div class="m3-bt"><b>${n} ${n>1?'pacotes':'pacote'} · ${fmt(k.sub)}</b>${k.falta?`Faltam ${fmt(k.falta)} para o frete grátis`:'Frete grátis garantido'}<div class="m3-trilho"><i style="width:${k.pct}%"></i></div></div><button type="button" class="m3-btn" onclick="M3.gaveta=true;atualizar()">Ver caixa</button></div>`:''}
   ${m3Gaveta()}`);
 }
@@ -4370,6 +4604,7 @@ function render(){
   else if(a==='pago')h=pgPago(partes[1]);
   else if(a==='historia')h=pgHistoria();
   else if(a==='sabores')h=pgSabores();
+  else if(a==='linhas')h=pgLinhas(); /* 07/12: inicial da prateleira, em prévia até o Edu aprovar */
   else if(a==='c')h=pgQrCafe(partes[1]);
   else if(a==='pagar')h=pgPagarQr(partes[1]);
   else if(a==='preparo')h=(partes[1]==='avancado'||partes[1]==='avancado2')?pgPreparoAvancado():pgPreparoBasico(partes[1]);
@@ -4377,7 +4612,7 @@ function render(){
   else h=pgInicio3(); /* inclui os links antigos #/m2 e #/m3 */
   if(h==='')return;
   $('#app').innerHTML=h;
-  const titulos={cafes:'Nossos cafés',cafe:cafeP(partes[1])?.nome,quiz:'Qual café é a sua cara?',clube:CLUBE_ON?'Clube Benni':'Nossos cafés',historia:'Nossa história',sabores:'Guia de sabores',c:'Seu café',pagar:'Pagar seu café',preparo:'Como preparar',carrinho:'Carrinho',checkout:'Finalizar compra',conta:'Minha conta',admin:'Painel do dono'};
+  const titulos={linhas:'Nossas linhas',cafes:'Nossos cafés',cafe:cafeP(partes[1])?.nome,quiz:'Qual café é a sua cara?',clube:CLUBE_ON?'Clube Benni':'Nossos cafés',historia:'Nossa história',sabores:'Guia de sabores',c:'Seu café',pagar:'Pagar seu café',preparo:'Como preparar',carrinho:'Carrinho',checkout:'Finalizar compra',conta:'Minha conta',admin:'Painel do dono'};
   document.title=(titulos[a]?titulos[a]+' · ':'')+'Benni';
   if(chave!==ULT){ULT=chave;scrollTo(0,0)}
 }
