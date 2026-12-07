@@ -1342,6 +1342,13 @@ body:has(.m3-barra) .whats{bottom:92px}
 .pr-pac:nth-child(2){transition-delay:.04s}.pr-pac:nth-child(3){transition-delay:.08s}
 .pr-grupo:hover .pr-pac{transform:translateY(-5px)}
 .pr-grupo[aria-pressed="true"] .pr-pac{transform:translateY(-12px)}
+/* 07/12 (Edu): o pacote embaixo do mouse sobe um pouco mais que os vizinhos, com uma leve sombra */
+@media (hover:hover){
+  .pr-pac{transition:transform .35s cubic-bezier(.34,1.45,.64,1),box-shadow .35s}
+  .pr-grupo .pr-pac:hover{transform:translateY(-17px);transition-delay:0s;box-shadow:inset 0 13px 0 rgba(60,38,16,.08),0 18px 18px -14px rgba(40,25,10,.55)}
+  .pr-grupo[aria-pressed="true"] .pr-pac:hover{transform:translateY(-24px)}
+  .pr-grupo .pr-pac.dev:hover{box-shadow:none}
+}
 .pr-etq{position:absolute;left:50%;top:-20px;transform:translateX(-50%);width:78%;background:var(--e);color:#1C1814;padding:6px 3px 7px;text-align:center;box-shadow:0 2px 0 rgba(0,0,0,.13);z-index:1}
 .pr-etq b{display:block;font-family:var(--f-txt);font-weight:700;font-size:1.95rem;line-height:1}
 .pr-etq small{display:block;font-family:var(--f-txt);font-weight:700;font-size:.58rem;line-height:1.1;margin-top:2px}
