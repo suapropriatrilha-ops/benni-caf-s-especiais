@@ -2276,9 +2276,9 @@ function contas(){
   return{sub,desc,base,frete,total:base+(frete||0),cupom:cv.cupom||null};
 }
 function blocoResumo(botao){
-  const k=contas(), falta=Math.max(0,FRETE_GRATIS-k.base);
+  const k=contas(), fgCli=lojaReal()&&!!(CHK.orc&&CHK.orc.gratis_cliente), falta=fgCli?0:Math.max(0,FRETE_GRATIS-k.base);
   return `<aside class="resumo"><span class="rot">Resumo do pedido</span>
-    <div class="meta-frete">${falta>0?`Faltam <b>${fmt(falta)}</b> para o frete grátis`:'Você ganhou frete grátis! 🎉'}<div class="trilho"><i style="width:${Math.min(100,k.base/FRETE_GRATIS*100)}%"></i></div></div>
+    <div class="meta-frete">${fgCli?'Você tem frete grátis na Benni! 🎉':(falta>0?`Faltam <b>${fmt(falta)}</b> para o frete grátis`:'Você ganhou frete grátis! 🎉')}<div class="trilho"><i style="width:${fgCli?100:Math.min(100,k.base/FRETE_GRATIS*100)}%"></i></div></div>
     <form class="linha-form" onsubmit="event.preventDefault();calcFrete(this.cep.value)"><label class="campo">CEP de entrega<input name="cep" inputmode="numeric" placeholder="00000-000" value="${esc(CHK.cep)}"></label><button class="btn btn-linha btn-pq" style="color:var(--cafe);margin-bottom:3px">Calcular</button></form>
     ${CHK.erroCep?`<div class="erro">${esc(CHK.erroCep)}</div>`:''}
     ${opcoesFreteHtml()}
@@ -2315,10 +2315,27 @@ function cotaLoja(cep){
   const n=String(cep||'').replace(/\D/g,'');CHK.cep=cep;
   if(n.length!==8){CHK.erroCep='O CEP precisa ter 8 números.';CHK.frete=null;CHK.opcoes=null;atualizar();return}
   CHK.cotando=true;CHK.erroCep='';atualizar();
-  Banco.funcao('frete',{cep:n,itens:itensServidor(),cupom:CHK.cupom||null,email:(CHK.dados&&CHK.dados.email)||null,opcoes:extrasFrete()})
-    .then(r=>{CHK.orc=r;if(CHK.cupom&&r.cupom!==CHK.cupom){CHK.erroCupom='O cupom deixou de valer para este carrinho.';CHK.cupom=''}CHK.opcoes=r.opcoes||[];CHK.estimativa=!!r.estimativa;CHK.opcionais=r.opcionais||null;if(r.extras)CHK.extras=r.extras;const igual=CHK.frete&&CHK.opcoes.find(o=>o.id===CHK.frete.id);CHK.frete=igual||CHK.opcoes[0]||null})
+  CHK.emailCotado=emailChk();
+  Banco.funcao('frete',{cep:n,itens:itensServidor(),cupom:CHK.cupom||null,email:CHK.emailCotado||null,opcoes:extrasFrete()})
+    .then(aplicaCotacao)
     .catch(e=>{CHK.frete=null;CHK.opcoes=null;CHK.erroCep=e.message})
     .finally(()=>{CHK.cotando=false;atualizar()});
+}
+function aplicaCotacao(r){CHK.orc=r;if(CHK.cupom&&r.cupom!==CHK.cupom){CHK.erroCupom='O cupom deixou de valer para este carrinho.';CHK.cupom=''}CHK.opcoes=r.opcoes||[];CHK.estimativa=!!r.estimativa;CHK.opcionais=r.opcionais||null;if(r.extras)CHK.extras=r.extras;const igual=CHK.frete&&CHK.opcoes.find(o=>o.id===CHK.frete.id);CHK.frete=igual||CHK.opcoes[0]||null}
+const emailChk=()=>String((CHK.dados&&CHK.dados.email)||'').trim().toLowerCase();
+/* 07/12 (Edu): frete grátis por cliente, marcado pelo dono na ficha. O servidor reconhece pelo e-mail,
+   e o e-mail só é digitado depois do CEP: ao mudar o e-mail, pergunta de novo em silêncio e só
+   redesenha se o frete grátis entrou ou saiu (sem tirar o cursor do campo em que a pessoa está). */
+function recotaPorEmail(){
+  const em=emailChk(), n=String(CHK.cep||'').replace(/\D/g,'');
+  if(!lojaReal()||n.length!==8||!CHK.opcoes||CHK.cotando||em===(CHK.emailCotado||''))return;
+  CHK.emailCotado=em;
+  Banco.funcao('frete',{cep:n,itens:itensServidor(),cupom:CHK.cupom||null,email:em||null,opcoes:extrasFrete()})
+    .then(r=>{if(emailChk()!==em)return;const antes=!!(CHK.orc&&CHK.orc.gratis_cliente);if(!!r.gratis_cliente===antes)return;
+      const foco=document.activeElement&&document.activeElement.name;aplicaCotacao(r);atualizar();
+      if(foco){const el=document.querySelector(`#form-loja [name="${foco}"]`);if(el)el.focus()}
+      if(r.gratis_cliente)toast('Você tem frete grátis na Benni: a entrega mais barata sai de graça.')})
+    .catch(()=>{CHK.emailCotado=''});
 }
 function escolheFrete(id){const o=(CHK.opcoes||[]).find(x=>x.id===id);if(o)CHK.frete=o;atualizar()}
 /* Opcionais dos Correios que a loja oferece (painel › Envios). Marcar cota de novo: o preço vem do Melhor Envio. */
@@ -2384,11 +2401,12 @@ function pgCheckoutLoja(){
     setTimeout(acompanhaPix,0);
   }else{
     preencheSalvo();preencheCep();
+    if(emailChk()&&emailChk()!==(CHK.emailCotado||''))setTimeout(recotaPorEmail,0);   /* e-mail lembrado do aparelho */
     const campo=(n,rot,ext='',cls='')=>`<label class="campo ${cls}">${rot}<input name="${n}" value="${esc(d[n]||'')}" ${ext}></label>`;
     corpo=`<h1>Finalizar compra</h1>
     <form id="form-loja" class="bloco" oninput="lerFormLoja(this)" onsubmit="event.preventDefault();lerFormLoja(this);fecharLoja('pix')" style="display:flex;flex-direction:column;gap:16px">
       <b style="color:var(--cafe)">Seus dados</b>${avisoSalvo()}
-      <div class="grade-campos">${campo('nome','Nome completo','required autocomplete="name"','largo')}${campo('email','E-mail','type="email" required autocomplete="email"')}${campo('cpf','CPF','required inputmode="numeric" placeholder="000.000.000-00"')}${campo('telefone','Celular (WhatsApp)','inputmode="tel" autocomplete="tel" placeholder="(11) 90000-0000"')}${jaComprou()?'':campoOrigem(d)}</div>
+      <div class="grade-campos">${campo('nome','Nome completo','required autocomplete="name"','largo')}${campo('email','E-mail','type="email" required autocomplete="email" onchange="lerFormLoja(this.form);recotaPorEmail()"')}${campo('cpf','CPF','required inputmode="numeric" placeholder="000.000.000-00"')}${campo('telefone','Celular (WhatsApp)','inputmode="tel" autocomplete="tel" placeholder="(11) 90000-0000"')}${jaComprou()?'':campoOrigem(d)}</div>
       <b style="color:var(--cafe)">Entrega</b>
       <div class="grade-campos"><label class="campo">CEP<input value="${esc(CHK.cep)}" readonly></label><label class="campo">Estado<select name="uf" required><option value="">UF</option>${UFS.map(u=>`<option ${u===d.uf?'selected':''}>${u}</option>`).join('')}</select></label>${campo('cidade','Cidade','required autocomplete="address-level2"')}${campo('bairro','Bairro','')}${campo('rua','Rua','required autocomplete="address-line1"','largo')}${campo('numero','Número','required')}${campo('complemento','Complemento','placeholder="Apto, bloco… (opcional)"')}</div>
       <b style="color:var(--cafe)">Pagamento</b>
@@ -4263,6 +4281,8 @@ function admCliente(id){
         <label class="campo largo">Endereço<input name="endereco" value="${esc(c.endereco)}" placeholder="Rua, número, complemento, bairro"></label>
         <label class="campo largo">Observações<textarea name="obs" placeholder="Preferências, moagem, aniversário…">${esc(c.obs)}</textarea></label>
       </div>
+      <div><label class="chk"><input type="checkbox" name="frete_gratis" ${c.freteGratis?'checked':''}> Frete grátis nas compras pelo site</label>
+        <p class="mini sub" style="margin:4px 0 0 26px">A entrega mais barata sai de graça, em qualquer valor de compra. O site reconhece o cliente pelo e-mail, então use o mesmo e-mail que ele digita na compra.</p></div>
       <p id="erro-cli"></p>
       <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn btn-cafe">${novo?'Cadastrar cliente':'Salvar cadastro'}</button><a class="btn btn-linha" style="color:var(--cafe)" href="#/admin/clientes">Voltar</a></div>
     </form>
@@ -4274,8 +4294,9 @@ function salvaCliente(id,f){
   const email=f.email.value.trim().toLowerCase();
   if(email&&D.clientes.some(c=>c.id!==id&&(c.email||'').toLowerCase()===email))return err('Já existe um cliente com esse e-mail. Procure por ele na lista.');
   let ig=f.instagram.value.trim().replace(/^@/,'').replace(/[^A-Za-z0-9._]/g,'');if(ig)ig='@'+ig;
-  const dados={nome:f.nome.value.trim(),telefone:f.telefone.value.trim(),email:f.email.value.trim(),instagram:ig,origem:f.origem.value,origemDetalhe:f.origem_detalhe?f.origem_detalhe.value.trim():'',cidade:f.cidade.value.trim(),uf:f.uf.value.trim().toUpperCase(),cep:f.cep.value.trim(),endereco:f.endereco.value.trim(),obs:f.obs.value.trim()};
+  const dados={nome:f.nome.value.trim(),telefone:f.telefone.value.trim(),email:f.email.value.trim(),instagram:ig,origem:f.origem.value,origemDetalhe:f.origem_detalhe?f.origem_detalhe.value.trim():'',cidade:f.cidade.value.trim(),uf:f.uf.value.trim().toUpperCase(),cep:f.cep.value.trim(),endereco:f.endereco.value.trim(),obs:f.obs.value.trim(),freteGratis:!!(f.frete_gratis&&f.frete_gratis.checked)};
   if(!dados.telefone&&!dados.email&&!dados.instagram)return err('Informe pelo menos um jeito de falar com o cliente: telefone, e-mail ou Instagram.');
+  if(dados.freteGratis&&!dados.email)return err('Para dar frete grátis, preencha o e-mail: é por ele que o site reconhece o cliente na compra.');
   if(id){Object.assign(cliP(id),dados);salvar();toast('Cadastro salvo.');atualizar();return}
   const nid=Banco.novoId('c');D.clientes.push({id:nid,...dados,desde:new Date().toISOString()});salvar();
   toast(`${dados.nome} cadastrado.`);ir(VENDA?'#/admin/financeiro/venda?cliente='+nid:'#/admin/cliente/'+nid);if(VENDA)VENDA.clienteId=nid;

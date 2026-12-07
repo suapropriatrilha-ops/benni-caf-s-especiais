@@ -23,7 +23,7 @@ Deno.serve(async (req) => {
     if (!cep) {
       const { data: orc, error } = await sb.rpc('orcar_carrinho', { p_itens: itens, p_cupom: cupom || null, p_email: email || null });
       if (error) return resposta(400, { erro: error.message }, cab);
-      return resposta(200, { subtotal: orc.subtotal, desconto: orc.desconto, base: orc.base, cupom: orc.cupom, gratis: orc.gratis, frete_gratis_acima: orc.frete_gratis_acima }, cab);
+      return resposta(200, { subtotal: orc.subtotal, desconto: orc.desconto, base: orc.base, cupom: orc.cupom, gratis: orc.gratis, gratis_cliente: !!orc.gratis_cliente, frete_gratis_acima: orc.frete_gratis_acima }, cab);
     }
     const c = soDig(cep);
     if (c.length !== 8) return resposta(400, { erro: 'O CEP precisa ter 8 números.' }, cab);
@@ -38,7 +38,7 @@ Deno.serve(async (req) => {
       opcionais: cot.estimativa ? { aviso: false, mao_propria: false } : env.opcionais,
       extras: cot.estimativa ? { aviso: false, mao_propria: false } : extras,
       subtotal: orc.subtotal, desconto: orc.desconto, base: orc.base, cupom: orc.cupom,
-      gratis: orc.gratis, frete_gratis_acima: orc.frete_gratis_acima,
+      gratis: orc.gratis, gratis_cliente: !!orc.gratis_cliente, frete_gratis_acima: orc.frete_gratis_acima,
     }, cab);
   } catch (e) {
     console.error('[frete] falhou:', e);
