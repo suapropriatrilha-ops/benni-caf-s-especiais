@@ -25,7 +25,7 @@
 const BANCO_CFG = { url: 'https://zzdwukfjpnrppuzfxafu.supabase.co', chave: 'sb_publishable_bN_QRmb04DdjWQPjcJHoKg_RNvYGE8E' };
 /* Chave PÚBLICA do Mercado Pago (Credenciais › Public key). Liga o formulário de cartão.
    Vazia = o site oferece só Pix. Nunca colocar aqui o Access Token. */
-const MP_PUBLICA = 'APP_USR-253e6447-5f7f-45fe-9145-fc3871d37038';
+const MP_PUBLICA = 'APP_USR-7ed26bc2-f57f-43db-aca0-1300468e7e57';
 
 window.Banco = (() => {
   const forcaDemo = /[?&]modo=demo\b/.test(location.search);
