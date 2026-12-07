@@ -4,12 +4,16 @@ O site e o painel estão prontos. Domínio no ar: https://bennicafe.com.br.
 O que falta depende de contas reais. Retomar quando o Edu tiver o material.
 
 ## 1. Mercado Pago (bloqueia vender de verdade)
-Congelado em 03/12: falta acesso ao painel do Mercado Pago do Gerson.
-1. No painel MP › Webhooks › aba Modo de teste: URL
-   `https://zzdwukfjpnrppuzfxafu.supabase.co/functions/v1/mp-webhook`, evento
-   "Order (Mercado Pago)", copiar a assinatura para o secret `MP_WEBHOOK_SECRET`
-   do Supabase e rodar "Simular notificação" (401 = assinatura errada).
-2. Pix de teste fechando a tela: conferir se o pedido vira pago sozinho pelo webhook.
+Modo de teste FECHADO em 07/12: webhook configurado (aba Modo de teste, evento
+"Order (Mercado Pago)", URL `https://zzdwukfjpnrppuzfxafu.supabase.co/functions/v1/mp-webhook`),
+"Simular notificação" ok e avisos chegando em `pagamentos_mp` em todo pedido. Pix de
+teste com a tela fechada (#1007) virou pago 6 s depois de criado.
+Lembrete: no teste, Pix só aprova com o nome do comprador começando por APRO; outro
+nome fica aguardando até cancelar (35 min).
+Painel: https://www.mercadopago.com.br/developers/panel/app › aplicação › Webhooks.
+
+1. ~~Webhook no modo de teste~~ (feito 07/12).
+2. ~~Pix de teste pago sem a tela aberta~~ (feito 07/12).
 3. Produção: token de produção em `MP_ACCESS_TOKEN`, webhook na aba produção com
    a assinatura dela, Public Key de produção em `MP_PUBLICA` (`prototipo/dados.js`).
 4. Financeiro: lançar a taxa do Mercado Pago de cada venda como saída automática
