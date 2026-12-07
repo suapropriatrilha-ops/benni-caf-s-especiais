@@ -14,8 +14,11 @@ Painel: https://www.mercadopago.com.br/developers/panel/app › aplicação › 
 
 1. ~~Webhook no modo de teste~~ (feito 07/12).
 2. ~~Pix de teste pago sem a tela aberta~~ (feito 07/12).
-3. Produção: token de produção em `MP_ACCESS_TOKEN`, webhook na aba produção com
-   a assinatura dela, Public Key de produção em `MP_PUBLICA` (`prototipo/dados.js`).
+3. ~~Produção~~ (ligada 07/12): token de produção em `MP_ACCESS_TOKEN`, webhook na
+   aba Produção com a assinatura dela em `MP_WEBHOOK_SECRET`, Public Key de produção
+   em `MP_PUBLICA` (`prototipo/dados.js`). **A loja cobra de verdade a partir daqui.**
+   Falta a prova: uma compra real pequena por Pix com a tela fechada, conferir se
+   vira pago pelo webhook, depois estornar pelo painel do MP.
 4. Financeiro: lançar a taxa do Mercado Pago de cada venda como saída automática
    (hoje só a etiqueta entra; sem a taxa o lucro fica um pouco inflado).
 
