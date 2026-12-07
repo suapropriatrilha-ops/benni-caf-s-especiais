@@ -1330,9 +1330,8 @@ body:has(.m3-barra) .whats{bottom:92px}
 /* ===== Inicial da prateleira (07/12, Edu): a linha inteira numa estante, igual aos pacotes de verdade
    (kraft com a etiqueta colorida grampeada no topo). Tocar numa linha abre embaixo a linha e os três cafés. ===== */
 .pr-parede{background:#DCE3DE;background-image:linear-gradient(180deg,rgba(255,255,255,.35),rgba(255,255,255,0) 340px);padding:54px 0 64px;border-bottom:1px solid var(--tinta)}
-.pr-intro{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,.8fr);gap:40px;align-items:end;margin-bottom:58px}
+.pr-intro{display:block;margin-bottom:58px}
 .pr-intro h1{font-size:clamp(2.1rem,3.3vw,2.9rem);line-height:1.04}
-.pr-intro p{margin:0 0 .35em;font-size:1.04rem;color:#3F4A43;max-width:34ch}
 .pr-estante{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:30px}
 .pr-grupo{position:relative;display:flex;flex-direction:column;font:inherit;color:inherit;text-align:left;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .pr-grupo:focus-visible{outline:3px solid var(--tinta);outline-offset:8px}
@@ -2235,7 +2234,6 @@ function pgLinhas(){
   <section class="pr-parede"><div class="wrap">
     <div class="pr-intro">
       <h1>Diferentes cafés para saborear.<br>Liberdade para escolher quanto levar.</h1>
-      <p>Cafés especiais com diferentes perfis sensoriais para cada momento. Toque numa linha da estante para ver os cafés dela.</p>
     </div>
     <div class="pr-estante" style="--pc:${prPainelCor(l.id)}" role="group" aria-label="As linhas de café">${LINHAS.map(prGrupo).join('')}</div>
     <section class="pr-painel${M4.anima?' entra':''}" id="pr-painel" style="--pc:${prPainelCor(l.id)}" aria-live="polite" aria-label="Linha ${esc(l.nome)}">
