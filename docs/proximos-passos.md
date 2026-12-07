@@ -34,7 +34,28 @@ Hoje roda no sandbox com o token de teste do Edu. Roteiro completo:
 - Tirar a barra "PROTÓTIPO · dados de exemplo".
 - Passar ao Gerson a senha do painel para ele trocar.
 
+## 4. E-mail da loja: Resend (decidido em 07/12, fazer depois)
+Liga de uma vez a **Minha conta** (entrada por código de 6 números, sem senha;
+tela, banco e função `conta-codigo` já prontos) e os e-mails de **pedido
+confirmado / pedido enviado** (fila `privado.emails_fila`, função `enviar-emails`).
+Sem a chave, a Minha conta responde "ainda não foi ligado" e nada sai da fila.
+Decisão do Edu: manter código por e-mail (senha não dispensa e-mail, por causa
+do "esqueci a senha"; o SMTP embutido do Supabase não serve para cliente).
+Resend grátis: 3.000 e-mails/mês, 100/dia.
+
+1. Criar conta em resend.com (de preferência com e-mail da Benni/Gerson).
+2. Domains › Add Domain › `bennicafe.com.br` (região São Paulo).
+3. Copiar os registros que o Resend mostrar para o Registro.br
+   (bennicafe.com.br › DNS › Editar zona). O DNS é do próprio Registro.br
+   (`b/c.sec.dns.br`) e em 07/12 não havia nenhum registro MX/TXT.
+4. Verify no Resend.
+5. API Keys › Create (envio) e colar no Supabase como `RESEND_API_KEY`
+   (Edge Functions › Secrets). Nunca pelo chat.
+6. **Antes da chave entrar:** a fila tinha 6 e-mails parados em 07/12: 3 dos
+   pedidos de teste #1001/#1002 para `comprador.teste@example.com` (marcar como
+   não enviar, com ok do Edu) e 3 para o e-mail do Edu (#1007, #1008, #1009),
+   que podem sair como teste.
+7. Testar: pedir código na Minha conta com um e-mail que já comprou.
+
 ## Opcional
-- Resend (e-mails ao cliente): sem a chave `RESEND_API_KEY` os e-mails ficam na
-  fila e nada sai. O Edu disse que não é prioridade.
 - Supabase Pro: o plano grátis pausa o banco após 7 dias sem uso.
