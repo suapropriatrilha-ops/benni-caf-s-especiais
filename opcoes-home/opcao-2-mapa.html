@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Opção 2 · Mapa de sabor · Benni</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,300..800&display=swap">
+<style>
+/* Ideia: quem não entende de café não sabe o que é "natural" ou "cereja descascado",
+   mas entende "mais encorpado" e "mais ácido". A página abre com os cafés num mapa
+   de corpo × acidez, usando as fichas reais das etiquetas. Clicar num ponto mostra o café. */
+:root{--fundo:#E6E8E1;--papel:#F3F4EF;--tinta:#1C221E;--tinta2:#4F5852;--grade:#C9CDC3;
+  --classicos:#5A3B22;--frutados:#E2701A;--fermentados:#4C9A2A}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fundo);color:var(--tinta);font-family:"Bricolage Grotesque",system-ui,sans-serif;font-size:17px;line-height:1.5}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--tinta);outline-offset:3px}
+.wrap{max-width:1200px;margin:0 auto;padding:0 24px}
+header{display:flex;justify-content:space-between;align-items:center;padding:20px 0}
+header img{height:80px;display:block}
+nav{display:flex;gap:24px;font-weight:600}
+nav a{text-decoration:none}
+nav a:hover{text-decoration:underline;text-underline-offset:4px}
+.hero{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:48px;padding:24px 0 72px;align-items:center}
+.mapa{background:var(--papel);border-radius:18px;padding:18px 18px 10px}
+svg{display:block;width:100%;height:auto}
+.eixo{font-size:13px;fill:var(--tinta2);font-weight:600}
+.ponto{cursor:pointer}
+.ponto circle.bola{transition:r .25s ease, stroke-width .2s}
+.ponto text{font-weight:800;font-size:17px;pointer-events:none;fill:#fff}
+.ponto:focus{outline:none}
+.ponto:focus-visible circle.anel,.ponto[aria-pressed="true"] circle.anel{stroke:var(--tinta);stroke-width:2.5}
+.legenda{display:flex;gap:18px;flex-wrap:wrap;font-size:.86rem;color:var(--tinta2);padding:10px 6px 4px}
+.legenda span{display:inline-flex;align-items:center;gap:7px}
+.legenda i{width:12px;height:12px;border-radius:50%;display:inline-block}
+h1{font-variation-settings:"wdth" 80;font-weight:700;font-size:clamp(2.4rem,5vw,3.9rem);line-height:.98;letter-spacing:-.02em;margin:0 0 18px}
+.lead{color:var(--tinta2);max-width:38ch;margin:0 0 28px;font-size:1.1rem}
+.ficha{border-top:3px solid var(--tinta);padding-top:20px;min-height:250px}
+.ficha .vazio{color:var(--tinta2)}
+.ficha h2{margin:0;font-size:1.7rem;line-height:1.1;font-weight:700}
+.ficha .linha{font-weight:700;margin:2px 0 12px}
+.ficha dl{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;margin:0 0 18px;font-size:.95rem}
+.ficha dt{color:var(--tinta2)}
+.ficha dd{margin:0;font-weight:600}
+.btn{display:inline-block;padding:14px 22px;border-radius:999px;background:var(--tinta);color:var(--papel);font-weight:700;text-decoration:none}
+.btn.claro{background:transparent;color:var(--tinta);box-shadow:inset 0 0 0 2px var(--tinta)}
+.acoes{display:flex;gap:10px;flex-wrap:wrap}
+.fora{font-size:.9rem;color:var(--tinta2);margin:14px 0 0}
+
+.faixa{background:var(--tinta);color:var(--papel);border-radius:22px;padding:44px;display:grid;grid-template-columns:1.2fr 1fr;gap:36px;align-items:center;margin-bottom:64px}
+.faixa h2{font-variation-settings:"wdth" 80;font-size:clamp(1.8rem,3.4vw,2.6rem);line-height:1.02;margin:0 0 10px;font-weight:700}
+.faixa p{margin:0;color:#c9cfc7}
+.faixa .btn{background:var(--papel);color:var(--tinta)}
+.faixa .preco{font-size:2.6rem;font-weight:700;font-variant-numeric:tabular-nums;display:block;margin-bottom:12px}
+.tres{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;padding:0 0 64px}
+.tres b{display:block;font-size:1.2rem;margin-bottom:6px}
+.tres p{margin:0;color:var(--tinta2)}
+footer{border-top:1px solid var(--grade);padding:26px 0 40px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px;font-size:.92rem;color:var(--tinta2)}
+@media (max-width:920px){.hero,.faixa{grid-template-columns:1fr}.tres{grid-template-columns:1fr}nav{display:none}.faixa{padding:30px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><a href="#" aria-label="Benni, página inicial"><img src="logo.svg" alt="Benni Café Especial"></a>
+    <nav aria-label="Principal"><a href="https://bennicafe.com.br/#/cafes">Cafés</a><a href="https://bennicafe.com.br/#/cafe/kit-drip">Kit degustação</a><a href="https://bennicafe.com.br/#/conta">Minha conta</a><a href="https://bennicafe.com.br/#/carrinho">Carrinho</a></nav></header>
+
+  <section class="hero">
+    <div class="mapa">
+      <svg id="svg" viewBox="0 0 620 470" role="group" aria-label="Mapa dos cafés por corpo e acidez"></svg>
+      <div class="legenda"><span><i style="background:var(--classicos)"></i>Clássicos</span><span><i style="background:var(--frutados)"></i>Frutados</span><span><i style="background:var(--fermentados)"></i>Fermentados</span><span>Bola maior: mais intenso</span></div>
+    </div>
+    <div>
+      <h1>Ache o seu café pelo gosto, não pelo nome.</h1>
+      <p class="lead">Quanto mais para cima, mais encorpado. Quanto mais para a direita, mais ácido. Toque num número para ver o café.</p>
+      <div class="ficha" id="ficha" aria-live="polite"><p class="vazio">Nenhum café escolhido ainda.</p></div>
+    </div>
+  </section>
+
+  <section class="faixa">
+    <div><h2>Ainda em dúvida? Prove as três linhas de uma vez.</h2><p>O kit degustação tem 9 sachês de drip coffee, 3 de cada linha. É só abrir, apoiar na xícara e despejar a água.</p></div>
+    <div><span class="preco" id="preco-kit"></span><a class="btn" href="https://bennicafe.com.br/#/cafe/kit-drip">Comprar o kit</a></div>
+  </section>
+
+  <section class="tres">
+    <div><b>De 50 g a 600 g</b><p>Você escolhe quanto leva de qualquer café, em grão ou moído na hora.</p></div>
+    <div><b>Torra toda semana</b><p>A data da torra vai escrita na etiqueta de cada pacote.</p></div>
+    <div><b>Frete grátis acima de R$ 200</b><p>Para todo o Brasil, com Pix ou cartão.</p></div>
+  </section>
+  <footer><span>Benni Café Especial · CNPJ 70.124.797/0001-14</span><span><a href="https://wa.me/5511961942708">WhatsApp (11) 96194-2708</a> · <a href="mailto:contato@bennicafe.com.br">contato@bennicafe.com.br</a></span></footer>
+</div>
+
+<script src="dados.js"></script>
+<script>
+const COR={classicos:'var(--classicos)',frutados:'var(--frutados)',fermentados:'var(--fermentados)'};
+const W=620,H=470,M={l:56,r:24,t:20,b:52};
+const AX={min:0,max:50},CY={min:20,max:80};   /* faixa onde as fichas reais caem */
+const x=v=>M.l+(v-AX.min)/(AX.max-AX.min)*(W-M.l-M.r), y=v=>H-M.b-(v-CY.min)/(CY.max-CY.min)*(H-M.t-M.b);
+const no=CAFES.filter(c=>c.perfil), fora=CAFES.filter(c=>!c.perfil);
+let s='';
+for(let i=0;i<=4;i++){const gx=M.l+i*(W-M.l-M.r)/4, gy=M.t+i*(H-M.t-M.b)/4;
+  s+=`<line x1="${gx}" y1="${M.t}" x2="${gx}" y2="${H-M.b}" stroke="var(--grade)" stroke-dasharray="3 5"/><line x1="${M.l}" y1="${gy}" x2="${W-M.r}" y2="${gy}" stroke="var(--grade)" stroke-dasharray="3 5"/>`}
+s+=`<line x1="${M.l}" y1="${H-M.b}" x2="${W-M.r}" y2="${H-M.b}" stroke="var(--tinta)" stroke-width="1.5"/><line x1="${M.l}" y1="${M.t}" x2="${M.l}" y2="${H-M.b}" stroke="var(--tinta)" stroke-width="1.5"/>`;
+s+=`<text class="eixo" x="${M.l}" y="${H-18}">Pouca acidez</text><text class="eixo" x="${W-M.r}" y="${H-18}" text-anchor="end">Mais acidez</text>`;
+s+=`<text class="eixo" transform="translate(22 ${H-M.b}) rotate(-90)">Corpo leve</text><text class="eixo" transform="translate(22 ${M.t}) rotate(-90)" text-anchor="end">Encorpado</text>`;
+no.forEach(c=>{const r=14+c.perfil.intensidade/100*18;
+  s+=`<g class="ponto" tabindex="0" role="button" aria-pressed="false" data-id="${c.id}" aria-label="Nº ${c.n}, ${c.nome}"><circle class="anel" cx="${x(c.perfil.acidez)}" cy="${y(c.perfil.corpo)}" r="${r+5}" fill="none" stroke="transparent"/><circle class="bola" cx="${x(c.perfil.acidez)}" cy="${y(c.perfil.corpo)}" r="${r}" fill="${COR[c.linha]}"/><text x="${x(c.perfil.acidez)}" y="${y(c.perfil.corpo)+6}" text-anchor="middle">${c.n}</text></g>`});
+document.getElementById('svg').innerHTML=s;
+function mostra(id){const c=CAFES.find(k=>k.id===id), L=LINHAS[c.linha];
+  document.querySelectorAll('.ponto').forEach(g=>g.setAttribute('aria-pressed',String(g.dataset.id===id)));
+  document.getElementById('ficha').innerHTML=`<h2>Nº ${c.n} · ${c.nome}</h2><div class="linha" style="color:${COR[c.linha]}">${L.nome}: ${c.sub.toLowerCase()}</div>
+    <dl><dt>Notas</dt><dd>${c.notas.join(', ')}</dd><dt>Origem</dt><dd>${c.origem}${c.altitude?', '+c.altitude:''}</dd>${c.sca?`<dt>Pontuação</dt><dd>${c.sca} pontos</dd>`:''}<dt>250 g</dt><dd>${brl(c.precos[250])}</dd><dt>100 g</dt><dd>${brl(c.precos[100])}</dd></dl>
+    <div class="acoes"><a class="btn" href="${linkCafe(c.id)}">Ver o Nº ${c.n}</a><a class="btn claro" href="https://bennicafe.com.br/#/cafes">Todos os cafés</a></div>
+    ${fora.length?`<p class="fora">Fora do mapa por enquanto: ${fora.map(f=>`<a href="${linkCafe(f.id)}">Nº ${f.n} · ${f.nome}</a>`).join(', ')}, que ainda não tem a ficha publicada. Nº ${EM_BREVE.join(', ')} estão em desenvolvimento.</p>`:''}`}
+const svg=document.getElementById('svg');
+svg.addEventListener('click',e=>{const g=e.target.closest('.ponto');if(g)mostra(g.dataset.id)});
+svg.addEventListener('keydown',e=>{const g=e.target.closest('.ponto');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();mostra(g.dataset.id)}});
+document.getElementById('preco-kit').textContent=brl(KIT.preco);
+mostra('n4');
+</script>
+</body>
+</html>

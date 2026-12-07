@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Opção 3 · Quanto levar · Benni</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,300..900&display=swap">
+<style>
+/* Ideia: o lema da Benni é "liberdade para escolher quanto levar". Quase nenhuma loja
+   vende café especial de 50 g a 600 g. A página abre com isso: você arrasta o peso e
+   o número literalmente se alarga, com o preço e as xícaras mudando junto. */
+:root{--laranja:#F2852A;--tinta:#2A1607;--tinta2:#6B3E17;--branco:#FFFDF9;--claro:#FFE3C7}
+*{box-sizing:border-box}
+body{margin:0;font-family:Anybody,system-ui,sans-serif;font-variation-settings:"wdth" 100;color:var(--tinta);background:var(--branco);font-size:17px;line-height:1.5}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--tinta);outline-offset:3px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+.topo{background:var(--laranja)}
+header{display:flex;justify-content:space-between;align-items:center;padding:20px 0}
+header img{height:80px;display:block}
+nav{display:flex;gap:24px;font-weight:700}
+nav a{text-decoration:none}
+nav a:hover{text-decoration:underline;text-underline-offset:4px}
+.hero{padding:30px 0 70px;display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center}
+h1{font-variation-settings:"wdth" 70;font-weight:800;font-size:clamp(2.4rem,5.4vw,4.2rem);line-height:.95;letter-spacing:-.01em;margin:0 0 18px;max-width:13ch}
+.lead{max-width:36ch;font-size:1.1rem;margin:0}
+.painel{background:var(--branco);border-radius:6px;padding:28px;box-shadow:10px 10px 0 var(--tinta)}
+.painel fieldset{border:0;margin:0 0 22px;padding:0}
+.painel legend{font-weight:700;margin-bottom:10px}
+.cafes{display:flex;gap:8px;flex-wrap:wrap}
+.cafes label{cursor:pointer}
+.cafes input{position:absolute;opacity:0;pointer-events:none}
+.cafes span{display:inline-block;padding:8px 14px;border:2px solid var(--tinta);border-radius:999px;font-weight:700;font-size:.95rem}
+.cafes input:checked+span{background:var(--tinta);color:var(--branco)}
+.cafes input:focus-visible+span{outline:3px solid var(--tinta);outline-offset:3px}
+.peso{font-weight:900;font-size:clamp(4.2rem,11vw,7.4rem);line-height:.9;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap;transition:font-variation-settings .25s ease;margin:4px 0 6px}
+.peso small{font-size:.38em;font-weight:700;letter-spacing:0}
+input[type=range]{width:100%;accent-color:var(--tinta);height:28px;margin:6px 0 2px}
+.marcas{display:flex;justify-content:space-between;font-size:.8rem;font-weight:600;color:var(--tinta2)}
+.conta{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:22px 0;border-top:2px solid var(--tinta);padding-top:16px}
+.conta b{display:block;font-size:1.9rem;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1}
+.conta span{font-size:.9rem;color:var(--tinta2)}
+.btn{display:block;text-align:center;padding:16px 22px;background:var(--tinta);color:var(--branco);font-weight:800;text-decoration:none;border-radius:4px;font-size:1.05rem}
+.btn:hover{background:#000}
+.obs{font-size:.82rem;color:var(--tinta2);margin:10px 0 0}
+
+.porque{padding:80px 0;display:grid;grid-template-columns:repeat(3,1fr);gap:36px}
+.porque h2{grid-column:1/-1;font-variation-settings:"wdth" 70;font-weight:800;font-size:clamp(1.9rem,3.6vw,2.8rem);line-height:1;margin:0 0 6px;max-width:20ch}
+.porque b{display:block;font-size:1.2rem;font-weight:800;margin-bottom:6px}
+.porque p{margin:0;color:var(--tinta2)}
+.linhas{background:var(--claro);padding:64px 0}
+.linhas .g{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.linhas a{display:block;text-decoration:none;padding:24px;border-radius:6px;border:2px solid var(--tinta);background:var(--branco)}
+.linhas a:hover{box-shadow:6px 6px 0 var(--tinta);transform:translate(-2px,-2px)}
+.linhas h3{margin:0 0 4px;font-size:1.4rem;font-weight:800}
+.linhas p{margin:0 0 12px;color:var(--tinta2)}
+.linhas .n{font-variation-settings:"wdth" 50;font-weight:900;font-size:2.4rem;letter-spacing:.06em}
+.kit{display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap;padding:56px 0}
+.kit h2{margin:0;font-variation-settings:"wdth" 70;font-weight:800;font-size:1.9rem;line-height:1.05}
+.kit p{margin:4px 0 0;color:var(--tinta2)}
+.kit .btn{display:inline-block}
+footer{border-top:2px solid var(--tinta);padding:24px 0 40px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:.92rem}
+@media (max-width:900px){.hero{grid-template-columns:1fr;gap:34px}.porque,.linhas .g{grid-template-columns:1fr}nav{display:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="topo"><div class="wrap">
+  <header><a href="#" aria-label="Benni, página inicial"><img src="logo.svg" alt="Benni Café Especial"></a>
+    <nav aria-label="Principal"><a href="https://bennicafe.com.br/#/cafes">Cafés</a><a href="https://bennicafe.com.br/#/cafe/kit-drip">Kit degustação</a><a href="https://bennicafe.com.br/#/conta">Minha conta</a><a href="https://bennicafe.com.br/#/carrinho">Carrinho</a></nav></header>
+  <section class="hero">
+    <div>
+      <h1>Leve 50&nbsp;g para provar. Ou 600&nbsp;g para o mês.</h1>
+      <p class="lead">Todo café da Benni é vendido no peso que você quiser, em grão ou moído na hora. Escolha um e arraste.</p>
+    </div>
+    <form class="painel" id="painel" onsubmit="return false">
+      <fieldset><legend>Café</legend><div class="cafes" id="cafes"></div></fieldset>
+      <label for="g" style="font-weight:700">Quanto levar</label>
+      <div class="peso" id="peso" aria-hidden="true"></div>
+      <input type="range" id="g" min="0" max="7" step="1" value="3" aria-describedby="g-txt">
+      <div class="marcas" aria-hidden="true"><span>50 g</span><span>600 g</span></div>
+      <div class="conta"><div><b id="preco"></b><span>pelo pacote</span></div><div><b id="xic"></b><span>xícaras, contando 10 g por xícara</span></div></div>
+      <a class="btn" id="levar" href="#"></a>
+      <p class="obs" id="g-txt">Frete grátis em compras acima de R$ 200.</p>
+    </form>
+  </section>
+</div></div>
+
+<div class="wrap">
+  <section class="porque">
+    <h2>Pacote de tamanho fixo obriga você a escolher no escuro.</h2>
+    <div><b>Prove antes de se apegar</b><p>Um pacote de 50 g dá umas cinco xícaras: o bastante para saber se o café é o seu.</p></div>
+    <div><b>Não deixe o café envelhecer</b><p>Compre o que você toma até a próxima torra. Café especial perde aroma depois de aberto.</p></div>
+    <div><b>Monte do seu jeito</b><p>Misture tamanhos e cafés no mesmo pedido. Passou de R$ 200, o frete sai grátis.</p></div>
+  </section>
+</div>
+<section class="linhas"><div class="wrap"><div class="g" id="linhas"></div></div></section>
+<div class="wrap">
+  <section class="kit"><div><h2>Ainda não sabe qual escolher?</h2><p>O kit degustação traz 9 sachês, 3 de cada linha, por <span id="pk"></span>.</p></div><a class="btn" href="https://bennicafe.com.br/#/cafe/kit-drip">Comprar o kit degustação</a></section>
+  <footer><span>Benni Café Especial · CNPJ 70.124.797/0001-14</span><span><a href="https://wa.me/5511961942708">WhatsApp (11) 96194-2708</a> · <a href="https://instagram.com/bennicafe">@bennicafe</a></span></footer>
+</div>
+
+<script src="dados.js"></script>
+<script>
+const PESOS=[50,100,200,250,300,400,500,600];
+let cafe=CAFES.find(c=>c.n===4);
+const $=s=>document.getElementById(s);
+$('cafes').innerHTML=CAFES.map(c=>`<label><input type="radio" name="cafe" value="${c.id}" ${c===cafe?'checked':''}><span>Nº ${c.n} · ${c.nome}</span></label>`).join('');
+$('cafes').addEventListener('change',e=>{cafe=CAFES.find(c=>c.id===e.target.value);conta()});
+$('g').addEventListener('input',conta);
+function conta(){
+  const g=PESOS[+$('g').value], p=cafe.precos[g];
+  const w=55+(g-50)/550*95;                         /* 50 g estreito, 600 g largo */
+  $('peso').style.fontVariationSettings=`"wdth" ${w.toFixed(0)}`;
+  $('peso').innerHTML=`${g}<small> g</small>`;
+  $('g').setAttribute('aria-valuetext',`${g} gramas, ${brl(p)}`);
+  $('preco').textContent=brl(p);
+  $('xic').textContent=`cerca de ${Math.round(g/10)}`;
+  $('levar').textContent=`Levar o Nº ${cafe.n}, ${g} g`;
+  $('levar').href=linkCafe(cafe.id);
+}
+$('linhas').innerHTML=Object.values(LINHAS).map(L=>`<a href="https://bennicafe.com.br/#/cafes"><div class="n">${L.numeros.join(' ')}</div><h3>${L.nome}</h3><p>${L.frase}</p><span style="font-weight:700">A partir de ${brl(Math.min(...CAFES.filter(c=>LINHAS[c.linha]===L).map(c=>c.precos[50])))} os 50 g</span></a>`).join('');
+$('pk').textContent=brl(KIT.preco);
+conta();
+</script>
+</body>
+</html>

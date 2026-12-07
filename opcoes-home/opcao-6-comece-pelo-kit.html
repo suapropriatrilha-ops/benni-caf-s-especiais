@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Opção 6 · Comece pelo kit · Benni</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+/* Ideia: a única foto de verdade dos pacotes (ao ar livre, com folhagem) abre a página
+   inteira, sem montagem. E em vez de jogar nove cafés em quem chega, a página dá um
+   primeiro passo só: o kit degustação, com o preparo do drip em três gestos. */
+:root{--mata:#1E3626;--mata2:#2C4A35;--folha:#CFE3C4;--papel:#FFFFFF;--tinta:#18241B;--tinta2:#4E5E52;--laranja:#F5862A;--verde:#8FD05F}
+*{box-sizing:border-box}
+body{margin:0;font-family:Figtree,system-ui,sans-serif;color:var(--tinta);background:var(--papel);font-size:17px;line-height:1.55}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--laranja);outline-offset:3px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+h1,h2,h3{font-family:"Young Serif",Georgia,serif;font-weight:400;letter-spacing:-.01em}
+.hero{position:relative;min-height:min(92vh,860px);color:#fff;display:flex;flex-direction:column;background:#20301f url(../prototipo/img/benni-kraft.jpg) center 40%/cover no-repeat}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(15,28,18,.6) 0%,rgba(15,28,18,0) 22%,rgba(15,28,18,.35) 45%,rgba(15,28,18,.9) 100%),linear-gradient(90deg,rgba(15,28,18,.7) 0%,rgba(15,28,18,0) 60%)}
+.hero>*{position:relative;z-index:1}
+header{display:flex;justify-content:space-between;align-items:center;padding:20px 24px}
+header img{height:84px;display:block;filter:invert(1)}
+nav{display:flex;gap:24px;font-weight:600}
+nav a{text-decoration:none}
+nav a:hover{text-decoration:underline;text-underline-offset:4px}
+.hero .txt{margin-top:auto;padding:0 24px 56px;max-width:1180px;width:100%;margin-left:auto;margin-right:auto}
+.hero h1{font-size:clamp(2.6rem,6.4vw,5.2rem);line-height:.98;margin:0 0 16px;max-width:14ch}
+.hero p{font-size:1.15rem;max-width:40ch;margin:0 0 26px}
+.btn{display:inline-block;padding:15px 24px;border-radius:999px;background:var(--laranja);color:#1d1205;font-weight:700;text-decoration:none}
+.btn.linha{background:transparent;color:inherit;box-shadow:inset 0 0 0 2px currentColor}
+.acoes{display:flex;gap:12px;flex-wrap:wrap}
+
+.kit{background:var(--mata);color:#EAF2E4;padding:88px 0}
+.kit .g{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:center}
+.kit h2{font-size:clamp(2rem,4vw,3.1rem);line-height:1.02;margin:0 0 14px;color:#fff}
+.kit .lead{color:#c3d3bd;max-width:42ch;margin:0 0 26px}
+.kit .preco{font-family:"Young Serif";font-size:2.6rem;color:#fff;display:block;margin-bottom:16px}
+.kit figure{margin:0}
+.kit img{width:100%;display:block;border-radius:6px}
+.kit figcaption{font-size:.85rem;color:#a9bba3;margin-top:8px}
+ol.preparo{list-style:none;counter-reset:p;margin:56px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:28px;border-top:1px solid rgba(255,255,255,.18);padding-top:32px}
+ol.preparo li{counter-increment:p}
+ol.preparo li::before{content:counter(p);font-family:"Young Serif";font-size:2.4rem;color:var(--verde);display:block;line-height:1;margin-bottom:8px}
+ol.preparo b{display:block;color:#fff;font-size:1.1rem;margin-bottom:4px}
+ol.preparo p{margin:0;color:#c3d3bd}
+
+.depois{padding:88px 0}
+.depois h2{font-size:clamp(1.9rem,3.6vw,2.8rem);line-height:1.05;margin:0 0 10px}
+.depois .intro{color:var(--tinta2);max-width:56ch;margin:0 0 40px}
+.pacotes{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
+.pac{text-decoration:none;display:block}
+.pac img{width:100%;aspect-ratio:1;object-fit:cover;display:block;border-radius:6px;background:#eee}
+.pac h3{font-size:1.35rem;margin:14px 0 2px}
+.pac .linha{font-weight:600}
+.pac p{margin:4px 0 0;color:var(--tinta2)}
+.pac:hover h3{text-decoration:underline;text-underline-offset:4px}
+.todos{margin-top:36px}
+.todos a{font-weight:700}
+.fatos{background:var(--folha);padding:48px 0}
+.fatos .g{display:grid;grid-template-columns:repeat(3,1fr);gap:32px}
+.fatos b{display:block;font-size:1.12rem;margin-bottom:4px}
+.fatos p{margin:0;color:#3d4d40}
+footer{padding:26px 0 40px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:.92rem}
+@media (max-width:900px){.kit .g,.pacotes,.fatos .g,ol.preparo{grid-template-columns:1fr}nav{display:none}.kit .g{gap:36px}}
+</style>
+</head>
+<body>
+<section class="hero">
+  <header><a href="#" aria-label="Benni, página inicial"><img src="logo.svg" alt="Benni Café Especial"></a>
+    <nav aria-label="Principal"><a href="https://bennicafe.com.br/#/cafes">Cafés</a><a href="https://bennicafe.com.br/#/cafe/kit-drip">Kit degustação</a><a href="https://bennicafe.com.br/#/conta">Minha conta</a><a href="https://bennicafe.com.br/#/carrinho">Carrinho</a></nav></header>
+  <div class="txt">
+    <h1>Café especial sem precisar entender de café.</h1>
+    <p>Comece provando as três linhas da Benni em casa, numa xícara de cada vez. Depois é só voltar e pedir a sua.</p>
+    <div class="acoes"><a class="btn" href="https://bennicafe.com.br/#/cafe/kit-drip">Quero o kit degustação</a><a class="btn linha" href="https://bennicafe.com.br/#/cafes">Já sei o que quero</a></div>
+  </div>
+</section>
+
+<section class="kit"><div class="wrap">
+  <div class="g">
+    <div>
+      <h2>Nove xícaras para achar o seu café</h2>
+      <p class="lead">O kit tem 9 sachês de drip coffee: 3 Clássicos, 3 Frutados e 3 Fermentados. Os cafés de cada linha variam conforme a torra da semana.</p>
+      <span class="preco" id="pk"></span>
+      <a class="btn" href="https://bennicafe.com.br/#/cafe/kit-drip">Comprar o kit degustação</a>
+    </div>
+    <figure><img src="../prototipo/img/benni-drips.jpg" alt="Sachês de drip coffee da Benni"><figcaption>Os sachês de drip na frente, os pacotes atrás. Cada sachê tem 10 g, uma xícara, e também é vendido avulso por <span id="pd"></span>.</figcaption></figure>
+  </div>
+  <ol class="preparo">
+    <li><b>Abra o sachê</b><p>Abra pela parte de cima e desdobre as abas de papel.</p></li>
+    <li><b>Apoie na xícara</b><p>As abas encaixam na borda e seguram o sachê no lugar.</p></li>
+    <li><b>Despeje a água</b><p>Quente, aos poucos, até completar a xícara. Pronto.</p></li>
+  </ol>
+</div></section>
+
+<section class="depois"><div class="wrap">
+  <h2>Achou a sua linha? Leve o pacote.</h2>
+  <p class="intro">Qualquer café de 50 g a 600 g, em grão ou moído na hora. Três dos nossos cafés, nos pacotes de verdade.</p>
+  <div class="pacotes" id="pac"></div>
+  <p class="todos"><a href="https://bennicafe.com.br/#/cafes">Ver os cafés das três linhas</a></p>
+</div></section>
+
+<section class="fatos"><div class="wrap g">
+  <div><b>Torra toda semana</b><p>A data da torra vai escrita no pacote.</p></div>
+  <div><b>Frete grátis acima de R$ 200</b><p>Para todo o Brasil.</p></div>
+  <div><b>Pix ou cartão</b><p>Pagamento pelo Mercado Pago, sem criar conta.</p></div>
+</div></section>
+<div class="wrap"><footer><span>Benni Café Especial · CNPJ 70.124.797/0001-14</span><span><a href="https://wa.me/5511961942708">WhatsApp (11) 96194-2708</a> · <a href="mailto:contato@bennicafe.com.br">contato@bennicafe.com.br</a> · <a href="https://instagram.com/bennicafe">@bennicafe</a></span></footer></div>
+
+<script src="dados.js"></script>
+<script>
+document.getElementById('pk').textContent=brl(KIT.preco);
+document.getElementById('pd').textContent=brl(DRIP.preco);
+const destaque=['n4','n5','n7'].map(id=>CAFES.find(c=>c.id===id));
+document.getElementById('pac').innerHTML=destaque.map(c=>`<a class="pac" href="${linkCafe(c.id)}"><img src="${IMG}produtos/${c.foto}" alt="Pacote do Nº ${c.n}, frente e verso" loading="lazy"><h3>Nº ${c.n} · ${c.nome}</h3><span class="linha">${LINHAS[c.linha].curto}</span><p>${c.notas.join(', ')}. 250 g por ${brl(c.precos[250])}.</p></a>`).join('');
+</script>
+</body>
+</html>

@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Opção 5 · Três linhas · Benni</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&display=swap">
+<style>
+/* Ideia: as três cores das etiquetas (branco, laranja, verde) já são o sistema de
+   navegação da loja. A primeira tela é só isso: três faixas de cor. A pessoa escolhe
+   pelo jeito de tomar café ("de todo dia", "que acorda", "com calma") e a faixa se
+   abre com os números daquela linha. Sem foto, sem texto de venda. */
+:root{--tinta:#1A1714;--branco:#F6F3EC;--laranja:#F5862A;--verde:#8FD05F;--papel:#FFFFFF}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Familjen Grotesk",system-ui,sans-serif;color:var(--tinta);background:var(--papel);font-size:17px;line-height:1.5}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--tinta);outline-offset:3px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+header{display:flex;justify-content:space-between;align-items:center;padding:16px 24px;max-width:none}
+header img{height:70px;display:block}
+nav{display:flex;gap:24px;font-weight:600}
+nav a{text-decoration:none}
+nav a:hover{text-decoration:underline;text-underline-offset:4px}
+.pergunta{padding:4px 24px 18px;display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap}
+h1{margin:0;font-weight:700;font-size:clamp(1.9rem,3.8vw,3rem);line-height:1;letter-spacing:-.02em;max-width:22ch}
+.pergunta p{margin:0;max-width:34ch}
+
+.faixas{display:flex;height:min(76vh,700px);min-height:520px}
+.faixa{flex:1;position:relative;overflow:hidden;transition:flex-grow .55s cubic-bezier(.3,.7,.2,1);border:0;padding:0;text-align:left;font:inherit;color:inherit;cursor:pointer;display:flex;flex-direction:column}
+.faixa[aria-expanded="true"]{flex-grow:2.6;cursor:default}
+.faixa .cab{padding:28px 28px 0}
+.faixa .jeito{font-size:1.05rem;font-weight:600}
+.faixa .nome{font-weight:700;font-size:clamp(2rem,4.2vw,3.6rem);line-height:.95;letter-spacing:-.025em;margin-top:6px}
+.faixa .nums{position:absolute;right:20px;bottom:6px;font-weight:700;font-size:clamp(5rem,12vw,11rem);line-height:.8;letter-spacing:-.05em;opacity:.16;pointer-events:none;transition:opacity .4s}
+.faixa[aria-expanded="true"] .nums{opacity:.08}
+.faixa:not([aria-expanded="true"]) .nome{font-size:clamp(1.7rem,2.5vw,2.5rem)}
+.abrir{position:relative;z-index:1}
+.lista{padding:22px 28px 28px;display:grid;gap:12px;opacity:0;transform:translateY(8px);transition:opacity .35s .15s,transform .35s .15s;visibility:hidden;max-width:560px}
+.faixa[aria-expanded="true"] .lista{opacity:1;transform:none;visibility:visible}
+.cafe{display:grid;grid-template-columns:54px 1fr auto;gap:14px;align-items:center;text-decoration:none;padding:12px 14px;border-radius:10px;background:rgba(255,255,255,.55)}
+.cafe:hover{background:rgba(255,255,255,.85)}
+.cafe b{font-size:2.2rem;line-height:1;letter-spacing:-.04em}
+.cafe strong{display:block;font-size:1.08rem}
+.cafe span{font-size:.92rem}
+.cafe .p{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cafe.breve{background:transparent;border:1.5px dashed currentColor;opacity:.7}
+.abrir{margin-top:14px;padding:0 28px;font-weight:600;text-decoration:underline;text-underline-offset:4px}
+.faixa[aria-expanded="true"] .abrir{display:none}
+
+.kit{display:grid;grid-template-columns:auto 1fr auto;gap:28px;align-items:center;padding:56px 0;border-bottom:1px solid #e3ded4}
+.kit .bloco{display:grid;grid-template-columns:repeat(3,22px);gap:5px}
+.kit .bloco i{width:22px;height:30px;border-radius:3px;border:1.5px solid var(--tinta)}
+.kit h2{margin:0;font-size:1.7rem;line-height:1.05}
+.kit p{margin:4px 0 0}
+.btn{display:inline-block;padding:14px 22px;border-radius:999px;background:var(--tinta);color:var(--papel);font-weight:700;text-decoration:none;white-space:nowrap}
+.fatos{display:grid;grid-template-columns:repeat(3,1fr);gap:32px;padding:48px 0}
+.fatos b{display:block;font-size:1.15rem;margin-bottom:4px}
+.fatos p{margin:0;color:#5b544b}
+footer{padding:24px 0 40px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px;font-size:.92rem;border-top:1px solid #e3ded4}
+@media (max-width:860px){
+  .faixas{flex-direction:column;height:auto;min-height:0}
+  .faixa{min-height:150px}
+  .faixa[aria-expanded="true"]{flex-grow:1}
+  .lista{display:none}.faixa[aria-expanded="true"] .lista{display:grid}
+  .kit,.fatos{grid-template-columns:1fr}
+  nav{display:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><a href="#" aria-label="Benni, página inicial"><img src="logo.svg" alt="Benni Café Especial"></a>
+  <nav aria-label="Principal"><a href="https://bennicafe.com.br/#/cafes">Cafés</a><a href="https://bennicafe.com.br/#/cafe/kit-drip">Kit degustação</a><a href="https://bennicafe.com.br/#/conta">Minha conta</a><a href="https://bennicafe.com.br/#/carrinho">Carrinho</a></nav></header>
+<div class="pergunta"><h1>Como você gosta de tomar café?</h1><p>Cada cor é uma linha da Benni. É a mesma cor da etiqueta que vem presa no pacote.</p></div>
+
+<section class="faixas" id="faixas" aria-label="Linhas de café"></section>
+
+<div class="wrap">
+  <section class="kit">
+    <div class="bloco" aria-hidden="true" id="bloco"></div>
+    <div><h2>Não sabe qual cor é a sua?</h2><p>O kit degustação traz 9 sachês de drip coffee, 3 de cada linha, por <span id="pk"></span>.</p></div>
+    <a class="btn" href="https://bennicafe.com.br/#/cafe/kit-drip">Comprar o kit</a>
+  </section>
+  <section class="fatos">
+    <div><b>De 50 g a 600 g</b><p>Leve pouco para provar ou bastante para o mês, em grão ou moído.</p></div>
+    <div><b>Torra toda semana</b><p>A data da torra vai escrita na etiqueta do pacote.</p></div>
+    <div><b>Frete grátis acima de R$ 200</b><p>Para todo o Brasil, com Pix ou cartão.</p></div>
+  </section>
+  <footer><span>Benni Café Especial · CNPJ 70.124.797/0001-14</span><span><a href="https://wa.me/5511961942708">WhatsApp (11) 96194-2708</a> · <a href="https://instagram.com/bennicafe">@bennicafe</a></span></footer>
+</div>
+
+<script src="dados.js"></script>
+<script>
+const JEITO={classicos:'De todo dia',frutados:'Que acorda',fermentados:'Para tomar com calma'};
+const F=document.getElementById('faixas');
+F.innerHTML=Object.entries(LINHAS).map(([k,L],i)=>`<div class="faixa" role="button" tabindex="0" aria-expanded="${i===1}" data-k="${k}" style="background:${L.cor};color:${L.tinta}" aria-label="${L.nome}: ${JEITO[k].toLowerCase()}">
+  <div class="cab"><div class="jeito">${JEITO[k]}</div><div class="nome">${L.curto}</div></div>
+  <div class="lista">${L.numeros.map(n=>{const c=CAFES.find(x=>x.n===n);return c
+    ?`<a class="cafe" href="${linkCafe(c.id)}"><b>${n}</b><div><strong>${c.nome}</strong><span>${c.notas.join(', ')}</span></div><span class="p">${brl(c.precos[250])}</span></a>`
+    :`<div class="cafe breve"><b>${n}</b><div><strong>Em desenvolvimento</strong><span>Um novo perfil para completar a linha.</span></div><span></span></div>`}).join('')}</div>
+  <span class="abrir">Ver os ${L.numeros.join(', ').replace(/, (\d)$/,' e $1')}</span>
+  <div class="nums" aria-hidden="true">${L.numeros.join('')}</div></div>`).join('');
+function abre(el){F.querySelectorAll('.faixa').forEach(f=>f.setAttribute('aria-expanded',String(f===el)))}
+F.addEventListener('click',e=>{const f=e.target.closest('.faixa');if(f&&f.getAttribute('aria-expanded')!=='true'){e.preventDefault();abre(f)}});
+F.addEventListener('keydown',e=>{const f=e.target.classList&&e.target.classList.contains('faixa')?e.target:null;if(f&&(e.key==='Enter'||e.key===' ')){e.preventDefault();abre(f)}});
+document.getElementById('bloco').innerHTML=['classicos','frutados','fermentados'].flatMap(k=>[0,1,2].map(()=>`<i style="background:${LINHAS[k].cor}"></i>`)).join('');
+document.getElementById('pk').textContent=brl(KIT.preco);
+</script>
+</body>
+</html>

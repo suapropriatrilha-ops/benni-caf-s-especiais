@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Opção 1 · A etiqueta · Benni</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&display=swap">
+<style>
+/* Ideia: a etiqueta colorida que vai presa no pacote é o que a Benni tem de mais seu.
+   Aqui ela vira a página: número enorme, cor da linha e as barras de corpo, acidez,
+   doçura e intensidade, iguais às impressas. O resto da página fica quieto, em kraft. */
+:root{--kraft:#C9A47A;--kraft2:#B8915F;--tinta:#231A11;--tinta2:#5B4630;--papel:#F6F3EC;--laranja:#F5862A;--verde:#8FD05F}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:Archivo,system-ui,sans-serif;font-variation-settings:"wdth" 100;color:var(--tinta);background:var(--kraft);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .24 0 0 0 0 .12 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  line-height:1.5;font-size:17px}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--tinta);outline-offset:3px}
+.wrap{max-width:1160px;margin:0 auto;padding:0 24px}
+header{display:flex;align-items:center;justify-content:space-between;padding:22px 0}
+header img{height:84px;display:block}
+nav{display:flex;gap:26px;font-weight:600;font-size:.95rem}
+nav a{text-decoration:none}
+nav a:hover{text-decoration:underline;text-underline-offset:4px}
+.hero{display:grid;grid-template-columns:1fr 440px;gap:64px;align-items:start;padding:40px 0 90px}
+h1{font-variation-settings:"wdth" 70;font-weight:800;font-size:clamp(2.6rem,6vw,4.6rem);line-height:.96;letter-spacing:-.01em;margin:24px 0 22px;max-width:12ch}
+.lead{font-size:1.15rem;max-width:34ch;color:var(--tinta2);margin:0 0 32px}
+.acoes{display:flex;gap:12px;flex-wrap:wrap}
+.btn{display:inline-block;padding:15px 24px;font-weight:700;text-decoration:none;border:2px solid var(--tinta);border-radius:3px}
+.btn.cheio{background:var(--tinta);color:var(--papel)}
+.btn:hover{transform:translateY(-1px)}
+
+/* a etiqueta */
+.etq-area{position:relative}
+.etq{position:relative;background:var(--papel);padding:26px 28px 24px;border-radius:2px;box-shadow:0 1px 0 rgba(0,0,0,.08),0 18px 40px -18px rgba(60,35,10,.55);transition:background .35s}
+.etq::before{content:"";position:absolute;left:50%;top:-14px;width:84px;height:14px;transform:translateX(-50%);background:var(--kraft2);border-radius:2px 2px 0 0;opacity:.9}
+.etq .topo{display:flex;align-items:flex-start;gap:18px;border-bottom:2px solid currentColor;padding-bottom:14px}
+.etq .num{font-variation-settings:"wdth" 62;font-weight:900;font-size:8.4rem;line-height:.78;letter-spacing:-.04em}
+.etq .linha{font-weight:800;font-size:1.25rem;line-height:1.1;margin-top:6px}
+.etq .sub{font-weight:600;margin-top:4px}
+.etq .pts{margin-top:8px;font-size:.9rem;font-weight:600}
+.etq .notas{font-weight:800;font-size:1.05rem;margin:14px 0 18px}
+.barras{display:grid;gap:9px}
+.barra{display:grid;grid-template-columns:100px 1fr;align-items:center;gap:12px;font-weight:600;font-size:.92rem}
+.trilho{height:12px;border:1.5px solid currentColor;border-radius:1px;position:relative;overflow:hidden}
+.trilho i{position:absolute;inset:0 auto 0 0;width:0;background:currentColor;transition:width .9s cubic-bezier(.2,.7,.2,1)}
+.escala{display:grid;grid-template-columns:100px 1fr;gap:12px;font-size:.78rem;font-weight:600;margin-top:4px}
+.escala span{display:flex;justify-content:space-between}
+.semficha{font-size:.92rem;font-weight:600;border:1.5px dashed currentColor;padding:12px 14px}
+.etq .rodape{display:flex;justify-content:space-between;align-items:center;margin-top:20px;gap:12px;flex-wrap:wrap}
+.etq .rodape a{font-weight:800}
+.etq .preco{font-weight:700}
+.escolha{margin-top:26px}
+.escolha p{margin:0 0 10px;font-weight:600;font-size:.95rem}
+.nums{display:flex;gap:8px;flex-wrap:wrap}
+.nums{gap:6px!important;flex-wrap:nowrap!important}.nums button{font:inherit;font-variation-settings:"wdth" 70;font-weight:800;font-size:1.25rem;width:42px;height:50px;padding:0;border:2px solid var(--tinta);border-radius:2px;cursor:pointer;color:var(--tinta)}
+.nums button[aria-pressed="true"]{outline:3px solid var(--tinta);outline-offset:3px}
+.nums button:disabled{opacity:.45;cursor:not-allowed;background:transparent!important;border-style:dashed}
+
+/* como ler */
+.ler{background:var(--papel);padding:80px 0}
+.ler h2{font-variation-settings:"wdth" 75;font-weight:800;font-size:clamp(2rem,4vw,2.9rem);line-height:1;margin:0 0 12px}
+.ler .intro{max-width:56ch;color:var(--tinta2);margin:0 0 44px}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
+.lin{border-top:10px solid;padding-top:18px}
+.lin h3{margin:0;font-size:1.35rem;font-weight:800}
+.lin p{margin:6px 0 14px;color:var(--tinta2)}
+.lin ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.lin li a{display:flex;gap:12px;align-items:baseline;text-decoration:none;font-weight:600}
+.lin li b{font-variation-settings:"wdth" 62;font-weight:900;font-size:1.6rem;min-width:22px}
+.lin li.breve{color:#8a7a68}
+.lin li a:hover span{text-decoration:underline}
+
+.fatos{display:grid;grid-template-columns:repeat(3,1fr);gap:32px;padding:70px 0}
+.fatos b{display:block;font-variation-settings:"wdth" 70;font-weight:800;font-size:1.5rem;line-height:1.1;margin-bottom:8px}
+.fatos p{margin:0;color:var(--tinta2)}
+footer{border-top:2px solid var(--tinta);padding:28px 0 40px;font-size:.92rem;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+footer a{font-weight:600}
+@media (max-width:900px){.hero{grid-template-columns:1fr;gap:40px}.trio,.fatos{grid-template-columns:1fr}nav{display:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><a href="#" aria-label="Benni, página inicial"><img src="logo.svg" alt="Benni Café Especial"></a>
+    <nav aria-label="Principal"><a href="https://bennicafe.com.br/#/cafes">Cafés</a><a href="https://bennicafe.com.br/#/cafe/kit-drip">Kit degustação</a><a href="https://bennicafe.com.br/#/conta">Minha conta</a><a href="https://bennicafe.com.br/#/carrinho">Carrinho</a></nav></header>
+
+  <section class="hero">
+    <div>
+      <h1>Cada número é um jeito de tomar café.</h1>
+      <p class="lead">Nossos cafés vêm em linhas sensoriais, do 1 ao 9. A etiqueta do pacote conta o que esperar da xícara antes de você abrir.</p>
+      <div class="acoes"><a class="btn cheio" href="https://bennicafe.com.br/#/cafes">Ver os cafés</a><a class="btn" href="https://bennicafe.com.br/#/cafe/kit-drip">Provar as três linhas</a></div>
+    </div>
+    <div class="etq-area">
+      <article class="etq" id="etq" aria-live="polite"></article>
+      <div class="escolha"><p id="rot-nums">Escolha um número para ver a etiqueta</p><div class="nums" id="nums" role="group" aria-labelledby="rot-nums"></div></div>
+    </div>
+  </section>
+</div>
+
+<section class="ler"><div class="wrap">
+  <h2>Três linhas, nove números</h2>
+  <p class="intro">Dentro de cada linha, o número muda a intensidade ou as notas do mesmo perfil. Gostou do 4? O 5 é da mesma família, com outro sabor.</p>
+  <div class="trio" id="trio"></div>
+</div></section>
+
+<div class="wrap">
+  <section class="fatos">
+    <div><b>Você escolhe quanto leva</b><p>Qualquer café de 50 g a 600 g, em grão ou moído. Dá para provar pouco antes de levar muito.</p></div>
+    <div><b>Torra fresca toda semana</b><p>O pacote sai com a data da torra escrita na etiqueta, e o moído é feito na hora do seu pedido.</p></div>
+    <div><b>Frete grátis acima de R$ 200</b><p>Para todo o Brasil. Pague com Pix ou cartão pelo Mercado Pago.</p></div>
+  </section>
+  <footer><span>Benni Café Especial · CNPJ 70.124.797/0001-14</span><span><a href="https://wa.me/5511961942708">WhatsApp (11) 96194-2708</a> · <a href="mailto:contato@bennicafe.com.br">contato@bennicafe.com.br</a> · <a href="https://instagram.com/bennicafe">@bennicafe</a></span></footer>
+</div>
+
+<script src="dados.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const ROT={corpo:'Corpo',acidez:'Acidez',docura:'Doçura',intensidade:'Intensidade'};
+function etiqueta(c){
+  const L=LINHAS[c.linha], e=$('#etq');
+  e.style.background=L.cor;e.style.color=L.tinta;
+  e.innerHTML=`<div class="topo"><div class="num" aria-hidden="true">${c.n}</div><div><div class="linha">${L.curto}</div><div class="sub">${c.sub}</div><div class="pts">${c.sca?`Café especial, ${c.sca} pontos`:c.variedade}</div></div></div>
+    <div class="notas">Notas: ${c.notas.join(', ')}</div>
+    ${c.perfil?`<div class="barras">${Object.keys(ROT).map(k=>`<div class="barra"><span>${ROT[k]}</span><span class="trilho" role="img" aria-label="${ROT[k]}: ${c.perfil[k]} de 100"><i data-v="${c.perfil[k]}"></i></span></div>`).join('')}</div><div class="escala"><span></span><span><em>Baixa</em><em>Média</em><em>Alta</em></span></div>`
+      :`<div class="semficha">A ficha com as barras deste café ainda não foi publicada.</div>`}
+    <div class="rodape"><span class="preco">Nº ${c.n} · ${c.nome}, 250 g por ${brl(c.precos[250])}</span><a href="${linkCafe(c.id)}">Ver o Nº ${c.n}</a></div>`;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>e.querySelectorAll('.trilho i').forEach(i=>i.style.width=i.dataset.v+'%')));
+  document.querySelectorAll('#nums button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.n===c.n)));
+}
+$('#nums').innerHTML=[1,2,3,4,5,6,7,8,9].map(n=>{const c=CAFES.find(x=>x.n===n),lk=c?c.linha:(n<4?'classicos':n<7?'frutados':'fermentados');
+  return `<button type="button" data-n="${n}" style="background:${LINHAS[lk].cor}" ${c?'':'disabled title="Em desenvolvimento"'} aria-label="Nº ${n}${c?'':', em desenvolvimento'}">${n}</button>`}).join('');
+$('#nums').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b||b.disabled)return;etiqueta(CAFES.find(c=>c.n===+b.dataset.n))});
+$('#trio').innerHTML=Object.entries(LINHAS).map(([k,L])=>`<div class="lin" style="border-color:${L.cor==='#F6F3EC'?'#231A11':L.cor}"><h3>${L.nome}</h3><p>${L.frase}</p><ul>${L.numeros.map(n=>{const c=CAFES.find(x=>x.n===n);return c?`<li><a href="${linkCafe(c.id)}"><b>${n}</b><span>${c.nome}: ${c.notas.slice(0,3).join(', ').toLowerCase()}</span></a></li>`:`<li class="breve"><a aria-disabled="true"><b>${n}</b><span>Em desenvolvimento</span></a></li>`}).join('')}</ul></div>`).join('');
+etiqueta(CAFES.find(c=>c.n===4));
+</script>
+</body>
+</html>
