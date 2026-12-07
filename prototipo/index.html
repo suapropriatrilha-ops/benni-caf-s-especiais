@@ -1355,6 +1355,10 @@ body:has(.m3-barra) .whats{bottom:92px}
 .pr-marca svg{width:82%;height:auto;display:block}
 .pr-pac.dev{background:transparent;box-shadow:none;outline:2px dashed rgba(31,36,32,.38);outline-offset:-2px}
 .pr-pac.dev .pr-etq{opacity:.7}.pr-pac.dev .pr-marca{opacity:.2}
+/* esgotado: o pacote continua na prateleira, com uma faixa de "esgotado" atravessada */
+.pr-esg{position:absolute;left:-5px;right:-5px;bottom:30px;z-index:2;background:#7B2D26;color:#fff;font-family:var(--f-mono);font-size:.56rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;text-align:center;padding:4px 0;transform:rotate(-7deg);box-shadow:0 2px 0 rgba(0,0,0,.18)}
+.pr-pac.esg .pr-marca{opacity:.55}
+.pr-pontos{display:none}
 .pr-tabua{display:block;height:16px;background:linear-gradient(180deg,#8A5B37 0 70%,#6E4527 70%);box-shadow:0 14px 18px -12px rgba(40,25,10,.6)}
 .pr-nome{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;margin-top:20px;font-family:var(--f-tit);font-size:1.75rem;line-height:1.05;letter-spacing:-.02em}
 .pr-nome i{align-self:center;width:15px;height:15px;background:var(--e);border:1.5px solid var(--tinta);flex:none}
@@ -1429,17 +1433,22 @@ body:has(.m3-barra) .whats{bottom:92px}
 }
 @media (max-width:760px){
   .pr-parede{padding:30px 0 40px}.pr-intro{margin-bottom:44px}
-  .pr-estante{gap:10px}
-  .pr-pacs{height:118px;gap:4px;padding:0 2px}
-  .pr-pac{height:92px;border-radius:5px 5px 2px 2px}
-  .pr-marca{top:26px}.pr-marca svg{width:86%}
-  .pr-etq{top:-14px;width:84%;padding:3px 1px 4px}.pr-etq b{font-size:1.15rem}.pr-etq small{display:none}
-  .pr-grupo[aria-pressed="true"] .pr-pac{transform:translateY(-8px)}
-  .pr-tabua{height:10px}
-  .pr-nome{font-size:1.08rem;margin-top:12px;gap:2px 6px}.pr-nome i{width:10px;height:10px}.pr-nome em{flex-basis:100%;font-size:.58rem}
-  .pr-txt,.pr-abrir{display:none}
-  .pr-grupo[aria-pressed="true"]::after{bottom:-30px;border-width:13px;border-top:0}
-  .pr-painel{margin-top:30px;padding:28px 16px 30px;margin-left:-4px;margin-right:-4px}
+  /* 07/12 (Edu): no celular as três prateleiras viram um carrossel; a que para no meio é a linha aberta */
+  .pr-estante{display:flex;gap:14px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;margin:0 -16px;padding:34px 10% 28px}
+  .pr-estante::-webkit-scrollbar{display:none}
+  .pr-grupo{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;transition:opacity .3s}
+  .pr-grupo[aria-pressed="false"]{opacity:.4}
+  .pr-grupo:focus-visible{outline-offset:4px}
+  .pr-pacs{height:206px;gap:8px}
+  .pr-pac{height:170px}
+  .pr-marca{top:62px}
+  .pr-txt{font-size:.9rem}
+  .pr-abrir{display:none}
+  .pr-grupo[aria-pressed="true"]::after{bottom:-28px;border-width:13px;border-top:0}
+  .pr-pontos{display:flex;justify-content:center;gap:8px;margin:-6px 0 0}
+  .pr-pontos button{font:inherit;font-size:.78rem;font-weight:600;border:1px solid var(--tinta);background:transparent;color:var(--tinta);padding:6px 12px;cursor:pointer}
+  .pr-pontos button[aria-current="true"]{background:var(--tinta);color:var(--papel)}
+  .pr-painel{margin-top:0;padding:28px 16px 30px;margin-left:-4px;margin-right:-4px}
   .pr-cab{margin-bottom:22px;padding-bottom:20px}
   .pr-tam{padding:56px 0 48px}.pr-tams{gap:10px}.pr-tams .s b{font-size:.74rem;padding:4px 6px}
 }
@@ -2184,6 +2193,29 @@ function prLinha(id,foco,teclado){
     if(foco?(r.top<90||r.bottom>innerHeight):r.top>innerHeight-140)scrollBy({top:foco?r.top-120:r.top-innerHeight*.3,behavior:suave});
   });
 }
+/* carrossel do celular (07/12, Edu): deslizar até uma prateleira abre aquela linha.
+   A tela inteira é redesenhada a cada mudança, então a posição do carrossel é guardada (M4.sx)
+   e devolvida logo depois do desenho (prDepois, chamada pelo render). */
+const prCarrossel=e=>e&&getComputedStyle(e).overflowX==='auto';
+let prIgnoraAte=0,prTimer=0;
+function prDepois(){
+  const e=document.getElementById('pr-estante');if(!prCarrossel(e))return;
+  const g=e.querySelector('.pr-grupo[aria-pressed="true"]');if(!g)return;
+  const alvo=g.offsetLeft-(e.clientWidth-g.offsetWidth)/2;
+  prIgnoraAte=Date.now()+700;e.scrollLeft=M4.sx||0;
+  if(Math.abs(e.scrollLeft-alvo)>2)e.scrollTo({left:alvo,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+  M4.sx=alvo;
+}
+function prRolou(e){
+  if(Date.now()<prIgnoraAte)return;
+  M4.sx=e.scrollLeft;clearTimeout(prTimer);
+  prTimer=setTimeout(()=>{
+    const meio=e.scrollLeft+e.clientWidth/2;let perto=null,dist=1e9;
+    e.querySelectorAll('.pr-grupo').forEach(g=>{const d=Math.abs(g.offsetLeft+g.offsetWidth/2-meio);if(d<dist){dist=d;perto=g}});
+    if(perto&&perto.dataset.l!==M4.linha){M4.anima=true;M4.linha=perto.dataset.l;M4.foco=null;M4.sx=e.scrollLeft;atualizar();M4.anima=false}
+  },160);
+}
+document.addEventListener('scroll',ev=>{if(ev.target&&ev.target.id==='pr-estante')prRolou(ev.target)},true);
 function m4Sel(id,k,v){
   const f=document.activeElement&&document.activeElement.id;
   M4.sel[id]={...prSel(id),[k]:v};atualizar();
@@ -2192,7 +2224,7 @@ function m4Sel(id,k,v){
 function prGrupo(l){
   const cs=prDaLinha(l.id), on=M4.linha===l.id;
   return `<button type="button" class="pr-grupo" data-l="${l.id}" style="--e:${PR_ETQ[l.id]}" aria-pressed="${on}" aria-controls="pr-painel" onclick="prClique(event,'${l.id}')">
-    <span class="pr-pacs" aria-hidden="true">${cs.map(c=>`<span class="pr-pac${m3Status(c)==='Em breve'?' dev':''}" data-c="${c.id}"><span class="pr-etq"><b>${prNum(c)}</b><small>${esc(l.nome)}</small></span><span class="pr-marca">${LOGO_SVG}</span></span>`).join('')}</span>
+    <span class="pr-pacs" aria-hidden="true">${cs.map(c=>{const st=m3Status(c);return `<span class="pr-pac${st==='Em breve'?' dev':st?' esg':''}" data-c="${c.id}"><span class="pr-etq"><b>${prNum(c)}</b><small>${esc(l.nome)}</small></span><span class="pr-marca">${LOGO_SVG}</span>${st==='Esgotado'?'<span class="pr-esg">Esgotado</span>':''}</span>`}).join('')}</span>
     <span class="pr-tabua" aria-hidden="true"></span>
     <span class="pr-nome"><i aria-hidden="true"></i>${esc(l.nome)}<em>Cafés ${prNums(cs)}</em></span>
     <span class="pr-txt">${esc(PR_TXT[l.id]||l.resumo||'')}</span>
@@ -2235,7 +2267,8 @@ function pgLinhas(){
     <div class="pr-intro">
       <h1>Diferentes cafés para saborear.<br>Liberdade para escolher quanto levar.</h1>
     </div>
-    <div class="pr-estante" style="--pc:${prPainelCor(l.id)}" role="group" aria-label="As linhas de café">${LINHAS.map(prGrupo).join('')}</div>
+    <div class="pr-pontos" role="group" aria-label="Escolher a linha">${LINHAS.map(x=>`<button type="button" aria-current="${x.id===l.id}" onclick="prLinha('${x.id}')">${esc(x.nome)}</button>`).join('')}</div>
+    <div class="pr-estante" id="pr-estante" style="--pc:${prPainelCor(l.id)}" role="group" aria-label="As linhas de café">${LINHAS.map(prGrupo).join('')}</div>
     <section class="pr-painel${M4.anima?' entra':''}" id="pr-painel" style="--pc:${prPainelCor(l.id)}" aria-live="polite" aria-label="Linha ${esc(l.nome)}">
       <div class="pr-cab">
         <div><h2>${esc(l.nome)}</h2><span class="rot">Cafés ${prNums(cs)}</span></div>
@@ -4616,6 +4649,7 @@ function render(){
   else h=pgInicio3(); /* inclui os links antigos #/m2 e #/m3 */
   if(h==='')return;
   $('#app').innerHTML=h;
+  if(a==='linhas')prDepois(); /* carrossel da prateleira volta para a linha aberta */
   const titulos={linhas:'Nossas linhas',cafes:'Nossos cafés',cafe:cafeP(partes[1])?.nome,quiz:'Qual café é a sua cara?',clube:CLUBE_ON?'Clube Benni':'Nossos cafés',historia:'Nossa história',sabores:'Guia de sabores',c:'Seu café',pagar:'Pagar seu café',preparo:'Como preparar',carrinho:'Carrinho',checkout:'Finalizar compra',conta:'Minha conta',admin:'Painel do dono'};
   document.title=(titulos[a]?titulos[a]+' · ':'')+'Benni';
   if(chave!==ULT){ULT=chave;scrollTo(0,0)}
