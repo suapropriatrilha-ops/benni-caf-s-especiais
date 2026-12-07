@@ -33,6 +33,7 @@ que ele mostra antes de confirmar.
 | `migrations/…_origem_cliente.sql` | "Como conheceu a Benni?" na compra: origens `google` e `outro`, texto em `origem_detalhe`; não sobrescreve a origem anotada pelo dono |
 | `migrations/…_minha_conta_codigo.sql` | Minha conta sem senha: código de 6 números por e-mail (só hash, 10 min, 5 tentativas, 3 códigos/15 min), entrada de 30 dias guardada como hash. `conta_pedir_codigo` só o servidor; `conta_entrar`/`conta_dados`/`conta_sair` públicas |
 | `migrations/…_pix_vencido_e_emails.sql` | Pix "aguardando" com mais de 35 min cancela sozinho (pg_cron a cada 10 min; cartão em análise não). Fila `privado.emails_fila`: pago gera "Pedido confirmado", enviado gera "Pedido enviado" (uma vez por pedido); a Edge Function `enviar-emails` manda pelo Resend, chamada na hora e de reserva a cada 2 min |
+| `migrations/…_frete_gratis_cliente.sql` | 07/12: `clientes.frete_gratis` (caixinha na ficha do painel). `orcar_carrinho` reconhece pelo e-mail (sem diferenciar maiúscula) e liga `gratis` (entrega mais barata de graça) + devolve `gratis_cliente`. Quem digitar o e-mail de um cliente marcado também ganha: compra é sem conta |
 | `testes/testa.mjs` | 47 testes num Postgres em memória (sem Docker): `cd supabase/testes && npm install && npm test` |
 | `ferramentas/` | `extrai.js` + `gera_seed.js`: regeram os dados iniciais a partir do protótipo |
 
