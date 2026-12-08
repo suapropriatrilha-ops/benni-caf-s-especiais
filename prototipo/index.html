@@ -3316,7 +3316,7 @@ function baixarQr(id){
 function admQr(){
   const lista=D.cafes.filter(c=>c.ativo);
   const pagos=D.pedidos.filter(p=>String(p.origem).startsWith('embalagem'));
-  return layoutAdm('qr',`<div class="tit"><div><h1>QR das embalagens</h1><p>Um QR para cada café. Quem escaneia cai direto no pagamento daquele café, com o valor certo, e vê sugestões para levar mais. O que já estava em mãos aparece em Pedidos › QR da embalagem; o que foi pedido a mais entra na Fila de moer, com entrega a combinar.</p></div></div>
+  return layoutAdm('qr',`<div class="tit"><div><h1>QR das embalagens</h1><p>Um QR para cada café. Quem escaneia cai direto no pagamento daquele café, com o valor certo, e vê sugestões para levar mais. O que já estava em mãos aparece em Pedidos › QR da embalagem; o que foi pedido a mais entra na Fila para separar, com entrega a combinar.</p></div></div>
     <section class="painel" style="margin-bottom:18px"><h2>Pagamentos pela embalagem</h2>${pagos.length?`<p style="margin:0">${pagos.length} pagamento${pagos.length>1?'s':''} · <b>${fmt(pagos.reduce((s,p)=>s+p.total,0))}</b> · <a href="javascript:void 0" onclick="FILTRO_PED='embalagem';ir('#/sala-de-torra/pedidos')" style="color:var(--cafe)">ver em Pedidos</a></p>`:'<p class="sub" style="margin:0">Nenhum pagamento pela embalagem ainda. Teste: abra a página de um café abaixo e pague.</p>'}</section>
     <div class="qr-grade">${lista.map(c=>`<article class="painel qr-card"><div class="qr-img">${qrSvg(urlQr(c),4)}</div><b>${esc(c.nome)}</b><span class="num">${fmt(c.preco)}</span><code>${esc(urlQr(c).replace(/^https?:\/\//,''))}</code>
       <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><a class="btn btn-linha btn-pq" style="color:var(--cafe)" href="#/pagar/${slugCafe(c)}" target="_blank">Abrir pagamento</a><button class="btn btn-cafe btn-pq" onclick="baixarQr('${c.id}')">Baixar QR</button></div></article>`).join('')}</div>
@@ -3707,7 +3707,7 @@ function admInicio(){
   if(prox.length)al.push(['',`${prox.length} cobrança${prox.length>1?'s':''} do clube nos próximos 3 dias`,prox.map(a=>cliP(a.clienteId).nome).join(', ')+'.','#/sala-de-torra/assinantes','Ver']);
   const agu=D.pedidos.filter(p=>p.status==='aguardando');
   if(agu.length)al.push(['',`${agu.length} Pix aguardando pagamento`,'Se não for pago em 30 minutos, o pedido cancela sozinho.','#/sala-de-torra/pedidos','Ver']);
-  return layoutAdm('',`<div class="tit"><div><h1>Bom dia! ☕</h1><p>${new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})}</p></div><a class="btn btn-cafe btn-pq" href="#/sala-de-torra/pedidos">Ver fila de moer</a></div>
+  return layoutAdm('',`<div class="tit"><div><h1>Bom dia! ☕</h1><p>${new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})}</p></div><a class="btn btn-cafe btn-pq" href="#/sala-de-torra/pedidos">Ver fila para separar</a></div>
     <div class="kpis">
       <div class="kpi"><span class="rot">Vendas do mês</span><b class="num">${fmt(vendas)}</b><small>${doMes.length} no site · ${fora.length} fora dele · <a href="#/sala-de-torra/financeiro">financeiro</a></small></div>
       <div class="kpi"><span class="rot">Assinantes ativos</span><b class="num">${ativos.length}</b><small>${fmt(recorrente)} por mês garantidos</small></div>
@@ -3756,10 +3756,10 @@ function imprimeFila(){
   const lin=x=>`<tr><td>${esc(cafeP(x.cafeId)?.nome||x.cafeId)}</td><td>${esc(x.rot)}</td><td>${Object.keys(x.peds).map(p=>'#'+p).join(', ')}</td><td style="text-align:right"><b>${x.qtd}</b></td><td style="width:60px"></td></tr>`;
   const cab='<tr><th>Café</th><th>Pacote</th><th>Pedidos</th><th style="text-align:right">Qtd</th><th>Feito</th></tr>';
   const moer=fila.filter(x=>!x.grao),grao=fila.filter(x=>x.grao);
-  w.document.write(`<!doctype html><meta charset="utf-8"><title>Fila de moer</title><style>body{font:14px Arial,sans-serif;margin:24px}h1{font-size:20px}h2{font-size:15px;margin-top:22px}table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #999;padding:7px 4px;text-align:left}</style>
-    <h1>Benni · Fila de moer · ${new Date().toLocaleDateString('pt-BR')}</h1>
-    ${moer.length?`<h2>Para moer</h2><table>${cab}${moer.map(lin).join('')}</table>`:''}
+  w.document.write(`<!doctype html><meta charset="utf-8"><title>Fila para separar</title><style>body{font:14px Arial,sans-serif;margin:24px}h1{font-size:20px}h2{font-size:15px;margin-top:22px}table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #999;padding:7px 4px;text-align:left}</style>
+    <h1>Benni · Fila para separar · ${new Date().toLocaleDateString('pt-BR')}</h1>
     ${grao.length?`<h2>Em grão (só separar)</h2><table>${cab}${grao.map(lin).join('')}</table>`:''}
+    ${moer.length?`<h2>Moer</h2><table>${cab}${moer.map(lin).join('')}</table>`:''}
     <script>print()<\/script>`);
   w.document.close();
 }
@@ -3776,7 +3776,7 @@ function admPedidos(){
   const peds=pedidosTela(), ex=ehExemplo(peds);
   const grupos={abertos:['pago','moendo'],aguardando:['aguardando'],enviado:['enviado'],entregue:['entregue'],cancelado:['cancelado'],todos:Object.keys(ST_PED)};
   /* 03/12 (Edu): sem o filtro "QR da embalagem" por enquanto; busca por número ou cliente em todas as situações */
-  const nomes={abertos:'Fila de moer',aguardando:'Aguardando pagamento',enviado:'Enviados',entregue:'Entregues',cancelado:'Cancelados',todos:'Todos'};
+  const nomes={abertos:'Em andamento',aguardando:'Aguardando pagamento',enviado:'Enviados',entregue:'Entregues',cancelado:'Cancelados',todos:'Todos'};
   if(!grupos[FILTRO_PED])FILTRO_PED='abertos';
   const noFiltro=(p,k)=>grupos[k].includes(p.status);
   const busca=BUSCA_PED.trim();
@@ -3797,10 +3797,10 @@ function admPedidos(){
         <div class="filtros" style="margin-bottom:14px">${Object.keys(grupos).map(k=>`<a class="chip" href="javascript:void 0" onclick="FILTRO_PED='${k}';BUSCA_PED='';atualizar()" ${!busca&&FILTRO_PED===k?'aria-current="true"':''}>${nomes[k]} <span class="num">${peds.filter(p=>noFiltro(p,k)).length}</span></a>`).join('')}</div>
         ${barraLote()}${lista.length?lista.map(cardPedAdm).join(''):`<div class="painel"><p class="sub" style="margin:0">${busca?`Nenhum pedido com “${esc(busca)}”. Procure pelo número (ex.: 1043) ou por parte do nome, e-mail ou telefone do cliente.`:`Nenhum pedido em “${nomes[FILTRO_PED]}”.`}</p></div>`}
       </div>
-      <section class="painel torra-fixa"><h2>Fila de moer</h2><p class="sub" style="margin:-6px 0 14px;font-size:.9rem">Falta moer ou separar: ${totalPac} pacote${totalPac===1?'':'s'} (${kg.toLocaleString('pt-BR',{maximumFractionDigits:2})} kg), tirados do café já torrado.</p>
-        ${fila.length?`${moer.length?`<div class="rot" style="margin-bottom:6px">Moer</div><div class="torra">${moer.map(linhaFila).join('')}</div>`:''}${grao.length?`<div class="rot" style="margin:14px 0 6px">Em grão · só separar</div><div class="torra">${grao.map(linhaFila).join('')}</div>`:''}`:'<p class="sub">Nada para moer agora.</p>'}
+      <section class="painel torra-fixa"><h2>Fila para separar</h2><p class="sub" style="margin:-6px 0 14px;font-size:.9rem">Falta moer ou separar: ${totalPac} pacote${totalPac===1?'':'s'} (${kg.toLocaleString('pt-BR',{maximumFractionDigits:2})} kg), tirados do café já torrado.</p>
+        ${fila.length?`${grao.length?`<div class="rot" style="margin-bottom:6px">Em grão · só separar</div><div class="torra">${grao.map(linhaFila).join('')}</div>`:''}${moer.length?`<div class="rot" style="margin:${grao.length?'14px':'0'} 0 6px">Moer</div><div class="torra">${moer.map(linhaFila).join('')}</div>`:''}`:'<p class="sub">Nada para separar agora.</p>'}
         ${fila.length?'<button class="btn btn-linha btn-pq" style="color:var(--cafe);margin-top:14px" onclick="imprimeFila()">Imprimir fila</button>':''}
-        ${hoje.length?`<div class="moidos-hoje"><h3>Moídos hoje <span class="sub">${pacHoje} pacote${pacHoje===1?'':'s'}</span></h3><div class="torra">${hoje.map(linhaFeita).join('')}</div></div>`:''}</section>
+        ${hoje.length?`<div class="moidos-hoje"><h3>Prontos hoje <span class="sub">${pacHoje} pacote${pacHoje===1?'':'s'}</span></h3><div class="torra">${hoje.map(linhaFeita).join('')}</div></div>`:''}</section>
     </div>`);
 }
 function cardPedAdm(p){
