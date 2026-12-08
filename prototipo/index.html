@@ -2347,7 +2347,7 @@ function pgCafe(id){
         <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px"><span class="preco num" style="font-size:1.6rem">${fmt(precoDe(c,ESC.peso))}</span><span class="sub">${c.unidade||'pacote de '+(ESC.peso||PESO_INI)+' g'}${c.sca?` · ${c.sca} pontos`:''}</span></div>
         ${temPesos(c)?blocoPesos(c,ESC.peso,'ESC.peso'):''}
         ${ehDrip(c)?`<label class="campo">Qual sabor?<select onchange="ESC.sabor=this.value">${saboresDrip().map(x=>`<option ${ESC.sabor===x?'selected':''}>${esc(x)}</option>`).join('')}</select></label>`:''}
-        ${ehKit(c)?'':`<label class="campo">Como você quer o café?<select onchange="ESC.moagem=this.value">${MOAGENS.map(m=>`<option ${ESC.moagem===m?'selected':''}>${m}</option>`).join('')}</select></label><a class="link-preparo" href="#/preparo/moagem">Qual moagem para o meu método? →</a>`}
+        ${ehKit(c)?'':`<label class="campo">Como você quer o café?<select onchange="ESC.moagem=this.value">${MOAGENS.map(m=>`<option ${ESC.moagem===m?'selected':''}>${m}</option>`).join('')}</select></label>`}
         <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
           <div class="qtd"><button aria-label="Menos" onclick="ESC.qtd=Math.max(1,ESC.qtd-1);atualizar()">−</button><span class="num">${ESC.qtd}</span><button aria-label="Mais" onclick="ESC.qtd=Math.min(${c.estoque},ESC.qtd+1);atualizar()">+</button></div>
           <button class="btn btn-cafe" style="flex:1" onclick="addCarrinho('${c.id}')">Comprar · ${fmt(precoDe(c,ESC.peso)*ESC.qtd)}</button>
