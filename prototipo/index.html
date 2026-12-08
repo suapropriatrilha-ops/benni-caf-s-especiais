@@ -600,6 +600,7 @@ label.campo{display:flex;flex-direction:column;gap:6px;font-family:var(--f-mono)
 .linha-form{display:flex;gap:8px}
 .linha-form .campo{flex:1}
 .ent-fretes{display:flex;flex-direction:column;gap:8px}
+.ent-cab{display:flex;align-items:baseline;justify-content:space-between;gap:12px}.ent-cab .btn-txt{font-size:.86rem}
 .linha-form .btn{align-self:flex-end}
 .pagto{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid var(--tinta)}
 .pagto label{padding:14px;display:flex;gap:10px;align-items:center;font-weight:600;cursor:pointer}
@@ -2762,6 +2763,12 @@ function opcoesFreteHtml(sempre){
 }
 /* CPF com dígitos verificadores certos: o Mercado Pago e o Melhor Envio recusam sem isso */
 function cpfOk(cpf){const c=String(cpf||'').replace(/\D/g,'');if(c.length!==11||/^(\d)\1{10}$/.test(c))return false;const dv=n=>{let t=0;for(let i=0;i<n;i++)t+=+c[i]*(n+1-i);const r=t*10%11;return r===10?0:r};return dv(9)===+c[9]&&dv(10)===+c[10]}
+/* 08/12 (Edu): apaga CEP, endereço e frete escolhido (os dados da pessoa ficam) */
+function limpaEntrega(f){
+  lerFormLoja(f);CAMPOS_END.forEach(k=>CHK.dados[k]='');
+  CHK.cep='';CHK.frete=null;CHK.opcoes=null;CHK.erroCep='';CHK.estimativa=false;CHK.opcionais=null;_viacep='';
+  atualizar();const c=document.querySelector('#form-loja [name="cep_ent"]');if(c)c.focus();
+}
 function lerFormLoja(f){if(!f)return;['nome','email','cpf','telefone','origem','origem_detalhe','uf','cidade','bairro','rua','numero','complemento'].forEach(n=>{if(f[n])CHK.dados[n]=f[n].value.trim()})}
 let _viacep='';
 function preencheCep(){
@@ -2810,7 +2817,7 @@ function pgCheckoutLoja(){
     <form id="form-loja" class="bloco" oninput="lerFormLoja(this)" onsubmit="event.preventDefault();lerFormLoja(this);fecharLoja('pix')" style="display:flex;flex-direction:column;gap:16px">
       <b style="color:var(--cafe)">Seus dados</b>${avisoSalvo()}
       <div class="grade-campos">${campo('nome','Nome completo','required autocomplete="name"','largo')}${campo('email','E-mail','type="email" required autocomplete="email" onchange="lerFormLoja(this.form);recotaPorEmail()"')}${campo('cpf','CPF','required inputmode="numeric" placeholder="000.000.000-00"')}${campo('telefone','Celular (WhatsApp)','inputmode="tel" autocomplete="tel" placeholder="(11) 90000-0000"')}${jaComprou()?'':campoOrigem(d)}</div>
-      <b style="color:var(--cafe)">Entrega</b>
+      <div class="ent-cab"><b style="color:var(--cafe)">Entrega</b><button type="button" class="btn-txt" onclick="limpaEntrega(this.form)">Limpar endereço</button></div>
       <div class="grade-campos"><label class="campo">CEP<input name="cep_ent" required inputmode="numeric" autocomplete="postal-code" placeholder="00000-000" value="${esc(CHK.cep)}" onchange="lerFormLoja(this.form);_viacep='';cotaLoja(this.value);preencheCep()"></label><label class="campo">Estado<select name="uf" required><option value="">UF</option>${UFS.map(u=>`<option ${u===d.uf?'selected':''}>${u}</option>`).join('')}</select></label>${campo('cidade','Cidade','required autocomplete="address-level2"')}${campo('bairro','Bairro','')}${campo('rua','Rua','required autocomplete="address-line1"','largo')}${campo('numero','Número','required')}${campo('complemento','Complemento','placeholder="Apto, bloco… (opcional)"')}</div>
       ${CHK.erroCep?`<div class="erro">${esc(CHK.erroCep)}</div>`:''}
       ${CHK.frete||CHK.cotando||(CHK.opcoes&&CHK.opcoes.length)?`<div class="ent-fretes"><span class="rot">Como você quer receber</span>${opcoesFreteHtml(true)}</div>`:`<span class="sub" style="font-size:.86rem">Digite o CEP para ver as opções de entrega.</span>`}
