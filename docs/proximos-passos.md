@@ -31,7 +31,6 @@ Hoje roda no sandbox com o token de teste do Edu. Roteiro completo:
 
 ## 3. Limpeza antes de abrir (só com ok do Edu)
 - Apagar os pedidos de teste #1001 a #1004 e voltar o estoque.
-- Tirar a barra "PROTÓTIPO · dados de exemplo".
 - Passar ao Gerson a senha do painel para ele trocar.
 
 ## 4. E-mail da loja: Resend (decidido em 07/12, fazer depois)
