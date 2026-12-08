@@ -54,6 +54,18 @@ opEnv = JSON.parse(pedido.o.body).options;
 confere('sem opcionais, os dois vão desligados', opEnv.receipt === false && opEnv.own_hand === false, opEnv);
 confere('transportadoras do painel (lista de números) filtram', opcoesME(ME, [2]).length === 1 && opcoesME(ME, [2])[0].nome === 'SEDEX');
 confere('lista vazia de transportadoras = todas', opcoesME(ME, []).length === 2);
+// 08/12 (Edu): cliente com frete grátis = o dono leva em mãos. As transportadoras aparecem com o
+// preço de verdade e, em cima, uma opção "Frete grátis" que a pessoa escolhe clicando.
+const ORC_CLI = { ...ORC, gratis: true, gratis_cliente: true, base: 46.67, frete_gratis_acima: 200 };
+r = await cotar('01310100', ORC_CLI, { meToken: 'tk', cepOrigem: '13560000' }, fakeOk);
+confere('cliente com frete grátis: primeira opção é o Frete grátis (em mãos)', r.opcoes[0].id === 'gratis' && r.opcoes[0].valor === 0 && r.opcoes[0].em_maos === true, r.opcoes);
+confere('cliente com frete grátis: as transportadoras mantêm o preço cheio', r.opcoes.length === 3 && r.opcoes[1].valor === 20.9 && r.opcoes[2].valor === 32.1, r.opcoes);
+r = await cotar('01310100', { ...ORC_CLI, base: 250 }, { meToken: 'tk', cepOrigem: '13560000' }, fakeOk);
+confere('cliente com frete grátis E acima de R$ 200: em mãos + a mais barata de graça (promoção)', r.opcoes[0].id === 'gratis' && r.opcoes[1].valor === 0 && r.opcoes[1].valor_cheio === 20.9, r.opcoes);
+r = await cotar('01310100', { ...ORC, gratis: true, gratis_cliente: false, base: 250, frete_gratis_acima: 200 }, { meToken: 'tk', cepOrigem: '13560000' }, fakeOk);
+confere('só a promoção acima de R$ 200: sem opção em mãos, a mais barata de graça', !r.opcoes.some(o => o.id === 'gratis') && r.opcoes[0].valor === 0, r.opcoes);
+r = await cotar('01310100', ORC_CLI, { meToken: '', cepOrigem: '' }, fakeOk);
+confere('cliente com frete grátis, sem Melhor Envio: em mãos + tabela com preço', r.opcoes[0].id === 'gratis' && r.opcoes[1].id === 'tabela' && r.opcoes[1].valor > 0, r.opcoes);
 const perm = opcoesPermitidas({ aviso: true, mao_propria: true }, { aviso: true, mao_propria: false });
 confere('opcional que a loja não oferece é ignorado', perm.aviso === true && perm.mao_propria === false, perm);
 confere('sem pedido do cliente, nada marcado', (() => { const p = opcoesPermitidas(undefined, { aviso: true, mao_propria: true }); return p.aviso === false && p.mao_propria === false; })());

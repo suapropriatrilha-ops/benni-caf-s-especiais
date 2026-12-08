@@ -84,8 +84,18 @@ export async function lerConfigEnvio(sb) {
 // cfg: { meToken, meAmbiente ('sandbox'|'producao'), cepOrigem, contato, servicos }
 // opcoes: { aviso, mao_propria } já filtradas por opcoesPermitidas.
 // Devolve também a cotação crua (cotacao), de onde saem os pacotes da etiqueta.
+// 08/12 (Edu): cliente com frete grátis (ficha do cliente) = o dono leva em mãos. As transportadoras
+// ficam com o preço de verdade e entra, em cima, a opção "Frete grátis", que a pessoa escolhe.
+// A Benni só paga a etiqueta na promoção por valor (acima de frete_gratis_acima).
+export const OPCAO_EM_MAOS = { id: 'gratis', nome: 'Frete grátis', empresa: '', valor: 0, prazo: null, em_maos: true };
+function gratisPorValor(orc) {
+  if (!orc.gratis_cliente) return !!orc.gratis;
+  return orc.frete_gratis_acima != null && Number(orc.base) >= Number(orc.frete_gratis_acima);
+}
+const comEmMaos = (orc, ops) => (orc.gratis_cliente ? [{ ...OPCAO_EM_MAOS }, ...ops] : ops);
+
 export async function cotar(cep, orc, cfg, f = fetch, opcoes = {}) {
-  const tabela = (aviso) => ({ opcoes: aplicaGratis(freteTabela(cep), orc.gratis), estimativa: true, aviso });
+  const tabela = (aviso) => ({ opcoes: comEmMaos(orc, aplicaGratis(freteTabela(cep), gratisPorValor(orc))), estimativa: true, aviso });
   if (!cfg.meToken || soDig(cfg.cepOrigem).length !== 8) return tabela('sem_token');
   const base = meBase(cfg.meAmbiente);
   try {
@@ -102,8 +112,11 @@ export async function cotar(cep, orc, cfg, f = fetch, opcoes = {}) {
     if (!r.ok) throw new Error(`Melhor Envio respondeu ${r.status}: ${(await r.text()).slice(0, 300)}`);
     const cotacao = await r.json();
     const op = opcoesME(cotacao, cfg.servicos);
-    if (!op.length) return { opcoes: [], estimativa: false, erro: 'Nenhuma transportadora entrega nesse CEP pelo site. Confira o CEP ou fale com a gente pelo WhatsApp.' };
-    return { opcoes: aplicaGratis(op, orc.gratis), estimativa: false, cotacao };
+    if (!op.length) {
+      if (orc.gratis_cliente) return { opcoes: comEmMaos(orc, []), estimativa: false, cotacao };
+      return { opcoes: [], estimativa: false, erro: 'Nenhuma transportadora entrega nesse CEP pelo site. Confira o CEP ou fale com a gente pelo WhatsApp.' };
+    }
+    return { opcoes: comEmMaos(orc, aplicaGratis(op, gratisPorValor(orc))), estimativa: false, cotacao };
   } catch (e) {
     console.error('[frete] Melhor Envio falhou, usando a tabela:', e?.message || e);
     return tabela('me_fora');

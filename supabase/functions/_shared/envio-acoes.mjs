@@ -32,7 +32,10 @@ export async function gerarEtiquetas(ids, deps, { servicoId } = {}) {
     const ent = p.entrega || {};
     const serv = Number(servicoId || ent.servico?.id);
     if (!Number.isInteger(serv) || serv <= 0) {
-      saida.push({ pedido: id, ok: false, codigo: 'sem_servico', erro: `O frete do pedido #${id} foi calculado pela tabela da loja, sem transportadora. Escolha a transportadora para gerar a etiqueta.` });
+      const emMaos = ent.servico?.em_maos || ent.servico?.id === 'gratis';
+      saida.push({ pedido: id, ok: false, codigo: 'sem_servico', erro: emMaos
+        ? `O pedido #${id} é de frete grátis, para entregar em mãos. Se quiser mandar pelos Correios mesmo assim, escolha a transportadora.`
+        : `O frete do pedido #${id} foi calculado pela tabela da loja, sem transportadora. Escolha a transportadora para gerar a etiqueta.` });
       continue;
     }
     const opcoes = ent.servico?.opcoes || {};

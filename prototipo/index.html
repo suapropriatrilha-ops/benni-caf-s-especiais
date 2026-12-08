@@ -2681,7 +2681,7 @@ function contas(){
 function blocoResumo(botao,semCep){ /* 08/12 (Edu): semCep = checkout da loja, onde o CEP fica no formulário */
   const k=contas(), fgCli=lojaReal()&&!!(CHK.orc&&CHK.orc.gratis_cliente), falta=fgCli?0:Math.max(0,FRETE_GRATIS-k.base);
   return `<aside class="resumo"><span class="rot">Resumo do pedido</span>
-    <div class="meta-frete">${fgCli?'Você tem frete grátis na Benni! 🎉':(falta>0?`Faltam <b>${fmt(falta)}</b> para o frete grátis`:'Você ganhou frete grátis! 🎉')}<div class="trilho"><i style="width:${fgCli?100:Math.min(100,k.base/FRETE_GRATIS*100)}%"></i></div></div>
+    <div class="meta-frete">${fgCli?'Você tem frete grátis na Benni: a gente leva até você. 🎉':(falta>0?`Faltam <b>${fmt(falta)}</b> para o frete grátis`:'Você ganhou frete grátis! 🎉')}<div class="trilho"><i style="width:${fgCli?100:Math.min(100,k.base/FRETE_GRATIS*100)}%"></i></div></div>
     ${semCep?'':`<form class="linha-form" onsubmit="event.preventDefault();calcFrete(this.cep.value)"><label class="campo">CEP de entrega<input name="cep" inputmode="numeric" placeholder="00000-000" value="${esc(CHK.cep)}"></label><button class="btn btn-linha btn-pq" style="color:var(--cafe);margin-bottom:3px">Calcular</button></form>
     ${CHK.erroCep?`<div class="erro">${esc(CHK.erroCep)}</div>`:''}
     ${opcoesFreteHtml()}`}
@@ -2724,7 +2724,7 @@ function cotaLoja(cep){
     .catch(e=>{CHK.frete=null;CHK.opcoes=null;CHK.erroCep=e.message})
     .finally(()=>{CHK.cotando=false;atualizar()});
 }
-function aplicaCotacao(r){CHK.orc=r;if(CHK.cupom&&r.cupom!==CHK.cupom){CHK.erroCupom='O cupom deixou de valer para este carrinho.';CHK.cupom=''}CHK.opcoes=r.opcoes||[];CHK.estimativa=!!r.estimativa;CHK.opcionais=r.opcionais||null;if(r.extras)CHK.extras=r.extras;const igual=CHK.frete&&CHK.opcoes.find(o=>o.id===CHK.frete.id);CHK.frete=igual||CHK.opcoes[0]||null}
+function aplicaCotacao(r){CHK.orc=r;if(CHK.cupom&&r.cupom!==CHK.cupom){CHK.erroCupom='O cupom deixou de valer para este carrinho.';CHK.cupom=''}CHK.opcoes=r.opcoes||[];CHK.estimativa=!!r.estimativa;CHK.opcionais=r.opcionais||null;if(r.extras)CHK.extras=r.extras;const igual=CHK.frete&&CHK.opcoes.find(o=>o.id===CHK.frete.id);CHK.frete=igual||CHK.opcoes.find(o=>!o.em_maos)||CHK.opcoes[0]||null} /* 08/12 (Edu): o Frete grátis em mãos não vem marcado; a pessoa clica */
 const emailChk=()=>String((CHK.dados&&CHK.dados.email)||'').trim().toLowerCase();
 /* 07/12 (Edu): frete grátis por cliente, marcado pelo dono na ficha. O servidor reconhece pelo e-mail,
    e o e-mail só é digitado depois do CEP: ao mudar o e-mail, pergunta de novo em silêncio e só
@@ -2737,7 +2737,7 @@ function recotaPorEmail(){
     .then(r=>{if(emailChk()!==em)return;const antes=!!(CHK.orc&&CHK.orc.gratis_cliente);if(!!r.gratis_cliente===antes)return;
       const foco=document.activeElement&&document.activeElement.name;aplicaCotacao(r);atualizar();
       if(foco){const el=document.querySelector(`#form-loja [name="${foco}"]`);if(el)el.focus()}
-      if(r.gratis_cliente)toast('Você tem frete grátis na Benni: a entrega mais barata sai de graça.')})
+      if(r.gratis_cliente)toast('Você tem frete grátis na Benni: escolha "Frete grátis" em Como você quer receber.')})
     .catch(()=>{CHK.emailCotado=''});
 }
 function escolheFrete(id){const o=(CHK.opcoes||[]).find(x=>x.id===id);if(o)CHK.frete=o;atualizar()}
@@ -2755,7 +2755,7 @@ function opcoesFreteHtml(sempre){
   if(!lojaReal())return '';
   let h='';
   if(CHK.cotando)h+='<div class="sub" style="font-size:.88rem">Calculando o frete…</div>';
-  if(CHK.opcoes&&(CHK.opcoes.length>1||(sempre&&CHK.opcoes.length)))h+=`<div class="fretes">${CHK.opcoes.map(o=>`<label class="frete-op"><input type="radio" name="frete-op" ${CHK.frete&&CHK.frete.id===o.id?'checked':''} onchange="escolheFrete('${esc(o.id)}')"><span>${esc([o.empresa,o.nome].filter(Boolean).join(' '))}${o.prazo?` · ${o.prazo} dias úteis`:''}</span><b class="num">${o.valor===0?'Grátis':fmt(o.valor)}</b></label>`).join('')}</div>`;
+  if(CHK.opcoes&&(CHK.opcoes.length>1||(sempre&&CHK.opcoes.length)))h+=`<div class="fretes">${CHK.opcoes.map(o=>`<label class="frete-op"><input type="radio" name="frete-op" ${CHK.frete&&CHK.frete.id===o.id?'checked':''} onchange="escolheFrete('${esc(o.id)}')"><span>${o.em_maos?'<b>Frete grátis</b> · a Benni leva até você ou combina a retirada':esc([o.empresa,o.nome].filter(Boolean).join(' '))+(o.prazo?` · ${o.prazo} dias úteis`:'')}</span><b class="num">${o.valor===0?'Grátis':fmt(o.valor)}</b></label>`).join('')}</div>`;
   if(CHK.estimativa&&CHK.frete)h+='<div class="sub" style="font-size:.8rem">Frete pela tabela da loja, por região.</div>';
   h+=extrasFreteHtml();
   return h;
@@ -3776,7 +3776,9 @@ function cardPedAdm(p){
   if(p.status==='pago')acao=`<button class="btn btn-cafe btn-pq" onclick="pedAcao(${p.id},'moendo')">${grao?'Separar e embalar':'Moer e embalar'}</button>`;
   const e=p.envio, etqViva=e&&['carrinho','paga','gerada'].includes(e.status);
   /* rastreio à mão continua para envio feito fora do Melhor Envio; com etiqueta, o rastreio chega sozinho */
-  if(p.status==='moendo'&&!e)acao=`<input id="ras-${p.id}" placeholder="Código de rastreio (ex.: QB123456789BR)" aria-label="Código de rastreio"><button class="btn btn-oliva btn-pq" onclick="pedAcao(${p.id},'enviado')">Marcar como enviado</button>`;
+  const emMaos=!!(p.entrega&&p.entrega.servico&&(p.entrega.servico.em_maos||p.entrega.servico.id==='gratis'));
+  if(p.status==='moendo'&&!e&&emMaos)acao=`<button class="btn btn-oliva btn-pq" onclick="pedAcao(${p.id},'entregue')">Entregue em mãos</button><span class="sub" style="font-size:.84rem">Frete grátis: entrega em mãos, sem rastreio.</span>`;
+  else if(p.status==='moendo'&&!e)acao=`<input id="ras-${p.id}" placeholder="Código de rastreio (ex.: QB123456789BR)" aria-label="Código de rastreio"><button class="btn btn-oliva btn-pq" onclick="pedAcao(${p.id},'enviado')">Marcar como enviado</button>`;
   if(p.status==='enviado')acao=`<span class="sub" style="font-size:.88rem">Rastreio <b style="color:var(--cafe)">${esc(p.rastreio)}</b></span><button class="btn btn-linha btn-pq" style="color:var(--cafe)" onclick="pedAcao(${p.id},'entregue')">Marcar como entregue</button>`;
   const podeCanc=['aguardando','pago','moendo'].includes(p.status);
   if(podeCanc)acao+=CONF===p.id?`${etqViva?`<span class="aviso-etq">Este pedido tem etiqueta ${e.status==='carrinho'?'no carrinho do Melhor Envio':'paga'} (${fmt(e.preco)}). Cancelar o pedido não cancela a etiqueta.</span><button class="btn btn-pq" style="background:var(--alerta);color:#fff;margin-left:auto" onclick="pedCancelarComEtq(${p.id})">Cancelar etiqueta também</button>`:''}<button class="btn btn-pq" style="background:var(--alerta);color:#fff;${etqViva?'':'margin-left:auto'}" onclick="pedAcao(${p.id},'cancelado')">${etqViva?'Cancelar só o pedido':'Confirmar cancelamento'}</button><button class="btn-txt" onclick="CONF=null;atualizar()">Desistir</button>`:`<button class="btn-txt" style="margin-left:auto" onclick="CONF=${p.id};atualizar()">Cancelar</button>`;
@@ -3786,7 +3788,7 @@ function cardPedAdm(p){
   return `<article class="ped-adm st-${p.status}" id="ped-${p.id}">
     <header class="ped-topo"><span class="id">${selecionavel?`<label><input type="checkbox" aria-label="Selecionar pedido #${p.id}" ${ETQ_SEL.has(p.id)?'checked':''} onchange="etqMarca(${p.id},this.checked)">#${p.id}</label>`:`#${p.id}`}</span><div class="quem"><a class="quem-link" href="#/sala-de-torra/pedido/${p.id}"><b>${esc(c.nome||'')}</b></a>${onde?`<span>${onde}</span>`:''}</div><div class="st-l">${st(ST_PED,p.status)}</div></header>
     <ul class="ped-itens">${p.itens.map(i=>`<li><span class="q">${i.qtd}×</span><span>${esc(cafeP(i.cafeId)?.nome||'')} <span class="det">${esc(rotIt(i))}</span>${i.moidoEm&&['pago','moendo'].includes(p.status)?` <span class="ja-moido">${soGrao(i)?'separado':'moído'}</span>`:''}</span></li>`).join('')}</ul>
-    <div class="ped-meta"><span>${fData(p.data)}</span><span>${origem}</span>${p.cupom?`<span>Cupom ${esc(p.cupom)}</span>`:''}${p.frete===0&&p.origem!=='clube'?'<span class="grat">Frete grátis</span>':p.frete>0?`<span>Frete ${fmt(p.frete)}</span>`:''}<a class="ver-ped" href="#/sala-de-torra/pedido/${p.id}">Ver detalhes</a><b class="total num">${fmt(p.total)}</b></div>
+    <div class="ped-meta"><span>${fData(p.data)}</span><span>${origem}</span>${p.cupom?`<span>Cupom ${esc(p.cupom)}</span>`:''}${p.frete===0&&p.origem!=='clube'?`<span class="grat">Frete grátis${p.entrega&&p.entrega.servico&&(p.entrega.servico.em_maos||p.entrega.servico.id==='gratis')?' · em mãos':''}</span>`:p.frete>0?`<span>Frete ${fmt(p.frete)}</span>`:''}<a class="ver-ped" href="#/sala-de-torra/pedido/${p.id}">Ver detalhes</a><b class="total num">${fmt(p.total)}</b></div>
     ${etqLigada()?`<div class="etq" id="etq-${p.id}">${blocoEtiqueta(p)}</div>`:''}
     ${acao?`<div class="acao">${acao}</div>`:''}</article>`;
 }

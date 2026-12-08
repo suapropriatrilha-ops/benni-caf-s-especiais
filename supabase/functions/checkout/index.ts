@@ -58,7 +58,7 @@ Deno.serve(async (req) => {
     // 2) pedido
     const { data: ped, error: ePed } = await sb.rpc('criar_pedido_site', {
       p_itens: itens, p_cupom: cupom || '', p_cliente: cliente,
-      p_entrega: { ...entrega, servico: { id: op.id, nome: op.nome, empresa: op.empresa, prazo: op.prazo, estimativa: !!cot.estimativa, opcoes: extras } },
+      p_entrega: { ...entrega, servico: { id: op.id, nome: op.nome, empresa: op.empresa, prazo: op.prazo, estimativa: !!cot.estimativa, opcoes: extras, em_maos: !!op.em_maos } },
       p_frete: op.valor, p_pagamento: pagamento === 'pix' ? 'Pix' : 'Cartão',
     });
     if (ePed) return resposta(400, { erro: ePed.message }, cab);

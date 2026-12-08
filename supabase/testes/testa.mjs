@@ -33,7 +33,7 @@ const q = async (sql, p) => (await db.query(sql, p)).rows;
 await db.exec(`
   create role anon nologin; create role authenticated nologin; create role service_role nologin bypassrls;
   create schema auth; create schema storage; create schema extensions; create extension pgcrypto schema extensions;
-  create table auth.users (id uuid primary key, email text);
+  create table auth.users (id uuid primary key, email text, encrypted_password text);
   create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
   grant usage on schema auth to anon, authenticated; grant execute on function auth.uid() to anon, authenticated;
   create table storage.buckets (id text primary key, name text, public boolean, file_size_limit bigint, allowed_mime_types text[]);
@@ -43,7 +43,7 @@ await db.exec(`
   alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
   alter default privileges in schema public grant all on sequences to anon, authenticated, service_role;
   alter default privileges in schema public grant execute on functions to anon, authenticated, service_role;
-  insert into auth.users values ('${UID_DONO}', 'dono@benni'), ('${UID_CLIENTE}', 'cli@x');
+  insert into auth.users (id, email) values ('${UID_DONO}', 'dono@benni'), ('${UID_CLIENTE}', 'cli@x');
 `);
 
 console.log('Migrations:');
@@ -52,6 +52,13 @@ for (const f of fs.readdirSync(pasta).filter(f => f.endsWith('.sql')).sort()) {
   catch (e) { falhou(f, e.message); process.exit(1); }
 }
 await db.exec(`insert into public.admins values ('${UID_DONO}', 'Dono')`);
+
+console.log('Troca obrigatória de senha (08/12):');
+await db.exec(`update public.admins set trocar_senha = true where user_id = '${UID_DONO}'`);
+await espera('conta marcada não é dona para o banco', () => como('authenticated', UID_DONO, () => q('select public.sou_admin() a, public.preciso_trocar_senha() t')), r => (r[0].a === false && r[0].t === true) || JSON.stringify(r));
+await espera('senha_trocada() sozinha não desliga a marca', () => como('authenticated', UID_DONO, async () => { await q('select public.senha_trocada()'); return q('select public.preciso_trocar_senha() t'); }), r => r[0].t === true || JSON.stringify(r));
+await db.exec(`update auth.users set encrypted_password = 'nova' where id = '${UID_DONO}'`);
+await espera('trocar a senha no Auth desliga a marca e devolve o painel', () => como('authenticated', UID_DONO, () => q('select public.sou_admin() a, public.preciso_trocar_senha() t')), r => (r[0].a === true && r[0].t === false) || JSON.stringify(r));
 
 console.log('Dados iniciais:');
 await espera('11 cafés, todos com estoque 0', () => q('select count(*)::int n, sum(estoque)::int s from cafes'), r => r[0].n === 11 && r[0].s === 0 || JSON.stringify(r));
