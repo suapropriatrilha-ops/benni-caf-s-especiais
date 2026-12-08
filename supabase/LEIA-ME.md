@@ -59,7 +59,7 @@ que ele mostra antes de confirmar.
    Com isso o site e o painel passam a ler e gravar no Supabase.
    Para apresentar com os dados de exemplo mesmo assim: abrir com `?modo=demo`.
 7. Em **Authentication › URL Configuration**, pôr o endereço do site em *Site URL* e
-   `<site>/#/admin` em *Redirect URLs* (é para onde volta o link de "Esqueci a senha").
+   `<site>/` em *Redirect URLs* (é para onde volta o link de "Esqueci a senha"; o site leva sozinho para o painel, que desde 08/12 fica em `#/sala-de-torra`, não mais `#/admin`).
 8. Lançar o estoque real em **Estoque › Entrada** no painel.
 
 ## Camada de dados (`prototipo/dados.js`)

@@ -434,7 +434,7 @@ window.Banco = (() => {
     const email = form.email.value.trim();
     entrarEmail = email;
     if (!email) { entrarErro = 'Escreva o e-mail da conta e clique de novo em "Esqueci a senha".'; return render(); }
-    const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + '/#/admin' });
+    const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + '/' });
     if (error) entrarErro = erroHumano(error);
     else entrarAviso = 'Se esse e-mail tiver conta, chega em instantes um link para criar uma senha nova.';
     render();
@@ -455,7 +455,7 @@ window.Banco = (() => {
     await sb.auth.signOut();
     admin = false; ADM_LOGADO = false;
     try { await carregar(); } catch (e) { }
-    toast('Você saiu do painel.'); location.hash = '#/admin'; render();
+    toast('Você saiu do painel.'); location.hash = '#/sala-de-torra'; render();
   }
 
   /* Tela de entrada do painel no modo banco. */
@@ -493,7 +493,7 @@ window.Banco = (() => {
       if (!sb) {
         sb = window.supabase.createClient(BANCO_CFG.url, BANCO_CFG.chave, { auth: { persistSession: true, storageKey: 'benni-auth', detectSessionInUrl: true } });
         sb.auth.onAuthStateChange((ev) => {
-          if (ev === 'PASSWORD_RECOVERY') { novaSenha = true; location.hash = '#/admin'; setTimeout(render, 0); }
+          if (ev === 'PASSWORD_RECOVERY') { novaSenha = true; location.hash = '#/sala-de-torra'; setTimeout(render, 0); }
           if (ev === 'SIGNED_OUT' && admin) { admin = false; ADM_LOGADO = false; setTimeout(render, 0); }
         });
       }
