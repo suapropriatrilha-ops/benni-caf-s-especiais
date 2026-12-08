@@ -694,7 +694,20 @@ label.campo{display:flex;flex-direction:column;gap:6px;font-family:var(--f-mono)
 .ed-etq-prev{background:#E9DFCC;padding:14px;border:1px solid var(--linha)}
 .ed-etq-prev svg{width:100%;height:auto;display:block}
 .ed-etq-campos{display:flex;flex-direction:column;gap:12px}
-.ed-salvar{position:sticky;bottom:0;padding:14px 0;background:linear-gradient(transparent,#F7F2EA 30%);display:flex;gap:10px;flex-wrap:wrap}
+/* 08/12 (Edu): barra de salvar com destaque, colada embaixo; acende quando há mudança */
+.ed-salvar{position:sticky;bottom:14px;z-index:20;margin-top:24px;display:flex;align-items:center;gap:12px 18px;flex-wrap:wrap;background:var(--tinta);color:#E9DFCC;padding:12px 12px 12px 20px;box-shadow:0 12px 32px rgba(28,24,20,.28);border:2px solid var(--tinta);transition:border-color .2s,box-shadow .2s}
+.ed-salvar .ed-estado{flex:1 1 220px;display:flex;align-items:center;gap:10px;font-size:.92rem}
+.ed-salvar .ed-estado::before{content:"";width:9px;height:9px;border-radius:50%;background:#6E8B5A;flex:none}
+.ed-salvar.mudou{border-color:var(--ouro);box-shadow:0 12px 32px rgba(28,24,20,.28),0 0 0 4px rgba(168,132,60,.25)}
+.ed-salvar.mudou .ed-estado{color:#fff;font-weight:600}
+.ed-salvar.mudou .ed-estado::before{background:var(--ouro);animation:edPisca 1.4s ease-in-out infinite}
+@keyframes edPisca{50%{opacity:.35}}
+.ed-salvar .ed-voltar{color:#CDBFA8;font-size:.88rem;text-decoration:underline;text-underline-offset:3px}
+.ed-salvar .ed-voltar:hover{color:#fff}
+.ed-salvar .btn-salva{background:var(--ouro);color:var(--tinta);border-color:var(--ouro);padding-inline:28px;font-weight:700}
+.ed-salvar .btn-salva:hover{background:#C29B4C;border-color:#C29B4C}
+@media (max-width:600px){.ed-salvar{bottom:8px;padding:10px 10px 10px 14px;gap:8px 12px}.ed-salvar .ed-estado{flex:1 1 auto;font-size:.86rem}.ed-salvar .btn-salva{flex:1 1 100%}}
+@media (prefers-reduced-motion:reduce){.ed-salvar.mudou .ed-estado::before{animation:none}}
 @media (max-width:900px){.ed-origem{grid-template-columns:1fr 1fr}.ed-etq{grid-template-columns:1fr}}
 .adm main{padding:28px max(16px,2.4vw) 60px;min-width:0}
 .adm .demo{display:flex;gap:12px;align-items:center;flex-wrap:wrap;border:1px dashed var(--tinta);background:var(--aviso-bg);color:#5d4714;padding:10px 14px;font-size:.88rem;font-weight:500;margin-bottom:24px}
@@ -4006,8 +4019,8 @@ function admCafe(id){
   const kit=ehKit(c), f=c.ficha||{}, pf=f.perfil||null, o=[...(f.origens||[])];while(o.length<3)o.push({});
   const ap=c.apresentacao||apresentacaoDaLinha(c)||{}, ha=c.harmoniza||{}, et=c.etiqueta||{};
   const sec=(t,sub,corpo)=>`<section class="painel ed-sec"><h2>${t}</h2>${sub?`<p class="sub ed-sub">${sub}</p>`:''}${corpo}</section>`;
-  return layoutAdm('cafes',`<div class="tit"><div><a class="voltar" href="#/sala-de-torra/cafes">← Produtos</a><h1 style="margin-top:8px">${esc(c.nome)}</h1><p>Tudo o que o site mostra deste café sai desta página.</p></div><a class="btn btn-linha btn-pq" style="color:var(--cafe)" href="#/cafe/${c.id}" target="_blank">Ver no site</a></div>
-  <form class="ed-cafe" onsubmit="event.preventDefault();salvaCafe('${id}',this)" oninput="edMudou(this)">
+  return layoutAdm('cafes',`<div class="tit"><div><a class="voltar" href="#/sala-de-torra/cafes">← Produtos</a><h1 style="margin-top:8px">${esc(c.nome)}</h1><p>Tudo o que o site mostra deste café sai desta página.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn btn-linha btn-pq" style="color:var(--cafe)" href="#/cafe/${c.id}" target="_blank">Ver no site</a><button class="btn btn-cafe btn-pq" form="ed-cafe">Salvar café</button></div></div>
+  <form class="ed-cafe" id="ed-cafe" onsubmit="event.preventDefault();salvaCafe('${id}',this)" oninput="edMudou(this)">
     ${sec('Produto','',`
     <div class="foto-campo"><div class="prev" id="prev-cafe">${ED_CAFE.foto?`<img src="${ED_CAFE.foto}" alt="">`:saco(c)}</div><div style="display:flex;flex-direction:column;gap:6px"><b>Foto do café</b><span class="sub" style="font-size:.86rem">Sem foto, o site mostra o desenho do pacote com a cor do rótulo.</span><div style="display:flex;gap:8px;flex-wrap:wrap"><span class="btn btn-linha btn-pq subir" style="color:var(--cafe)">Trocar foto<input type="file" accept="image/*" onchange="lerFoto(this,u=>{ED_CAFE.foto=u;$('#prev-cafe').innerHTML='<img src=&quot;'+u+'&quot; alt=&quot;&quot;>'})"></span>${ED_CAFE.foto?`<button type="button" class="btn-txt" onclick="ED_CAFE.foto=null;atualizar()">Remover foto</button>`:''}</div></div></div>
     <div class="grade-campos">
@@ -4070,7 +4083,7 @@ function admCafe(id){
         <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn btn-cafe btn-pq" onclick="imprimeEtq('${id}',this.form)">Imprimir</button><button type="button" class="btn btn-linha btn-pq" style="color:var(--cafe)" onclick="baixaEtq('${id}',this.form,'png')">Baixar PNG</button><button type="button" class="btn btn-linha btn-pq" style="color:var(--cafe)" onclick="baixaEtq('${id}',this.form,'svg')">Baixar SVG</button></div>
         <span class="mini sub">Tamanho real: 10 × 10 cm. Na impressão, escolha a impressora térmica, papel 100 × 100 mm e escala 100% (sem "ajustar à página"). O PNG sai em 300 dpi, bom para gráfica.</span>
       </div></div>`)}
-    <div class="ed-salvar"><button class="btn btn-cafe">Salvar café</button><a class="btn btn-linha" style="color:var(--cafe)" href="#/sala-de-torra/cafes">Voltar sem salvar</a></div>
+    <div class="ed-salvar"><span class="ed-estado">Nenhuma mudança por enquanto</span><a class="ed-voltar" href="#/sala-de-torra/cafes">Voltar sem salvar</a><button class="btn btn-salva">Salvar café</button></div>
   </form>`);
 }
 /* lê o formulário num café provisório (para salvar e para a prévia da etiqueta) */
@@ -4092,7 +4105,9 @@ function lerCafeForm(c,f){
   return x;
 }
 let _edT=null;
+function edMarca(f){const b=f&&f.querySelector('.ed-salvar');if(!b||b.classList.contains('mudou'))return;b.classList.add('mudou');b.querySelector('.ed-estado').textContent='Mudanças ainda não salvas'}
 function edMudou(f){
+  edMarca(f);
   BARRAS.forEach(([k])=>{if(f['ob_'+k])f['ob_'+k].value=nivel(+f['b_'+k].value)});
   clearTimeout(_edT);_edT=setTimeout(()=>{const p=$('#etq-prev');if(!p)return;const c=cafeP(ED_CAFE&&ED_CAFE.id);if(!c)return;const x=lerCafeForm(c,f);p.innerHTML=etiquetaSvg(x,etqOpcoes(f,x),{previa:true})},120);
 }
@@ -4229,7 +4244,7 @@ function novoCupom(f){
 function admSite(){
   const s=D.site;
   return layoutAdm('site',`<div class="tit"><div><h1>Site</h1><p>Textos, fotos, contatos e preços do clube. Salve e veja no site.</p></div><a class="btn btn-linha btn-pq" style="color:var(--cafe)" href="#/">Ver o site</a></div>
-  <form onsubmit="event.preventDefault();salvaSite(this)">
+  <form onsubmit="event.preventDefault();salvaSite(this)" oninput="edMarca(this)">
     <section class="painel" style="display:flex;flex-direction:column;gap:14px"><h2>Início</h2>
       <label class="campo">Frase principal (use &lt;em&gt; para destacar em dourado)<input name="heroTitulo" value="${esc(s.heroTitulo)}"></label>
       <label class="campo">Texto embaixo da frase<textarea name="heroSub">${esc(s.heroSub)}</textarea></label>
@@ -4254,7 +4269,7 @@ function admSite(){
       <button type="button" class="btn btn-linha btn-pq" style="color:var(--cafe);margin-top:12px" onclick="D.site.depoimentos.push({texto:'Novo depoimento',nome:'Nome, cidade'});salvar();atualizar()">+ Depoimento</button></section>
     <section class="painel"><h2>Produtores</h2><div class="lista-ed">${D.produtores.map((p,i)=>`<div class="ed"><div class="foto-campo" style="margin-bottom:12px">${avatar(p)}<span class="btn btn-linha btn-pq subir" style="color:var(--cafe)">Trocar foto<input type="file" accept="image/*" onchange="lerFoto(this,u=>{D.produtores[${i}].foto=u;if(salvar())atualizar()})"></span></div><div class="grade-campos"><label class="campo">Nome<input name="pn${i}" value="${esc(p.nome)}"></label><label class="campo">Fazenda<input name="pf${i}" value="${esc(p.fazenda)}"></label><label class="campo">Cidade<input name="pc${i}" value="${esc(p.cidade)}"></label><label class="campo largo">História<textarea name="ph${i}">${esc(p.historia)}</textarea></label></div></div>`).join('')}</div>
       <button type="button" class="btn btn-linha btn-pq" style="color:var(--cafe);margin-top:12px" onclick="salvaSite(document.querySelector('.adm main form'),true);D.produtores.push({id:'p'+Date.now(),nome:'Novo produtor',fazenda:'Fazenda',cidade:'Cidade · UF',historia:'Conte a história.',foto:null});salvar();atualizar()">+ Produtor</button></section>
-    <div style="position:sticky;bottom:0;padding:14px 0;background:linear-gradient(transparent,#F7F2EA 30%)"><button class="btn btn-cafe">Salvar mudanças do site</button></div>
+    <div class="ed-salvar"><span class="ed-estado">Nenhuma mudança por enquanto</span><button class="btn btn-salva">Salvar mudanças do site</button></div>
   </form>`);
 }
 function salvaSite(f,quieto){
