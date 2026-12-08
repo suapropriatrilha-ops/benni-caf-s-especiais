@@ -157,7 +157,7 @@ window.Banco = (() => {
         id: Number(p.id), clienteId: p.cliente_id, data: p.criado_em,
         itens: (p.pedido_itens || []).sort((a, b) => a.id - b.id).map(i => ({ id: i.id, moidoEm: i.moido_em || null, cafeId: i.cafe_id, qtd: i.qtd, moagem: i.moagem, ...(i.peso ? { peso: i.peso } : {}), ...(i.sabor_id ? { sabor: i.sabor_id } : {}), preco: num(i.preco_unit) })),
         subtotal: num(p.subtotal), desconto: num(p.desconto), frete: num(p.frete), total: num(p.total),
-        status: p.status, pagamento: p.pagamento, origem: p.origem, rastreio: p.rastreio, cupom: p.cupom_codigo,
+        status: p.status, pagamento: p.pagamento, origem: p.origem, canal: p.canal || '', obs: p.obs || '', rastreio: p.rastreio, cupom: p.cupom_codigo,
         entrega: p.entrega || null, envio: envioDe(p.id), pagoEm: p.pago_em || null, mpId: p.mp_pagamento_id || '',
       })),
       aviseMe: avise.map(a => ({ cafeId: a.cafe_id, email: a.email })),
@@ -313,6 +313,23 @@ window.Banco = (() => {
   /* Ação que mexe em mais de uma tabela (venda + estoque, apagar venda, ajuste, situação do pedido):
      vai para a função do servidor, que grava tudo ou nada. Entra na mesma fila das gravações, então
      espera o que estava pendente. Devolve true quando deu certo (e a tela já foi relida). */
+  /* acaoDados (08/12): igual a acao, mas devolve o que a função respondeu ({ ok, dados }) */
+  function acaoDados(fn, args) {
+    return new Promise(ok => {
+      fila = fila.then(async () => {
+        try {
+          const { data, error } = await sb.rpc(fn, args);
+          if (error) throw error;
+          await carregar(); render(); ok({ ok: true, dados: data });
+        } catch (e) {
+          console.error('[Benni] ação recusada:', fn, e);
+          toast('Não deu para gravar: ' + erroHumano(e));
+          try { await carregar(); } catch (e2) { console.error(e2); }
+          render(); ok({ ok: false, erro: erroHumano(e) });
+        }
+      });
+    });
+  }
   function acao(fn, args) {
     return new Promise(ok => {
       fila = fila.then(async () => {
@@ -525,5 +542,5 @@ window.Banco = (() => {
     return true;
   }
 
-  return { ligado, iniciar, salvar, acao, funcao, funcaoAdmin, eventosEnvio, recarregar, publica, statusPedido, mpPublica: () => MP_PUBLICA, entrar, esqueci, trocarSenha, sair, telaEntrar, fase2, novoId, erroHumano, get admin() { return admin; } };
+  return { ligado, iniciar, salvar, acao, acaoDados, funcao, funcaoAdmin, eventosEnvio, recarregar, publica, statusPedido, mpPublica: () => MP_PUBLICA, entrar, esqueci, trocarSenha, sair, telaEntrar, fase2, novoId, erroHumano, get admin() { return admin; } };
 })();
