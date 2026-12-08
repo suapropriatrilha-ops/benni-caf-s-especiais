@@ -831,7 +831,8 @@ label.campo{display:flex;flex-direction:column;gap:6px;font-family:var(--f-mono)
 .lote-etq .btn-linha{color:var(--papel)!important}
 .lote-etq .btn-linha:hover{background:rgba(242,235,221,.12)}
 .lote-etq .btn-txt{color:var(--kraft2)}
-.lote-etq .muda-st{color:var(--kraft2)}.lote-etq .muda-st.on{color:var(--papel);width:auto;flex:1 1 320px}.lote-etq .muda-av{color:var(--kraft2);flex-basis:100%;font-size:.84rem}.lote-sep{font-family:var(--f-mono);font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--kraft2);margin-left:6px}
+.lote-etq .muda-st{color:var(--kraft2);gap:6px}.lote-etq .muda-st select{padding:5px 4px;max-width:112px;font-size:.82rem}
+.lote-etq{gap:5px;padding-inline:10px}.lote-etq>b{font-size:.9rem;white-space:nowrap}.lote-etq>.btn-txt{font-size:1.05rem;text-decoration:none;padding:2px 4px}.lote-etq .lote-sep{font-size:.62rem;letter-spacing:.08em}.lote-etq .btn-pq{padding:7px 9px;letter-spacing:.08em}.lote-etq .lote-sep{margin-left:4px}.lote-etq .muda-st.on{color:var(--papel);width:auto;flex:1 1 320px}.lote-etq .muda-av{color:var(--kraft2);flex-basis:100%;font-size:.84rem}.lote-sep{font-family:var(--f-mono);font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--kraft2);margin-left:6px}
 .sel-todos{display:flex;gap:10px;align-items:baseline;margin:-4px 0 10px;font-size:.88rem}
 /* janelas */
 .janela-fundo{position:fixed;inset:0;background:rgba(20,14,8,.55);display:none;align-items:center;justify-content:center;z-index:80;padding:16px}
@@ -3948,7 +3949,7 @@ function barraLote(){
   const elig=ids.filter(id=>{const p=D.pedidos.find(x=>x.id===id),e=p.envio;return ['pago','moendo'].includes(p.status)||(e&&['carrinho','paga','gerada'].includes(e.status))});
   const lista=`[${elig.join(',')}]`, n=elig.length<ids.length?` (${elig.length})`:'';
   const etq=etqLigada()&&elig.length?`<span class="lote-sep">Etiqueta${n}</span><button class="btn btn-linha btn-pq" onclick="etqGerar(${lista})">Gerar</button><button class="btn btn-linha btn-pq" onclick="etqPagar(${lista})">Pagar</button><button class="btn btn-linha btn-pq" onclick="etqImprimir(${lista})">Imprimir</button>`:'';
-  return `<div class="lote-etq"><b>${ids.length} selecionado${ids.length>1?'s':''}</b>${blocoLoteSt(ids)}${etq}<button class="btn-txt" style="margin-left:auto" onclick="ETQ_SEL.clear();LOTE_ST='';atualizar()">Limpar seleção</button></div>`;
+  return `<div class="lote-etq"><b>${ids.length} selecionado${ids.length>1?'s':''}</b>${blocoLoteSt(ids)}${etq}<button class="btn-txt" style="margin-left:auto" title="Limpar seleção" aria-label="Limpar seleção" onclick="ETQ_SEL.clear();LOTE_ST='';atualizar()">✕</button></div>`;
 }
 /* chama a função do servidor; erro vira toast com o motivo e devolve null */
 async function etqChamar(corpo,{silencioso=false}={}){
@@ -4171,7 +4172,7 @@ let LOTE_ST='';
 function marcaTodos(ids,on){ids.forEach(id=>on?ETQ_SEL.add(id):ETQ_SEL.delete(id));atualizar()}
 function blocoLoteSt(ids){
   const peds=ids.map(id=>D.pedidos.find(p=>p.id===id)).filter(Boolean);
-  if(!LOTE_ST)return `<label class="muda-st lote">Mudar situação <select aria-label="Mudar situação dos pedidos selecionados" onchange="LOTE_ST=this.value;atualizar()"><option value="">Escolha…</option>${Object.entries(OPC_ST).map(([k,n])=>`<option value="${k}">${n}</option>`).join('')}</select></label>`;
+  if(!LOTE_ST)return `<label class="muda-st lote"><select aria-label="Mudar situação dos pedidos selecionados" onchange="LOTE_ST=this.value;atualizar()"><option value="">Mudar situação…</option>${Object.entries(OPC_ST).map(([k,n])=>`<option value="${k}">${n.split(' (')[0]}</option>`).join('')}</select></label>`;
   const mudam=peds.filter(p=>p.status!==LOTE_ST), semRas=LOTE_ST==='enviado'?mudam.filter(p=>!p.rastreio):[], vao=mudam.filter(p=>!semRas.includes(p));
   const nome=OPC_ST[LOTE_ST].split(' (')[0];
   const av=[peds.length-mudam.length?`${peds.length-mudam.length} já ${peds.length-mudam.length>1?'estão':'está'} nessa situação e ${peds.length-mudam.length>1?'ficam':'fica'} como ${peds.length-mudam.length>1?'estão':'está'}.`:'',
