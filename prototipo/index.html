@@ -1456,6 +1456,102 @@ body:has(.m3-barra) .whats{bottom:92px}
   .pr-foto img{object-fit:contain}
 }
 @media (prefers-reduced-motion:reduce){.pr-pac,.pr-foto img{transition:none}.pr-painel.entra .pr-cab,.pr-painel.entra .pr-cafe{animation:none}}
+/* ===== 08/12 (Edu): página do café, versão nova (#/cafe-novo) ===== */
+.pc2-topo{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:56px;padding-block:40px 64px}
+.pc2-galeria{position:sticky;top:94px;align-self:start}
+.pc2-moldura{position:relative;background:var(--pc);border:1px solid var(--tinta);aspect-ratio:1;display:flex;align-items:center;justify-content:center;overflow:hidden;box-shadow:0 26px 44px -34px rgba(30,24,16,.55)}
+.pc2-moldura::before{content:"";position:absolute;left:0;right:0;top:0;height:8px;background:var(--e);border-bottom:1px solid var(--tinta);z-index:2}
+.pc2-vista{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.pc2-vista img.foto-cafe{width:100%;height:100%;object-fit:cover;margin:0}
+.pc2-vista .saco{width:52%}
+.pc2-vficha{padding:9% 12%;background:var(--pc)}
+.pc2-vficha .ficha-cafe{width:100%;max-width:420px}
+.pc2-galeria[data-v=foto] .pc2-vficha,.pc2-galeria[data-v=ficha] .pc2-vfoto{display:none}
+.pc2-selo{position:absolute;left:22px;top:8px;z-index:3;background:var(--e);color:#1C1814;padding:8px 14px 9px;text-align:center;box-shadow:0 3px 0 rgba(0,0,0,.14);border:1px solid rgba(28,24,20,.18);border-top:0;min-width:64px}
+.pc2-selo b{display:block;font-family:var(--f-txt);font-weight:700;font-size:2.3rem;line-height:1}
+.pc2-selo small{display:block;font-family:var(--f-txt);font-weight:700;font-size:.66rem;margin-top:2px}
+.pc2-esg{position:absolute;left:-30px;right:-30px;bottom:16%;z-index:3;background:#7B2D26;color:#fff;font-family:var(--f-mono);font-size:.8rem;font-weight:600;letter-spacing:.2em;text-transform:uppercase;text-align:center;padding:8px 0;transform:rotate(-6deg)}
+.pc2-miniaturas{display:flex;gap:12px;margin-top:14px}
+.pc2-miniaturas button{display:flex;align-items:center;gap:10px;font:500 .72rem var(--f-mono);letter-spacing:.14em;text-transform:uppercase;background:transparent;border:1px solid var(--linha);padding:6px 14px 6px 6px;cursor:pointer;color:var(--suave)}
+.pc2-mini{width:46px;height:46px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:var(--pc);flex:none}
+.pc2-mini img{width:100%;height:100%;object-fit:cover}.pc2-mini .saco{width:70%}
+.pc2-mini-ficha .ficha-cafe{width:300px;transform:scale(.16);transform-origin:center;flex:none}
+.pc2-galeria[data-v=foto] .pc2-miniaturas button:first-child,.pc2-galeria[data-v=ficha] .pc2-miniaturas button:last-child{border-color:var(--tinta);color:var(--tinta);box-shadow:inset 0 -3px 0 var(--e)}
+.pc2-rot{display:flex;align-items:center;gap:10px;margin-top:18px}
+.pc2-rot i{width:13px;height:13px;background:var(--e);border:1.5px solid var(--tinta);flex:none}
+.pc2-info h1{font-size:clamp(2.6rem,5.4vw,4.3rem);margin:10px 0 6px;font-style:italic;font-weight:330;line-height:1}
+.pc2-tag{font-family:var(--f-tit);font-size:1.45rem;margin:4px 0 10px;color:var(--cafe)}
+.pc2-tag::before{content:"";display:inline-block;width:26px;height:3px;background:var(--e);border:1px solid var(--tinta);vertical-align:middle;margin:-4px 12px 0 0}
+.pc2-sub{font-size:1.06rem;margin:0 0 16px}
+.pc2-barras{margin:22px 0 24px;display:flex;flex-direction:column;gap:9px;max-width:440px}
+.pc2-b{display:grid;grid-template-columns:96px 1fr 52px;align-items:center;gap:12px;font-size:.92rem}
+.pc2-b i{height:8px;background:rgba(28,24,20,.1);position:relative;overflow:hidden}
+.pc2-b i b{position:absolute;left:0;top:0;bottom:0;background:var(--tinta);transform-origin:left;animation:pc2Barra .9s cubic-bezier(.2,.8,.2,1) both}
+.pc2-b:nth-child(2) i b{animation-delay:.08s}.pc2-b:nth-child(3) i b{animation-delay:.16s}.pc2-b:nth-child(4) i b{animation-delay:.24s}
+.pc2-b em{font-style:normal;font-family:var(--f-mono);font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;color:var(--fraco)}
+@keyframes pc2Barra{from{transform:scaleX(0)}}
+.pc2-info .comprar{border-width:1.5px;box-shadow:6px 6px 0 var(--e),6px 6px 0 1.5px var(--tinta)}
+.pc2-garantias{list-style:none;margin:18px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.85rem;color:var(--suave)}
+.pc2-garantias li::before{content:"✓";font-weight:700;color:var(--cafe);margin-right:6px}
+.pc2-tit{font-size:clamp(1.9rem,3vw,2.5rem);margin:0}
+.pc2-sobre{background:var(--pc);border-block:1px solid var(--tinta);padding:56px 0 60px;position:relative}
+.pc2-sobre::before{content:"";position:absolute;left:0;right:0;top:-1px;height:6px;background:var(--e);border-bottom:1px solid var(--tinta)}
+.pc2-cols{display:grid;gap:0;margin-top:28px;border-top:1px solid var(--tinta)}
+.pc2-cols.n3{grid-template-columns:repeat(3,minmax(0,1fr))}.pc2-cols.n2{grid-template-columns:repeat(2,minmax(0,1fr))}.pc2-cols.n1{grid-template-columns:1fr}
+.pc2-col{padding:26px 28px 6px 0}
+.pc2-col+.pc2-col{border-left:1px solid var(--tinta);padding-left:28px}
+.pc2-col h2{font-family:var(--f-mono);font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;color:var(--oliva);margin:0 0 14px;font-weight:600}
+.pc2-col h3{font-family:var(--f-mono);font-size:.64rem;letter-spacing:.14em;text-transform:uppercase;color:var(--fraco);margin:16px 0 8px;font-weight:500}
+.pc2-desc{font-family:var(--f-tit);font-size:1.18rem;line-height:1.4;margin:0 0 14px}
+.pc2-itens,.pc2-combina{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.pc2-itens li,.pc2-combina li{padding-left:18px;position:relative}
+.pc2-itens li::before,.pc2-combina li::before{content:"";position:absolute;left:0;top:.6em;width:8px;height:8px;background:var(--e);border:1.5px solid var(--tinta)}
+.pc2-dicas{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;color:var(--suave)}
+.pc2-frase{font-family:var(--f-tit);font-style:italic;font-size:1.1rem;margin:18px 0 0;color:var(--cafe)}
+.pc2-tec{margin:0;display:grid;grid-template-columns:1fr 1fr;gap:14px 18px}
+.pc2-tec dt{font-family:var(--f-mono);font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--fraco)}
+.pc2-tec dd{margin:3px 0 0;font-family:var(--f-tit);font-size:1.08rem}
+.pc2-preparo p{margin:0 0 14px;color:var(--suave)}
+.pc2-link{font-weight:600;font-size:.92rem;border-bottom:1.5px solid currentColor;padding-bottom:1px;align-self:flex-start;color:var(--tinta);text-decoration:none}
+.pc2-produtor{margin-top:44px}
+.pc2-mesma{padding-block:64px 20px}
+.pc2-mesma-cab{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:40px;align-items:end;padding-bottom:22px;border-bottom:1px solid var(--tinta)}
+.pc2-mesma-cab p{margin:0;max-width:52ch}
+.pc2-viz{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:36px;margin-top:38px}
+.pc2-vcard{display:flex;flex-direction:column;gap:6px;text-decoration:none;color:inherit}
+.pc2-vcard .pr-pacs{height:226px}
+.pc2-vcard .pr-pac{flex:0 0 46%;max-width:126px}
+.pc2-vcard .pr-tabua{margin-bottom:14px}
+.pc2-vcard b{font-family:var(--f-tit);font-weight:400;font-size:1.45rem;line-height:1.1}
+.pc2-vcard .pc2-link{margin-top:6px}
+@media (hover:hover){.pc2-vcard .pr-pac{transition:transform .35s cubic-bezier(.34,1.45,.64,1),box-shadow .35s}.pc2-vcard:hover .pr-pac{transform:translateY(-14px);box-shadow:inset 0 13px 0 rgba(60,38,16,.08),0 18px 18px -14px rgba(40,25,10,.55)}.pc2-vcard:hover .pr-pac.dev{box-shadow:none}}
+.pc2-quiz{display:flex;align-items:center;justify-content:space-between;gap:20px 40px;flex-wrap:wrap;margin-block:56px 80px;padding:30px 34px;background:var(--tinta);color:var(--papel)}
+.pc2-quiz h2{color:var(--papel);margin:0 0 4px;font-size:1.8rem}.pc2-quiz p{margin:0;color:#CDBFA8}
+.pc2-quiz .btn{background:var(--e);color:#1C1814;border-color:var(--e)}
+.pc2-barra{position:fixed;left:0;right:0;bottom:0;z-index:44;background:rgba(242,235,221,.97);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-top:1px solid var(--tinta);padding:10px 0 calc(10px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .3s ease}
+.pc2-barra.on{transform:none}
+.pc2-barra .wrap{display:flex;align-items:center;gap:16px;padding-right:84px}
+.pc2-barra-nome{flex:1;display:flex;align-items:center;gap:10px;min-width:0}
+.pc2-barra-nome i{width:12px;height:12px;background:var(--e);border:1.5px solid var(--tinta);flex:none}
+.pc2-barra-nome b{font-family:var(--f-tit);font-weight:400;font-size:1.15rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pc2-barra-nome .num{color:var(--suave);font-size:.9rem;white-space:nowrap}
+body:has(.pc2-barra.on) .whats{bottom:84px}
+@media (max-width:900px){
+  .pc2-topo{grid-template-columns:1fr;gap:28px;padding-top:20px}
+  .pc2-galeria{position:static}
+  .pc2-cols.n3,.pc2-cols.n2{grid-template-columns:1fr}
+  .pc2-col{padding:22px 0 8px}.pc2-col+.pc2-col{border-left:0;border-top:1px solid var(--tinta);padding-left:0}
+  .pc2-mesma-cab{grid-template-columns:1fr;gap:10px}
+}
+@media (max-width:600px){
+  .pc2-selo{left:14px}.pc2-selo b{font-size:1.8rem}
+  .pc2-barra .wrap{padding-right:76px}.pc2-barra-nome .num{display:none}
+  .pc2-quiz{padding:24px 20px}
+  .pc2-viz{grid-template-columns:1fr 1fr;gap:28px 16px}
+  .pc2-vcard .pr-pac{flex-basis:72%}
+  .pc2-vcard b{font-size:1.15rem}
+}
+@media (prefers-reduced-motion:reduce){.pc2-b i b{animation:none}.pc2-barra{transition:none}.pc2-vcard .pr-pac{transition:none}}
 </style>
 </head>
 <body>
@@ -2359,6 +2455,93 @@ function pgCafe(id){
     </div></div>`);
 }
 /* 01/12 (Edu): o que combina com o café e dicas para tomar. Some quando o produto não tem nada preenchido. */
+/* ===== 08/12 (Edu): página do café, versão nova (prévia em #/cafe-novo/<id>) =====
+   Mesmo formato (foto à esquerda, compra à direita), com a identidade da prateleira:
+   etiqueta colorida da linha, barras de perfil à vista, faixa "Sobre este café",
+   cafés da mesma linha e barra de compra que aparece quando a caixa sai da tela.
+   Só usa o que o painel já guarda; seção sem dado não aparece. */
+function blocoCompra(c){
+  if(c.estoque<=0)return `<div class="comprar" id="avise">
+        <div><b style="font-size:1.1rem;color:var(--cafe)">Esgotado por enquanto</b><p class="sub" style="margin:4px 0 0">Deixe seu e-mail e avisamos quando a próxima torra sair.</p></div>
+        <form class="linha-form" onsubmit="event.preventDefault();aviseMe('${c.id}',this.email.value)"><label class="campo"><span class="esc">E-mail</span><input name="email" type="email" required placeholder="seu@email.com"></label><button class="btn btn-cafe">Avise-me</button></form>
+      </div>`;
+  return `<div class="comprar">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px"><span class="preco num" style="font-size:1.6rem">${fmt(precoDe(c,ESC.peso))}</span><span class="sub">${c.unidade||'pacote de '+(ESC.peso||PESO_INI)+' g'}${c.sca?` · ${c.sca} pontos`:''}</span></div>
+        ${temPesos(c)?blocoPesos(c,ESC.peso,'ESC.peso'):''}
+        ${ehDrip(c)?`<label class="campo">Qual sabor?<select onchange="ESC.sabor=this.value">${saboresDrip().map(x=>`<option ${ESC.sabor===x?'selected':''}>${esc(x)}</option>`).join('')}</select></label>`:''}
+        ${ehKit(c)?'':`<label class="campo">Como você quer o café?<select onchange="ESC.moagem=this.value">${MOAGENS.map(m=>`<option ${ESC.moagem===m?'selected':''}>${m}</option>`).join('')}</select></label>`}
+        <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+          <div class="qtd"><button aria-label="Menos" onclick="ESC.qtd=Math.max(1,ESC.qtd-1);atualizar()">−</button><span class="num">${ESC.qtd}</span><button aria-label="Mais" onclick="ESC.qtd=Math.min(${c.estoque},ESC.qtd+1);atualizar()">+</button></div>
+          <button class="btn btn-cafe" style="flex:1" onclick="addCarrinho('${c.id}')">Comprar · ${fmt(precoDe(c,ESC.peso)*ESC.qtd)}</button>
+        </div>
+        ${ehKit(c)||!CLUBE_ON?'':`<button class="btn btn-oliva" onclick="CLUBE={plano:'sempre',qtd:1,cafeId:'${c.id}',moagem:ESC.moagem};ir('#/clube')">Assinar este café todo mês</button>`}
+        ${c.estoque<=5?`<span class="sub" style="font-size:.88rem">Últimos ${c.estoque} pacotes desta torra.</span>`:''}
+      </div>`;
+}
+function pc2Pacote(c,l){
+  const st=m3Status(c);
+  return `<span class="pr-pac${st==='Em breve'?' dev':st?' esg':''}"><span class="pr-etq"><b>${prNum(c)}</b><small>${esc(l.nome)}</small></span><span class="pr-marca">${LOGO_SVG}</span>${st==='Esgotado'?'<span class="pr-esg">Esgotado</span>':''}</span>`;
+}
+function pgCafeNovo(id){
+  const c=cafeP(id);
+  if(!c||!c.ativo)return pgCafe(id);
+  const l=LINHAS.find(x=>x.id===c.perfil), kit=ehKit(c), esg=c.estoque<=0;
+  const etq=l?PR_ETQ[l.id]:'#C9A46A', fundo=l?prPainelCor(l.id):'#FBF8F1';
+  const ap=c.apresentacao||apresentacaoDaLinha(c)||{}, fd=fichaDe(c), pf=fd&&fd.f.perfil;
+  const barras=pf?BARRAS.map(([k,t])=>[t,pf[k]]).filter(b=>b[1]!=null&&b[1]!==''):[];
+  const p=prodP(c.produtor)||{}, num=prNum(c)||numCafe(c);
+  const comp=ap.comp||(fd?(fd.f.origens||[]).map(o=>[o.pct,o.variedade].filter(Boolean).join(' ')).filter(Boolean).join(' + '):'');
+  const tecnica=[['Composição',comp],['Variedade',c.variedade],['Processo',c.processo],['Região',c.regiao],['Altitude',c.altitude],['Torra',c.torra],['Produtor',p.nome],['Fazenda',p.fazenda]].filter(x=>x[1]);
+  const itens=(ap.itens||[]).filter(Boolean), h=c.harmoniza||{}, co=(h.combina||[]).filter(Boolean), di=(h.dicas||[]).filter(Boolean);
+  const vizinhos=l?prDaLinha(l.id).filter(x=>x.id!==c.id):[];
+  const sobre=[
+    itens.length||ap.desc?`<div class="pc2-col"><h2>Perfil sensorial</h2>${ap.desc?`<p class="pc2-desc">${esc(ap.desc)}</p>`:''}${itens.length?`<ul class="pc2-itens">${itens.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}${ap.frase?`<p class="pc2-frase">${esc(ap.frase)}</p>`:''}</div>`:'',
+    tecnica.length?`<div class="pc2-col"><h2>Ficha técnica</h2><dl class="pc2-tec">${tecnica.map(([t,v])=>`<div><dt>${t}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></div>`:'',
+    co.length||di.length?`<div class="pc2-col"><h2>Para apreciar</h2>${co.length?`<h3>Combina com</h3><ul class="pc2-combina">${co.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}${di.length?`<h3>Dicas</h3><ol class="pc2-dicas">${di.map(t=>`<li>${esc(t)}</li>`).join('')}</ol>`:''}</div>`
+      :kit?'':`<div class="pc2-col pc2-preparo"><h2>Na xícara</h2><p>Coado, prensa francesa, moka ou espresso: veja o passo a passo e tire o melhor deste café.</p><a class="pc2-link" href="#/preparo">Como preparar →</a></div>`
+  ].filter(Boolean);
+  return layoutSite('cafes',`<div id="pc2" style="--e:${etq};--pc:${fundo}">
+  <div class="wrap pc2-topo">
+    <div class="pc2-galeria" data-v="foto">
+      <div class="pc2-moldura">
+        ${l?`<span class="pc2-selo" aria-hidden="true"><b>${num}</b><small>${esc(l.nome)}</small></span>`:''}
+        <div class="pc2-vista pc2-vfoto">${saco(c)}</div>
+        ${fd?`<div class="pc2-vista pc2-vficha">${fichaCafe(c)}</div>`:''}
+        ${esg?'<span class="pc2-esg">Esgotado</span>':''}
+      </div>
+      ${fd?`<div class="pc2-miniaturas" role="group" aria-label="Ver">
+        <button type="button" onclick="this.closest('.pc2-galeria').dataset.v='foto'"><span class="pc2-mini">${saco(c)}</span>Embalagem</button>
+        <button type="button" onclick="this.closest('.pc2-galeria').dataset.v='ficha'"><span class="pc2-mini pc2-mini-ficha">${fichaCafe(c)}</span>Rótulo aberto</button>
+      </div>`:''}
+    </div>
+    <div class="pc2-info">
+      <a class="voltar" href="#/">← Todos os cafés</a>
+      <div class="pc2-rot">${l?`<i aria-hidden="true"></i>`:''}<span class="rot">${(kit?[ehDrip(c)?'Drip coffee':'Kit degustação']:['Nº '+num,l&&l.nome,c.regiao]).filter(Boolean).map(esc).join(' · ')}</span></div>
+      <h1>${esc(c.nome)}</h1>
+      ${ap.tag?`<p class="pc2-tag">${esc(ap.tag)}</p>`:''}
+      <p class="sub pc2-sub">${esc(c.descricao)}</p>
+      ${c.notas.length?`<div class="notas">${c.notas.filter(n=>n!=='Em desenvolvimento').map(n=>`<span class="nota" style="font-size:.85rem;padding:5px 12px">${esc(n)}</span>`).join('')}</div>`:''}
+      ${barras.length?`<div class="pc2-barras" aria-label="Perfil do café">${barras.map(([t,v])=>`<div class="pc2-b"><span>${t}</span><i><b style="width:${Math.max(4,Math.min(100,+v))}%"></b></i><em>${nivel(+v)}</em></div>`).join('')}</div>`:''}
+      <div id="pc2-compra">${blocoCompra(c)}</div>
+      <ul class="pc2-garantias"><li>Torra fresca toda semana</li><li>Frete grátis acima de ${fmt(FRETE_GRATIS)}</li><li>Pagamento seguro pelo Mercado Pago</li></ul>
+    </div>
+  </div>
+  ${sobre.length?`<section class="pc2-sobre"><div class="wrap"><h2 class="pc2-tit">Sobre este café</h2><div class="pc2-cols n${sobre.length}">${sobre.join('')}</div></div></section>`:''}
+  ${p.nome?`<div class="wrap"><div class="produtor pc2-produtor"><div class="quem">${avatar(p)}<div><h3>Quem plantou: ${esc(p.nome||'')}</h3><div class="onde">${esc(p.fazenda||'')} · ${esc(p.cidade||'')}</div></div></div><p class="sub">${esc(p.historia||'')}</p></div></div>`:''}
+  ${vizinhos.length?`<section class="wrap pc2-mesma"><div class="pc2-mesma-cab"><h2 class="pc2-tit">Da mesma linha</h2><p class="sub">${esc(PR_TXT[l.id]||l.resumo||'')}</p></div>
+    <div class="pc2-viz">${vizinhos.map(x=>{const a=x.apresentacao||apresentacaoDaLinha(x)||{},st=m3Status(x);return `<a class="pc2-vcard" href="#/cafe-novo/${x.id}"><span class="pr-pacs">${pc2Pacote(x,l)}</span><span class="pr-tabua"></span><b>${esc(x.nome)}</b>${st!=='Em breve'&&a.tag?`<span class="sub">${esc(a.tag)}</span>`:''}<span class="pc2-link">${st==='Em breve'?'Saber mais':st?'Ver e pedir aviso':'Ver este café'} →</span></a>`}).join('')}</div></section>`:''}
+  <section class="wrap pc2-quiz"><div><h2>Ainda em dúvida?</h2><p>Responda umas perguntas rápidas e a gente indica o café com a sua cara.</p></div><a class="btn btn-cafe" href="#/quiz">Fazer o quiz do café</a></section>
+  ${esg?'':`<div class="pc2-barra" id="pc2-barra" aria-hidden="true"><div class="wrap"><span class="pc2-barra-nome">${l?`<i></i>`:''}<b>${esc(c.nome)}</b><span class="num">${fmt(precoDe(c,ESC.peso))} · ${ESC.peso||PESO_INI} g</span></span><button class="btn btn-cafe" tabindex="-1" onclick="document.getElementById('pc2-compra').scrollIntoView({behavior:'smooth',block:'center'})">Comprar</button></div></div>`}
+</div>`);
+}
+/* barra de compra: aparece quando a caixa de compra já passou para cima da tela */
+let pc2Obs=null;
+function pc2Depois(){
+  if(pc2Obs){pc2Obs.disconnect();pc2Obs=null}
+  const cx=document.getElementById('pc2-compra'), b=document.getElementById('pc2-barra');if(!cx||!b)return;
+  pc2Obs=new IntersectionObserver(([e])=>{const on=!e.isIntersecting&&e.boundingClientRect.top<0;b.classList.toggle('on',on);b.setAttribute('aria-hidden',String(!on));b.querySelector('button').tabIndex=on?0:-1});
+  pc2Obs.observe(cx);
+}
 function blocoApreciar(c){
   const h=c.harmoniza||{}, co=(h.combina||[]).filter(Boolean), di=(h.dicas||[]).filter(Boolean);
   if(!co.length&&!di.length)return '';
@@ -4624,6 +4807,7 @@ function render(){
   else if(a==='conta')h=pgConta();
   else if(a==='cafes')h=pgCafes();
   else if(a==='cafe')h=pgCafe(partes[1]);
+  else if(a==='cafe-novo')h=pgCafeNovo(partes[1]); /* 08/12: prévia da página nova do café */
   else if(a==='quiz')h=pgQuiz();
   else if(a==='clube'||a==='assinar')h=CLUBE_ON?(a==='clube'?pgClube():pgAssinar()):pgCafes();
   else if(a==='carrinho')h=pgCarrinho();
@@ -4640,8 +4824,9 @@ function render(){
   else h=pgLinhas(); /* 07/12 (Edu): a prateleira virou a inicial; inclui os links antigos #/m2 e #/m3 */
   if(h==='')return;
   $('#app').innerHTML=h;
-  if(document.getElementById('pr-estante'))prDepois(); /* carrossel da prateleira volta para a linha aberta */
-  const titulos={linhas:'Nossas linhas',cafes:'Nossos cafés',cafe:cafeP(partes[1])?.nome,quiz:'Qual café é a sua cara?',clube:CLUBE_ON?'Clube Benni':'Nossos cafés',historia:'Nossa história',sabores:'Guia de sabores',c:'Seu café',pagar:'Pagar seu café',preparo:'Como preparar',carrinho:'Carrinho',checkout:'Finalizar compra',conta:'Minha conta','sala-de-torra':'Painel do dono'};
+  if(document.getElementById('pr-estante'))prDepois();
+  pc2Depois(); /* barra de compra da página nova do café */ /* carrossel da prateleira volta para a linha aberta */
+  const titulos={linhas:'Nossas linhas',cafes:'Nossos cafés',cafe:cafeP(partes[1])?.nome,'cafe-novo':cafeP(partes[1])?.nome,quiz:'Qual café é a sua cara?',clube:CLUBE_ON?'Clube Benni':'Nossos cafés',historia:'Nossa história',sabores:'Guia de sabores',c:'Seu café',pagar:'Pagar seu café',preparo:'Como preparar',carrinho:'Carrinho',checkout:'Finalizar compra',conta:'Minha conta','sala-de-torra':'Painel do dono'};
   document.title=(titulos[a]?titulos[a]+' · ':'')+'Benni';
   if(chave!==ULT){ULT=chave;scrollTo(0,0)}
 }
