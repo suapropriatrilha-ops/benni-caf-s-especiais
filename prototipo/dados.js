@@ -37,7 +37,7 @@ window.Banco = (() => {
   let admin = false;      // a sessão atual é do dono?
   let snap = null;        // projeção do que está gravado no banco
   let fila = Promise.resolve();
-  let entrarErro = '', entrarAviso = '', novaSenha = false, entrarEmail = '';
+  let entrarErro = '', entrarAviso = '', novaSenha = false, trocaObrigatoria = false, entrarEmail = '';
 
   /* ---------------- utilidades ---------------- */
   const uuid = () => (crypto.randomUUID ? crypto.randomUUID()
@@ -409,6 +409,12 @@ window.Banco = (() => {
     const { data, error } = await sb.rpc('sou_admin');
     if (error) throw error;
     admin = data === true;
+    /* 08/12 (Edu): conta marcada para trocar a senha só passa pela tela "Senha nova". */
+    if (admin) {
+      const r = await sb.rpc('preciso_trocar_senha');
+      if (r.error) throw r.error;
+      if (r.data === true) { novaSenha = true; trocaObrigatoria = true; admin = false; }
+    }
     return admin;
   }
 
@@ -420,6 +426,7 @@ window.Banco = (() => {
     if (error) { entrarErro = erroHumano(error); return render(); }
     try {
       if (!(await confereAdmin())) {
+        if (trocaObrigatoria) return render();
         await sb.auth.signOut();
         entrarErro = 'Esta conta entrou, mas não tem acesso ao painel. Peça para liberarem o e-mail ' + email + '.';
         return render();
@@ -444,16 +451,21 @@ window.Banco = (() => {
     entrarErro = '';
     const s = form.senha.value;
     if (s.length < 8) { entrarErro = 'A senha nova precisa ter pelo menos 8 caracteres.'; return render(); }
+    if (s !== form.senha2.value) { entrarErro = 'As duas senhas não são iguais. Digite de novo.'; return render(); }
     const { error } = await sb.auth.updateUser({ password: s });
-    if (error) { entrarErro = erroHumano(error); return render(); }
-    novaSenha = false;
+    if (error) { entrarErro = /same|different/i.test(error.message || '') ? 'A senha nova precisa ser diferente da atual.' : erroHumano(error); return render(); }
+    if (trocaObrigatoria) {
+      const r = await sb.rpc('senha_trocada');
+      if (r.error) { entrarErro = 'A senha nova foi salva, mas o painel não registrou a troca: ' + erroHumano(r.error); return render(); }
+    }
+    novaSenha = false; trocaObrigatoria = false;
     try { if (await confereAdmin()) { await carregar(); ADM_LOGADO = true; } } catch (e) { entrarErro = erroHumano(e); }
     toast('Senha nova salva.'); render();
   }
 
   async function sair() {
     await sb.auth.signOut();
-    admin = false; ADM_LOGADO = false;
+    admin = false; ADM_LOGADO = false; novaSenha = false; trocaObrigatoria = false;
     try { await carregar(); } catch (e) { }
     toast('Você saiu do painel.'); location.hash = '#/sala-de-torra'; render();
   }
@@ -463,9 +475,11 @@ window.Banco = (() => {
     const m = typeof marca === 'function' ? marca('var(--cafe)', 'var(--papel)') : '';
     const msg = (entrarErro ? `<div class="erro">${esc(entrarErro)}</div>` : '') + (entrarAviso ? `<p class="sub" style="margin:0;color:var(--oliva)">${esc(entrarAviso)}</p>` : '');
     if (novaSenha) return `<div class="entrar"><form onsubmit="event.preventDefault();Banco.trocarSenha(this)">${m}<h1>Senha nova</h1>
-      <p class="sub" style="margin:0">Escolha a senha nova do painel.</p>${msg}
+      <p class="sub" style="margin:0">${trocaObrigatoria ? 'Antes de entrar no painel, escolha uma senha só sua (pelo menos 8 caracteres).' : 'Escolha a senha nova do painel.'}</p>${msg}
       <label class="campo">Senha nova<input name="senha" type="password" minlength="8" required autocomplete="new-password"></label>
-      <button class="btn btn-cafe">Salvar senha</button></form></div>`;
+      <label class="campo">Repita a senha nova<input name="senha2" type="password" minlength="8" required autocomplete="new-password"></label>
+      <button class="btn btn-cafe">Salvar senha</button>
+      ${trocaObrigatoria ? '<button type="button" class="btn-txt" onclick="Banco.sair()">Sair</button>' : ''}</form></div>`;
     return `<div class="entrar"><form onsubmit="event.preventDefault();Banco.entrar(this)">${m}<h1>Painel do dono</h1>
       <p class="sub" style="margin:0">Acesso só para a equipe Benni.</p>${msg}
       <label class="campo">E-mail<input name="email" type="email" required autocomplete="username" value="${esc(entrarEmail)}"></label>
