@@ -4172,7 +4172,7 @@ let LOTE_ST='';
 function marcaTodos(ids,on){ids.forEach(id=>on?ETQ_SEL.add(id):ETQ_SEL.delete(id));atualizar()}
 function blocoLoteSt(ids){
   const peds=ids.map(id=>D.pedidos.find(p=>p.id===id)).filter(Boolean);
-  if(!LOTE_ST)return `<label class="muda-st lote"><select aria-label="Mudar situação dos pedidos selecionados" onchange="LOTE_ST=this.value;atualizar()"><option value="">Mudar situação…</option>${Object.entries(OPC_ST).map(([k,n])=>`<option value="${k}">${n.split(' (')[0]}</option>`).join('')}</select></label>`;
+  if(!LOTE_ST)return `<label class="muda-st lote"><select aria-label="Mudar situação dos pedidos selecionados" onchange="LOTE_ST=this.value;atualizar()"><option value="">Situação…</option>${Object.entries(OPC_ST).map(([k,n])=>`<option value="${k}">${n.split(' (')[0]}</option>`).join('')}</select></label>`;
   const mudam=peds.filter(p=>p.status!==LOTE_ST), semRas=LOTE_ST==='enviado'?mudam.filter(p=>!p.rastreio):[], vao=mudam.filter(p=>!semRas.includes(p));
   const nome=OPC_ST[LOTE_ST].split(' (')[0];
   const av=[peds.length-mudam.length?`${peds.length-mudam.length} já ${peds.length-mudam.length>1?'estão':'está'} nessa situação e ${peds.length-mudam.length>1?'ficam':'fica'} como ${peds.length-mudam.length>1?'estão':'está'}.`:'',
