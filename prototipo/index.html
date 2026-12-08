@@ -2767,26 +2767,39 @@ function cpfOk(cpf){const c=String(cpf||'').replace(/\D/g,'');if(c.length!==11||
 /* 08/12 (Edu): apaga CEP, endereço e frete escolhido (os dados da pessoa ficam) */
 function limpaEntrega(f){
   lerFormLoja(f);CAMPOS_END.forEach(k=>CHK.dados[k]='');
-  CHK.cep='';CHK.cepInvalido='';CHK.frete=null;CHK.opcoes=null;CHK.erroCep='';CHK.estimativa=false;CHK.opcionais=null;_viacep='';
+  CHK.cep='';CHK.cepInvalido='';CHK.cepOk='';CHK.cepFalhou='';CHK.cepConferindo='';CHK.frete=null;CHK.opcoes=null;CHK.erroCep='';CHK.estimativa=false;CHK.opcionais=null;_viacep='';
   atualizar();const c=document.querySelector('#form-loja [name="cep_ent"]');if(c)c.focus();
 }
 function lerFormLoja(f){if(!f)return;['nome','email','cpf','telefone','origem','origem_detalhe','uf','cidade','bairro','rua','numero','complemento'].forEach(n=>{if(f[n])CHK.dados[n]=f[n].value.trim()})}
 let _viacep='';
 /* 08/12 (Edu, pedido #1010): o cálculo do Melhor Envio aceita CEP que não existe (cota pela faixa),
-   mas a etiqueta é recusada depois. Agora o CEP é conferido nos Correios (ViaCEP): se ele responde que
-   o CEP não existe, a compra não segue. Falha de rede NÃO trava (melhor vender do que barrar à toa). */
+   mas a etiqueta é recusada depois. Por isso o CEP precisa ser CONFIRMADO para pagar (decisão do Edu):
+   ViaCEP e, se ele não responder, BrasilAPI. Sem confirmação, a compra não segue e aparece
+   "Conferir de novo". CHK.cepOk = CEP confirmado; CHK.cepInvalido = CEP que não existe;
+   CHK.cepFalhou = nenhuma base respondeu. */
 const cepInvalidoAgora=()=>!!CHK.cepInvalido&&CHK.cepInvalido===soDig(CHK.cep);
-function preencheCep(){
-  const n=String(CHK.cep||'').replace(/\D/g,'');if(n.length!==8||_viacep===n)return;_viacep=n;
-  const d=CHK.dados;
-  fetch(`https://viacep.com.br/ws/${n}/json/`).then(r=>r.json()).then(v=>{
-    const tela=()=>{if(location.hash.startsWith('#/checkout')&&CHK.etapa!=='pix')atualizar()};
-    if(v&&(v.erro===true||v.erro==='true')){CHK.cepInvalido=n;tela();return}
-    if(!v||!v.cep)return;
-    if(CHK.cepInvalido===n)CHK.cepInvalido='';
-    if(d.rua&&d.cidade)return tela();
-    if(!d.rua)d.rua=v.logradouro||'';if(!d.bairro)d.bairro=v.bairro||'';if(!d.cidade)d.cidade=v.localidade||'';if(!d.uf)d.uf=v.uf||'';
-    tela()}).catch(()=>{});
+const cepConfirmado=()=>!!CHK.cepOk&&CHK.cepOk===soDig(CHK.cep);
+const cepFalhouAgora=()=>!!CHK.cepFalhou&&CHK.cepFalhou===soDig(CHK.cep);
+const cepSoube=async n=>{ /* {ok:dados} | {nao:true} | null (ninguém respondeu) */
+  try{const r=await fetch(`https://viacep.com.br/ws/${n}/json/`,{signal:AbortSignal.timeout(6000)});const v=await r.json();
+    if(v&&(v.erro===true||v.erro==='true'))return{nao:true};if(v&&v.cep)return{ok:{rua:v.logradouro,bairro:v.bairro,cidade:v.localidade,uf:v.uf}}}catch(e){}
+  try{const r=await fetch(`https://brasilapi.com.br/api/cep/v1/${n}`,{signal:AbortSignal.timeout(6000)});
+    if(r.status===404)return{nao:true};const v=await r.json();if(v&&v.cep)return{ok:{rua:v.street,bairro:v.neighborhood,cidade:v.city,uf:v.state}}}catch(e){}
+  return null;
+};
+function preencheCep(denovo){
+  const n=String(CHK.cep||'').replace(/\D/g,'');if(n.length!==8||(_viacep===n&&!denovo))return;_viacep=n;
+  const d=CHK.dados;CHK.cepConferindo=n;CHK.cepFalhou='';
+  if(denovo)atualizar();
+  cepSoube(n).then(res=>{
+    if(soDig(CHK.cep)!==n)return;          /* a pessoa já trocou o CEP */
+    CHK.cepConferindo='';
+    if(!res)CHK.cepFalhou=n;
+    else if(res.nao){CHK.cepInvalido=n;CHK.cepOk=''}
+    else{CHK.cepOk=n;CHK.cepInvalido='';if(/CEP/.test(CHK.erro||''))CHK.erro='';const v=res.ok;
+      if(!(d.rua&&d.cidade)){if(!d.rua)d.rua=v.rua||'';if(!d.bairro)d.bairro=v.bairro||'';if(!d.cidade)d.cidade=v.cidade||'';if(!d.uf)d.uf=v.uf||''}}
+    if(location.hash.startsWith('#/checkout')&&CHK.etapa!=='pix')atualizar();
+  });
 }
 /* 01/12 (Edu): quem já comprou neste aparelho não digita tudo de novo nem responde "como conheceu" outra vez.
    Os dados ficam SÓ no aparelho. O servidor nunca devolve nome ou endereço por CPF ou e-mail:
@@ -2831,6 +2844,8 @@ function pgCheckoutLoja(){
       <div class="grade-campos"><label class="campo">CEP<input name="cep_ent" required inputmode="numeric" autocomplete="postal-code" placeholder="00000-000" value="${esc(CHK.cep)}" onchange="lerFormLoja(this.form);CHK.erro='';_viacep='';cotaLoja(this.value);preencheCep()"></label><label class="campo">Estado<select name="uf" required><option value="">UF</option>${UFS.map(u=>`<option ${u===d.uf?'selected':''}>${u}</option>`).join('')}</select></label>${campo('cidade','Cidade','required autocomplete="address-level2"')}${campo('bairro','Bairro','')}${campo('rua','Rua','required autocomplete="address-line1"','largo')}${campo('numero','Número','required')}${campo('complemento','Complemento','placeholder="Apto, bloco… (opcional)"')}</div>
       ${CHK.erroCep?`<div class="erro">${esc(CHK.erroCep)}</div>`:''}
       ${cepInvalidoAgora()?`<div class="erro">Os Correios não encontraram o CEP <b>${esc(fCep(CHK.cep))}</b>. Confira o número: com o CEP errado, a transportadora não consegue entregar.</div>`:''}
+      ${cepFalhouAgora()?`<div class="erro">Não conseguimos conferir o CEP <b>${esc(fCep(CHK.cep))}</b> agora. Para a entrega não dar problema, a compra só segue com o CEP conferido. <button type="button" class="btn-txt" onclick="preencheCep(true)">Conferir de novo</button></div>`:''}
+      ${CHK.cepConferindo&&CHK.cepConferindo===soDig(CHK.cep)?'<span class="sub" style="font-size:.86rem">Conferindo o CEP nos Correios…</span>':''}
       ${CHK.frete||CHK.cotando||(CHK.opcoes&&CHK.opcoes.length)?`<div class="ent-fretes"><span class="rot">Como você quer receber</span>${opcoesFreteHtml(true)}</div>`:`<span class="sub" style="font-size:.86rem">Digite o CEP para ver as opções de entrega.</span>`}
       <b style="color:var(--cafe)">Pagamento</b>
       <div class="pagto"><label><input type="radio" name="pag" value="pix" ${CHK.pagamento==='pix'?'checked':''} onchange="lerFormLoja(this.form);CHK.pagamento='pix';atualizar()"> Pix</label>${cartao?`<label><input type="radio" name="pag" value="cartao" ${CHK.pagamento==='cartao'?'checked':''} onchange="lerFormLoja(this.form);CHK.pagamento='cartao';atualizar()"> Cartão de crédito (até 3x)</label>`:''}</div>
@@ -2848,6 +2863,7 @@ async function fecharLoja(pag,cartao){
   if(CHK.enviando)return false;
   if(!CHK.frete){CHK.erro='Digite o CEP de entrega e escolha como quer receber antes de pagar.';atualizar();return false}
   if(cepInvalidoAgora()){CHK.erro='Os Correios não encontraram o CEP '+fCep(CHK.cep)+'. Confira o número antes de pagar.';atualizar();return false}
+  if(!cepConfirmado()){CHK.erro=CHK.cepConferindo?'Ainda estamos conferindo o CEP. Espere um instante e tente de novo.':'Não conseguimos conferir o CEP '+fCep(CHK.cep)+'. Clique em "Conferir de novo" e depois pague.';if(!CHK.cepConferindo&&!cepFalhouAgora())CHK.cepFalhou=soDig(CHK.cep);atualizar();return false}
   const f=document.getElementById('form-loja');if(f&&!f.reportValidity())return false;
   lerFormLoja(f);
   if(!cpfOk(d.cpf)){CHK.erro='Confira o CPF: os números digitados não formam um CPF válido.';atualizar();return false}
