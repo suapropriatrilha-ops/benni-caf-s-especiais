@@ -1456,7 +1456,7 @@ body:has(.m3-barra) .whats{bottom:92px}
   .pr-foto img{object-fit:contain}
 }
 @media (prefers-reduced-motion:reduce){.pr-pac,.pr-foto img{transition:none}.pr-painel.entra .pr-cab,.pr-painel.entra .pr-cafe{animation:none}}
-/* ===== 08/12 (Edu): página do café, versão nova (#/cafe-novo) ===== */
+/* ===== 08/12 (Edu): página do café, versão nova (aprovada, é a #/cafe) ===== */
 .pc2-topo{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:56px;padding-block:40px 64px}
 .pc2-galeria{position:sticky;top:94px;align-self:start}
 .pc2-moldura{position:relative;background:var(--pc);border:1px solid var(--tinta);aspect-ratio:1;display:flex;align-items:center;justify-content:center;overflow:hidden;box-shadow:0 26px 44px -34px rgba(30,24,16,.55)}
@@ -2420,42 +2420,7 @@ function pgCafes(){
   </div></section>`);
 }
 
-function pgCafe(id){
-  const c=cafeP(id);
-  if(!c||!c.ativo)return layoutSite('cafes',`<div class="wrap texto"><h1>Esse café não está à venda agora</h1><p>Ele pode ter saído de linha ou ainda não foi publicado.</p><a class="btn btn-cafe" href="#/cafes">Ver os cafés disponíveis</a></div>`);
-  const p=prodP(c.produtor)||{}, esg=c.estoque<=0;
-  return layoutSite('cafes',`<div class="wrap pg-cafe">
-    ${temFicha(c)?`<div class="galeria-wrap" data-v="foto"><div class="galeria">${saco(c)}${fichaCafe(c)}</div><div class="gal-tabs" role="group" aria-label="Ver"><button type="button" onclick="this.closest('.galeria-wrap').dataset.v='foto'">Embalagem</button><button type="button" onclick="this.closest('.galeria-wrap').dataset.v='ficha'">Descrição</button></div></div>`:`<div class="galeria">${saco(c)}</div>`}
-    <div>
-      <a class="voltar" href="#/cafes">← Todos os cafés</a>
-      <div style="margin-top:18px"><span class="rot">${(ehKit(c)?[ehDrip(c)?'Drip coffee':'Kit degustação']:['Nº '+numCafe(c),PERFIS[c.perfil]||'',c.regiao]).filter(Boolean).map(esc).join(' · ')}</span></div>
-      <h1>${esc(c.nome)}</h1>
-      <p class="sub" style="font-size:1.08rem;margin:0 0 14px">${esc(c.descricao)}</p>
-      <div class="notas">${c.notas.map(n=>`<span class="nota" style="font-size:.85rem;padding:5px 12px">${esc(n)}</span>`).join('')}</div>
-      <dl class="ficha">
-        ${[['Linha',PERFIS[c.perfil]],['Conteúdo',c.unidade],['Produtor',p.nome],['Fazenda',p.fazenda],['Altitude',c.altitude],['Variedade',c.variedade],['Processo',c.processo],['Torra',c.torra]].filter(x=>x[1]).map(([t,v])=>`<div><dt>${t}</dt><dd>${esc(v)}</dd></div>`).join('')}
-      </dl>
-      ${blocoApreciar(c)}
-      ${esg?`<div class="comprar" id="avise">
-        <div><b style="font-size:1.1rem;color:var(--cafe)">Esgotado por enquanto</b><p class="sub" style="margin:4px 0 0">Deixe seu e-mail e avisamos quando a próxima torra sair.</p></div>
-        <form class="linha-form" onsubmit="event.preventDefault();aviseMe('${c.id}',this.email.value)"><label class="campo"><span class="esc">E-mail</span><input name="email" type="email" required placeholder="seu@email.com"></label><button class="btn btn-cafe">Avise-me</button></form>
-      </div>`:`<div class="comprar">
-        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px"><span class="preco num" style="font-size:1.6rem">${fmt(precoDe(c,ESC.peso))}</span><span class="sub">${c.unidade||'pacote de '+(ESC.peso||PESO_INI)+' g'}${c.sca?` · ${c.sca} pontos`:''}</span></div>
-        ${temPesos(c)?blocoPesos(c,ESC.peso,'ESC.peso'):''}
-        ${ehDrip(c)?`<label class="campo">Qual sabor?<select onchange="ESC.sabor=this.value">${saboresDrip().map(x=>`<option ${ESC.sabor===x?'selected':''}>${esc(x)}</option>`).join('')}</select></label>`:''}
-        ${ehKit(c)?'':`<label class="campo">Como você quer o café?<select onchange="ESC.moagem=this.value">${MOAGENS.map(m=>`<option ${ESC.moagem===m?'selected':''}>${m}</option>`).join('')}</select></label>`}
-        <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
-          <div class="qtd"><button aria-label="Menos" onclick="ESC.qtd=Math.max(1,ESC.qtd-1);atualizar()">−</button><span class="num">${ESC.qtd}</span><button aria-label="Mais" onclick="ESC.qtd=Math.min(${c.estoque},ESC.qtd+1);atualizar()">+</button></div>
-          <button class="btn btn-cafe" style="flex:1" onclick="addCarrinho('${c.id}')">Comprar · ${fmt(precoDe(c,ESC.peso)*ESC.qtd)}</button>
-        </div>
-        ${ehKit(c)||!CLUBE_ON?'':`<button class="btn btn-oliva" onclick="CLUBE={plano:'sempre',qtd:1,cafeId:'${c.id}',moagem:ESC.moagem};ir('#/clube')">Assinar este café todo mês</button>`}
-        ${c.estoque<=5?`<span class="sub" style="font-size:.88rem">Últimos ${c.estoque} pacotes desta torra.</span>`:''}
-      </div>`}
-      ${!p.nome?'':`<div style="margin-top:26px" class="produtor" ><div class="quem">${avatar(p)}<div><h3>Quem plantou: ${esc(p.nome||'')}</h3><div class="onde">${esc(p.fazenda||'')} · ${esc(p.cidade||'')}</div></div></div><p class="sub">${esc(p.historia||'')}</p></div>`}
-    </div></div>`);
-}
-/* 01/12 (Edu): o que combina com o café e dicas para tomar. Some quando o produto não tem nada preenchido. */
-/* ===== 08/12 (Edu): página do café, versão nova (prévia em #/cafe-novo/<id>) =====
+/* ===== 08/12 (Edu): página do café, versão nova (aprovada e no lugar da antiga em 08/12) =====
    Mesmo formato (foto à esquerda, compra à direita), com a identidade da prateleira:
    etiqueta colorida da linha, barras de perfil à vista, faixa "Sobre este café",
    cafés da mesma linha e barra de compra que aparece quando a caixa sai da tela.
@@ -2482,9 +2447,9 @@ function pc2Pacote(c,l){
   const st=m3Status(c);
   return `<span class="pr-pac${st==='Em breve'?' dev':st?' esg':''}"><span class="pr-etq"><b>${prNum(c)}</b><small>${esc(l.nome)}</small></span><span class="pr-marca">${LOGO_SVG}</span>${st==='Esgotado'?'<span class="pr-esg">Esgotado</span>':''}</span>`;
 }
-function pgCafeNovo(id){
+function pgCafe(id){
   const c=cafeP(id);
-  if(!c||!c.ativo)return pgCafe(id);
+  if(!c||!c.ativo)return layoutSite('cafes',`<div class="wrap texto"><h1>Esse café não está à venda agora</h1><p>Ele pode ter saído de linha ou ainda não foi publicado.</p><a class="btn btn-cafe" href="#/cafes">Ver os cafés disponíveis</a></div>`);
   const l=LINHAS.find(x=>x.id===c.perfil), kit=ehKit(c), esg=c.estoque<=0;
   const etq=l?PR_ETQ[l.id]:'#C9A46A', fundo=l?prPainelCor(l.id):'#FBF8F1';
   const ap=c.apresentacao||apresentacaoDaLinha(c)||{}, fd=fichaDe(c), pf=fd&&fd.f.perfil;
@@ -2529,7 +2494,7 @@ function pgCafeNovo(id){
   ${sobre.length?`<section class="pc2-sobre"><div class="wrap"><h2 class="pc2-tit">Sobre este café</h2><div class="pc2-cols n${sobre.length}">${sobre.join('')}</div></div></section>`:''}
   ${p.nome?`<div class="wrap"><div class="produtor pc2-produtor"><div class="quem">${avatar(p)}<div><h3>Quem plantou: ${esc(p.nome||'')}</h3><div class="onde">${esc(p.fazenda||'')} · ${esc(p.cidade||'')}</div></div></div><p class="sub">${esc(p.historia||'')}</p></div></div>`:''}
   ${vizinhos.length?`<section class="wrap pc2-mesma"><div class="pc2-mesma-cab"><h2 class="pc2-tit">Da mesma linha</h2><p class="sub">${esc(PR_TXT[l.id]||l.resumo||'')}</p></div>
-    <div class="pc2-viz">${vizinhos.map(x=>{const a=x.apresentacao||apresentacaoDaLinha(x)||{},st=m3Status(x);return `<a class="pc2-vcard" href="#/cafe-novo/${x.id}"><span class="pr-pacs">${pc2Pacote(x,l)}</span><span class="pr-tabua"></span><b>${esc(x.nome)}</b>${st!=='Em breve'&&a.tag?`<span class="sub">${esc(a.tag)}</span>`:''}<span class="pc2-link">${st==='Em breve'?'Saber mais':st?'Ver e pedir aviso':'Ver este café'} →</span></a>`}).join('')}</div></section>`:''}
+    <div class="pc2-viz">${vizinhos.map(x=>{const a=x.apresentacao||apresentacaoDaLinha(x)||{},st=m3Status(x);return `<a class="pc2-vcard" href="#/cafe/${x.id}"><span class="pr-pacs">${pc2Pacote(x,l)}</span><span class="pr-tabua"></span><b>${esc(x.nome)}</b>${st!=='Em breve'&&a.tag?`<span class="sub">${esc(a.tag)}</span>`:''}<span class="pc2-link">${st==='Em breve'?'Saber mais':st?'Ver e pedir aviso':'Ver este café'} →</span></a>`}).join('')}</div></section>`:''}
   <section class="wrap pc2-quiz"><div><h2>Ainda em dúvida?</h2><p>Responda umas perguntas rápidas e a gente indica o café com a sua cara.</p></div><a class="btn btn-cafe" href="#/quiz">Fazer o quiz do café</a></section>
   ${esg?'':`<div class="pc2-barra" id="pc2-barra" aria-hidden="true"><div class="wrap"><span class="pc2-barra-nome">${l?`<i></i>`:''}<b>${esc(c.nome)}</b><span class="num">${fmt(precoDe(c,ESC.peso))} · ${ESC.peso||PESO_INI} g</span></span><button class="btn btn-cafe" tabindex="-1" onclick="document.getElementById('pc2-compra').scrollIntoView({behavior:'smooth',block:'center'})">Comprar</button></div></div>`}
 </div>`);
@@ -2541,14 +2506,6 @@ function pc2Depois(){
   const cx=document.getElementById('pc2-compra'), b=document.getElementById('pc2-barra');if(!cx||!b)return;
   pc2Obs=new IntersectionObserver(([e])=>{const on=!e.isIntersecting&&e.boundingClientRect.top<0;b.classList.toggle('on',on);b.setAttribute('aria-hidden',String(!on));b.querySelector('button').tabIndex=on?0:-1});
   pc2Obs.observe(cx);
-}
-function blocoApreciar(c){
-  const h=c.harmoniza||{}, co=(h.combina||[]).filter(Boolean), di=(h.dicas||[]).filter(Boolean);
-  if(!co.length&&!di.length)return '';
-  return `<section class="apreciar${co.length&&di.length?'':' so-um'}" aria-label="Para apreciar">
-    ${co.length?`<div class="combina"><h2>Combina com</h2><ul>${co.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>`:''}
-    ${di.length?`<div class="dicas"><h2>Dicas para apreciar</h2><ul>${di.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>`:''}
-  </section>`;
 }
 function addCarrinho(id){
   const c=cafeP(id);if(ehDrip(c))ESC.moagem='Sabor '+(ESC.sabor||saboresDrip()[0]||'');else if(ehKit(c))ESC.moagem='Sachês prontos';
@@ -4807,7 +4764,7 @@ function render(){
   else if(a==='conta')h=pgConta();
   else if(a==='cafes')h=pgCafes();
   else if(a==='cafe')h=pgCafe(partes[1]);
-  else if(a==='cafe-novo')h=pgCafeNovo(partes[1]); /* 08/12: prévia da página nova do café */
+  else if(a==='cafe-novo')h=pgCafe(partes[1]); /* 08/12: endereço da prévia continua abrindo o café */
   else if(a==='quiz')h=pgQuiz();
   else if(a==='clube'||a==='assinar')h=CLUBE_ON?(a==='clube'?pgClube():pgAssinar()):pgCafes();
   else if(a==='carrinho')h=pgCarrinho();
