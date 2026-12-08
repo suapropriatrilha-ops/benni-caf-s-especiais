@@ -457,6 +457,7 @@ label.campo{display:flex;flex-direction:column;gap:6px;font-family:var(--f-mono)
 .notas{display:flex;gap:6px;flex-wrap:wrap}
 .nota{font-family:var(--f-mono);font-size:.68rem;letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--linha);color:var(--suave);padding:3px 8px;border-radius:0}
 .selo{position:absolute;top:12px;left:12px;font-family:var(--f-mono);font-size:.66rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;padding:4px 9px}
+.selo.esgotado.dev,.m2-esg.dev,.pc2-esg.dev{background:var(--papel);color:var(--tinta);outline:2px dashed rgba(31,36,32,.55);outline-offset:-2px}
 .selo.esgotado{background:var(--oliva);color:var(--papel);top:auto;bottom:14px;left:50%;transform:translateX(-50%) rotate(-4deg);font-size:.72rem;padding:6px 12px;outline:1px solid var(--oliva);outline-offset:2px}
 .selo.perfil{left:auto;right:12px;color:var(--tinta);padding:0;letter-spacing:.14em}
 
@@ -1973,14 +1974,14 @@ function gradeLinhas(lista){
    +(()=>{const resto=lista.filter(c=>!LINHAS.some(l=>l.id===c.perfil));return resto.length?`<div class="grupo-linha" style="--c:#C9A46A"><div class="gl-cab"><span class="gl-nums">Drip coffee</span><h3>Drip e kit</h3><span class="gl-res">Para provar ou presentear</span></div><div class="cartoes kits">${resto.map(cartaoCafe).join('')}</div></div>`:''})();
 }
 function cartaoCafe(c){
-  const esg=c.estoque<=0;
+  const esg=c.estoque<=0, dev=m3Status(c)==='Em breve'; /* 08/12 (Edu): em desenvolvimento não é esgotado */
   return `<a class="cartao" href="#/cafe/${c.id}">
-    <div class="vitrine${temFicha(c)?' com-ficha':''}">${fichaCafe(c)}${saco(c)}${esg?'<span class="selo esgotado">Esgotado</span>':''}${c.foto?'':`<span class="selo perfil">Nº ${numCafe(c)} · ${PERFIS[c.perfil]}</span>`}</div>
+    <div class="vitrine${temFicha(c)?' com-ficha':''}">${fichaCafe(c)}${saco(c)}${dev?'<span class="selo esgotado dev">Em desenvolvimento</span>':esg?'<span class="selo esgotado">Esgotado</span>':''}${c.foto?'':`<span class="selo perfil">Nº ${numCafe(c)} · ${PERFIS[c.perfil]}</span>`}</div>
     <div class="corpo">
       <h3>${esc(c.nome)}</h3>
       <div class="origem">${[prodP(c.produtor)?.fazenda,c.regiao].filter(Boolean).map(esc).join(' · ')}</div>
       <div class="notas">${c.notas.map(n=>`<span class="nota">${esc(n)}</span>`).join('')}</div>
-      <div class="rodape"><span class="preco num">${fmt(c.preco)} <small>${ehDrip(c)?'o sachê':ehKit(c)?'9 sachês':'250 g'+(temPesos(c)?' · de '+PESOS[0]+' a '+PESOS[PESOS.length-1]+' g':'')}</small></span><span class="btn btn-cafe btn-pq">${esg?'Avise-me':'Ver café'}</span></div>
+      <div class="rodape"><span class="preco num">${fmt(c.preco)} <small>${ehDrip(c)?'o sachê':ehKit(c)?'9 sachês':'250 g'+(temPesos(c)?' · de '+PESOS[0]+' a '+PESOS[PESOS.length-1]+' g':'')}</small></span><span class="btn btn-cafe btn-pq">${dev?'Saber mais':esg?'Avise-me':'Ver café'}</span></div>
     </div></a>`;
 }
 
@@ -2042,7 +2043,7 @@ function m2Pts(c,cls=''){return c.sca?`<span class="m2-pts ${cls}"><b>${c.sca}</
 function m2Card(c){
   const l=LINHAS.find(x=>x.id===c.perfil)||{cor:'#C9A46A'}, esg=c.estoque<=0;
   return `<article class="m2-card${esg?' esg':''}" style="${varsLinha(l)}">
-    <a class="m2-img" href="#/cafe/${c.id}"><img src="${c.foto}" alt="${esc(c.nome)}" loading="lazy">${m2Pts(c)}${esg?'<span class="m2-esg">Esgotado</span>':''}<span class="m2-faixa"></span></a>
+    <a class="m2-img" href="#/cafe/${c.id}"><img src="${c.foto}" alt="${esc(c.nome)}" loading="lazy">${m2Pts(c)}${esg?`<span class="m2-esg${m3Status(c)==='Em breve'?' dev':''}">${m3Status(c)==='Em breve'?'Em desenvolvimento':'Esgotado'}</span>`:''}<span class="m2-faixa"></span></a>
     <div class="m2-c"><h3>${esc(c.nome)}</h3><div class="m2-n">${esc(c.notas.join(' · '))}${c.regiao?`<br>${esc(c.regiao)}`:''}</div>
       <div class="m2-pe"><span class="m2-preco num">${fmt(c.preco)}</span>${esg?`<a class="btn btn-linha btn-pq" style="color:var(--cafe)" href="#/cafe/${c.id}">Avise-me</a>`:`<button class="btn btn-cafe btn-pq" onclick="addCarrinho('${c.id}')">Comprar</button>`}</div></div>
   </article>`;
@@ -2430,7 +2431,7 @@ function pgCafes(){
    Só usa o que o painel já guarda; seção sem dado não aparece. */
 function blocoCompra(c){
   if(c.estoque<=0)return `<div class="comprar" id="avise">
-        <div><b style="font-size:1.1rem;color:var(--cafe)">Esgotado por enquanto</b><p class="sub" style="margin:4px 0 0">Deixe seu e-mail e avisamos quando a próxima torra sair.</p></div>
+        ${m3Status(c)==='Em breve'?'<div><b style="font-size:1.1rem;color:var(--cafe)">Em desenvolvimento</b><p class="sub" style="margin:4px 0 0">Este café ainda está sendo criado. Deixe seu e-mail e avisamos quando ele chegar.</p></div>':'<div><b style="font-size:1.1rem;color:var(--cafe)">Esgotado por enquanto</b><p class="sub" style="margin:4px 0 0">Deixe seu e-mail e avisamos quando a próxima torra sair.</p></div>'}
         <form class="linha-form" onsubmit="event.preventDefault();aviseMe('${c.id}',this.email.value)"><label class="campo"><span class="esc">E-mail</span><input name="email" type="email" required placeholder="seu@email.com"></label><button class="btn btn-cafe">Avise-me</button></form>
       </div>`;
   return `<div class="comprar">
@@ -2475,7 +2476,7 @@ function pgCafe(id){
         ${l?`<span class="pc2-selo" aria-hidden="true"><b>${num}</b><small>${esc(l.nome)}</small></span>`:''}
         <div class="pc2-vista pc2-vfoto">${saco(c)}</div>
         ${fd?`<div class="pc2-vista pc2-vficha">${fichaCafe(c)}</div>`:''}
-        ${esg?'<span class="pc2-esg">Esgotado</span>':''}
+        ${esg?`<span class="pc2-esg${m3Status(c)==='Em breve'?' dev':''}">${m3Status(c)==='Em breve'?'Em desenvolvimento':'Esgotado'}</span>`:''}
       </div>
       ${fd?`<div class="pc2-miniaturas" role="group" aria-label="Ver">
         <button type="button" onclick="this.closest('.pc2-galeria').dataset.v='foto'"><span class="pc2-mini">${saco(c)}</span>Embalagem</button>
@@ -3672,7 +3673,7 @@ function admInicio(){
   const aguard=D.pedidos.filter(p=>p.status==='pago'||p.status==='moendo');
   const al=[];
   (D.alertasPagamento||[]).forEach(a=>al.push(['verm',`Pagamento${a.pedidoId?' do pedido #'+a.pedidoId:''} precisa de atenção`,a.problema,'#/sala-de-torra/pedidos','Ver pedidos']));
-  D.cafes.filter(c=>c.ativo&&c.estoque<=0).forEach(c=>al.push(['verm',`${c.nome} está esgotado`,`${D.aviseMe.filter(x=>x.cafeId===c.id).length} pessoas pediram aviso quando voltar.`,`#/sala-de-torra/cafe/${c.id}`,'Repor estoque']));
+  D.cafes.filter(c=>c.ativo&&c.estoque<=0&&m3Status(c)!=='Em breve').forEach(c=>al.push(['verm',`${c.nome} está esgotado`,`${D.aviseMe.filter(x=>x.cafeId===c.id).length} pessoas pediram aviso quando voltar.`,`#/sala-de-torra/cafe/${c.id}`,'Repor estoque']));
   D.cafes.filter(c=>c.ativo&&c.estoque>0&&c.estoque<=5).forEach(c=>al.push(['amar',`Estoque baixo: ${c.nome}`,`Restam ${c.estoque} pacotes.`,`#/sala-de-torra/cafe/${c.id}`,'Ajustar']));
   D.assinaturas.filter(a=>a.situacao==='pendente').forEach(a=>al.push(['verm',`Cartão recusado: ${cliP(a.clienteId).nome}`,'O cliente já recebeu e-mail para atualizar o cartão.','#/sala-de-torra/assinantes','Ver assinante']));
   const prox=D.assinaturas.filter(a=>a.situacao==='ativa'&&a.proxima&&diasAte(a.proxima)>=0&&diasAte(a.proxima)<=3);
@@ -4734,7 +4735,7 @@ function admInstagram(){
       <span class="btn btn-linha btn-pq subir" style="color:var(--cafe);margin-top:12px">Simular post novo (escolher foto)<input type="file" accept="image/*" onchange="lerFoto(this,u=>{D.instagram.posts.unshift({id:Banco.novoId('ig'),img:u,legenda:'Post novo da Benni.',curtidas:0,comentarios:0,data:new Date().toISOString(),noSite:true,cafeId:''});if(salvar()){toast('Post novo chegou e já aparece no site.');atualizar()}})"></span></section>`;
   if(IG_ABA==='loja')corpo=`<section class="painel"><h2>Cafés no catálogo do Instagram</h2><p class="sub" style="margin:-4px 0 14px">Com a Loja do Instagram, cada café vira uma etiqueta com preço nos posts. Quem toca vai direto para a página do café no site. Preço e estoque saem daqui do painel.</p>
       <div class="rola"><table class="tab"><thead><tr><th>Café</th><th>Preço</th><th>No Instagram aparece como</th><th>No catálogo</th><th></th></tr></thead><tbody>
-      ${D.cafes.map(c=>{const on=!!I.catalogo[c.id],disp=!c.ativo?['fora do site','cinza']:c.estoque<=0?['esgotado','alerta']:['à venda','ok'];return `<tr><td><div class="cafe-mini">${saco(c)}<b>${esc(c.nome)}</b></div></td><td class="num">${fmt(c.preco)}</td><td>${on?`<span class="st ${disp[1]}">${disp[0]}</span>`:'<span class="mini">não aparece</span>'}</td><td><label class="chk"><input type="checkbox" ${on?'checked':''} onchange="D.instagram.catalogo['${c.id}']=this.checked;salvar();toast(cafeP('${c.id}').nome+(this.checked?' entrou no catálogo do Instagram.':' saiu do catálogo.'));atualizar()"> ${on?'sim':'não'}</label></td><td><button class="btn-txt" onclick="copiaLink('${c.id}')">Copiar link</button></td></tr>`}).join('')}
+      ${D.cafes.map(c=>{const on=!!I.catalogo[c.id],disp=!c.ativo?['fora do site','cinza']:c.estoque<=0?(m3Status(c)==='Em breve'?['em desenvolvimento','cinza']:['esgotado','alerta']):['à venda','ok'];return `<tr><td><div class="cafe-mini">${saco(c)}<b>${esc(c.nome)}</b></div></td><td class="num">${fmt(c.preco)}</td><td>${on?`<span class="st ${disp[1]}">${disp[0]}</span>`:'<span class="mini">não aparece</span>'}</td><td><label class="chk"><input type="checkbox" ${on?'checked':''} onchange="D.instagram.catalogo['${c.id}']=this.checked;salvar();toast(cafeP('${c.id}').nome+(this.checked?' entrou no catálogo do Instagram.':' saiu do catálogo.'));atualizar()"> ${on?'sim':'não'}</label></td><td><button class="btn-txt" onclick="copiaLink('${c.id}')">Copiar link</button></td></tr>`}).join('')}
       </tbody></table></div><p class="sub" style="margin:14px 0 0;font-size:.9rem">Última sincronização: ${new Date(I.ultimaSinc).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}. <button class="btn-txt" onclick="D.instagram.ultimaSinc=new Date().toISOString();salvar();toast('Catálogo enviado para o Instagram.');atualizar()">Sincronizar agora</button></p></section>`;
   if(IG_ABA==='clientes')corpo=`<section class="painel"><h2>Clientes que vieram do Instagram</h2>${cliIg.length?`<div class="rola"><table class="tab"><thead><tr><th>Cliente</th><th>@</th><th>Compras</th><th>Total gasto</th></tr></thead><tbody>${cliIg.map(c=>({c,...resumoCli(c)})).sort((a,b)=>b.total-a.total).map(({c,n,total})=>`<tr class="clicavel" onclick="ir('#/sala-de-torra/cliente/${c.id}')"><td><b>${esc(c.nome)}</b><div class="mini">${esc(c.cidade||'')}</div></td><td>${esc(c.instagram||'—')}</td><td class="num">${n}</td><td class="num"><b>${fmt(total)}</b></td></tr>`).join('')}</tbody></table></div>`:'<p class="sub" style="margin:0">Nenhum cliente marcado como vindo do Instagram ainda. Marque no cadastro do cliente.</p>'}
       <p class="sub" style="margin:14px 0 0;font-size:.9rem">Conta como "veio do Instagram" o cliente marcado assim no cadastro e toda venda lançada com o canal Instagram.</p></section>`;
