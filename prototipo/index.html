@@ -795,6 +795,9 @@ label.campo{display:flex;flex-direction:column;gap:6px;font-family:var(--f-mono)
 .ped-tl time{font-family:var(--f-mono);font-size:.76rem;color:var(--suave);padding-top:2px}
 @media (max-width:1000px){.ped-det{grid-template-columns:1fr}.ped-det-lado{position:static}}
 .ped-adm .acao{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:12px 18px;background:rgba(233,224,206,.45);border-top:1px solid var(--linha)}
+.ped-adm .acao-st{background:transparent;padding-block:8px;font-size:.86rem}.muda-st{display:flex;align-items:center;gap:8px;color:var(--cafe);font-family:var(--f-mono);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase}
+.muda-st select{font:inherit;font-family:var(--f-corpo,inherit);text-transform:none;letter-spacing:0;font-size:.86rem;padding:6px 8px;border:1px solid var(--linha);background:#fff;color:var(--tinta)}
+.muda-st.on{flex-wrap:wrap;text-transform:none;letter-spacing:0;font-family:inherit;font-size:.9rem;color:var(--tinta);width:100%}.muda-st .muda-av{flex-basis:100%;font-size:.84rem}
 .ped-adm .acao input{border:1px solid var(--tinta);background:#fff;padding:8px 12px;font-size:.88rem;min-width:200px;flex:1;max-width:280px}
 /* etiqueta do Melhor Envio (03/12) */
 .conta .etapas{list-style:none;display:flex;margin:10px 0 0;padding:0;font-size:.82rem;counter-reset:etapa}
@@ -3825,7 +3828,7 @@ function cardPedAdm(p){
     <ul class="ped-itens">${p.itens.map(i=>`<li><span class="q">${i.qtd}×</span><span>${esc(cafeP(i.cafeId)?.nome||'')} <span class="det">${esc(rotIt(i))}</span>${i.moidoEm&&['pago','moendo'].includes(p.status)?` <span class="ja-moido">${soGrao(i)?'separado':'moído'}</span>`:''}</span></li>`).join('')}</ul>
     <div class="ped-meta"><span>${fData(p.data)}</span><span>${origem}</span>${p.cupom?`<span>Cupom ${esc(p.cupom)}</span>`:''}${p.frete===0&&p.origem!=='clube'?`<span class="grat">Frete grátis${p.entrega&&p.entrega.servico&&(p.entrega.servico.em_maos||p.entrega.servico.id==='gratis')?' · em mãos':''}</span>`:p.frete>0?`<span>Frete ${fmt(p.frete)}</span>`:''}<a class="ver-ped" href="#/sala-de-torra/pedido/${p.id}">Ver detalhes</a><b class="total num">${fmt(p.total)}</b></div>
     ${etqLigada()?`<div class="etq" id="etq-${p.id}">${blocoEtiqueta(p)}</div>`:''}
-    ${acao?`<div class="acao">${acao}</div>`:''}</article>`;
+    ${acao?`<div class="acao">${acao}</div>`:''}<div class="acao acao-st">${blocoMudaSt(p)}</div></article>`;
 }
 
 /* ---------------- página do pedido (03/12, Edu) ----------------
@@ -4134,11 +4137,34 @@ function admEnvios(){
       ${ag?ag.carregando?'<p class="sub">Buscando…</p>':ag.ok?(ag.lista.length?`<ul style="margin:12px 0 0;padding-left:18px">${ag.lista.slice(0,20).map(a=>`<li><b>${esc(a.nome)}</b> · ${esc(a.endereco)}${a.cidade?' · '+esc(a.cidade):''}</li>`).join('')}</ul>`:'<p class="sub">Nenhuma agência dessa transportadora na cidade da loja.</p>'):`<p class="sub">${esc(ag.erro)}</p>`:''}
     </section></div>`);
 }
-async function pedAcao(id,novo){
+/* 08/12 (Edu): mudar a situação à mão, de qualquer uma para qualquer outra (menos voltar a
+   "aguardando", que o servidor cancela sozinho em 30 min). Sempre com confirmação na linha.
+   O servidor (mudar_status_pedido) acerta o estoque: pago/moendo/enviado/entregue baixa uma vez só,
+   cancelado devolve. */
+let MUDA_ST={};
+const OPC_ST={pago:'Pago (recebi o pagamento)',moendo:'Em separação (moendo ou separando)',enviado:'Enviado',entregue:'Entregue',cancelado:'Cancelado'};
+function blocoMudaSt(p){
+  const alvo=MUDA_ST[p.id];
+  if(!alvo||alvo===p.status)return `<label class="muda-st">Mudar situação <select aria-label="Mudar situação do pedido #${p.id}" onchange="MUDA_ST[${p.id}]=this.value;atualizar()"><option value="">Escolha…</option>${Object.entries(OPC_ST).filter(([k])=>k!==p.status).map(([k,n])=>`<option value="${k}">${n}</option>`).join('')}</select></label>`;
+  const precisaRas=alvo==='enviado'&&!p.rastreio, etq=p.envio&&['carrinho','paga','gerada'].includes(p.envio.status);
+  const aviso=alvo==='pago'&&['aguardando','cancelado'].includes(p.status)?'Confirme só se o dinheiro já entrou. O estoque baixa e o cliente recebe o e-mail de pagamento confirmado.'
+    :alvo==='cancelado'?`O estoque volta.${etq?' A etiqueta do Melhor Envio não é cancelada por aqui: use "Cancelar" no bloco da etiqueta.':''}`
+    :alvo==='enviado'?'O cliente recebe o e-mail com o rastreio.':'';
+  return `<div class="muda-st on"><span>Mudar de <b>${ST_PED[p.status][0]}</b> para <b>${esc(OPC_ST[alvo].split(' (')[0])}</b>?</span>${precisaRas?`<input id="rasm-${p.id}" placeholder="Código de rastreio" aria-label="Código de rastreio">`:''}<button class="btn btn-cafe btn-pq" onclick="mudaSt(${p.id})">Confirmar</button><button class="btn-txt" onclick="delete MUDA_ST[${p.id}];atualizar()">Voltar</button>${aviso?`<span class="sub muda-av">${aviso}</span>`:''}</div>`;
+}
+async function mudaSt(id){
+  const alvo=MUDA_ST[id];if(!alvo)return;
+  const ras=(document.getElementById('rasm-'+id)?.value||'').trim();
+  if(alvo==='enviado'&&!ras&&!D.pedidos.find(x=>x.id===id)?.rastreio){toast('Informe o código de rastreio para marcar como enviado.');document.getElementById('rasm-'+id)?.focus();return}
+  delete MUDA_ST[id];
+  await pedAcao(id,alvo,ras);
+  atualizar();
+}
+async function pedAcao(id,novo,rasDado){
   if(ehExemplo(pedidosTela()))return toast('Este é um pedido de exemplo. Os botões passam a valer quando a compra pelo site for ligada.');
   const p=D.pedidos.find(x=>x.id===id),c=cliP(p.clienteId)||{};
   let ras=null;
-  if(novo==='enviado'){ras=($('#ras-'+id)?.value||'').trim();if(!ras){toast('Informe o código de rastreio antes de marcar como enviado.');$('#ras-'+id)?.focus();return}}
+  if(novo==='enviado'){ras=(rasDado||$('#ras-'+id)?.value||p.rastreio||'').trim();if(!ras){toast('Informe o código de rastreio antes de marcar como enviado.');$('#ras-'+id)?.focus();return}}
   if(Banco.ligado()){
     /* no banco, a função do servidor muda a situação e acerta o estoque numa tacada só */
     if(!await Banco.acao('mudar_status_pedido',{p_id:id,p_status:novo,p_rastreio:ras}))return;
