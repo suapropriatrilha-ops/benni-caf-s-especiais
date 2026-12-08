@@ -93,13 +93,13 @@ console.log('Dono:');
 const D = (sql) => como('authenticated', UID_DONO, () => q(sql));
 await espera('sou_admin() = true', () => D('select sou_admin() v'), r => r[0].v === true || JSON.stringify(r));
 await espera('vê o avise-me', () => D('select count(*)::int n from avise_me'), r => r[0].n === 1 || JSON.stringify(r));
-await espera('lança torra: +10 do Nº 4', async () => { await D(`insert into estoque_movimentos (cafe_id,qtd,motivo,ref) values ('n4',10,'Torra','Lote 1')`); return D(`select estoque from cafes where id='n4'`); }, r => r[0].estoque === 10 || JSON.stringify(r));
-await esperaErro('não muda o estoque direto', () => D(`update cafes set estoque=99 where id='n4'`), 'Estoque › Entrada ou Ajuste');
+await espera('lança torra: +2,5 kg do Nº 4 (estoque em gramas)', async () => { await D(`insert into estoque_movimentos (cafe_id,qtd,motivo,ref) values ('n4',2500,'Torra','Lote 1')`); return D(`select estoque from cafes where id='n4'`); }, r => r[0].estoque === 2500 || JSON.stringify(r));
+await esperaErro('não muda o estoque direto', () => D(`update cafes set estoque=99 where id='n4'`), 'Entrada ou Ajuste');
 await espera('edita o preço normalmente', () => D(`update cafes set descricao=descricao||'' where id='n4' returning id`), r => r.length === 1 || JSON.stringify(r));
 let venda;
-await espera('venda na feira: 3 × Nº 4 = R$ 159,99 com preço do servidor', async () => { venda = (await D(`select registrar_venda('feira','[{"cafe_id":"n4","qtd":2},{"cafe_id":"n4","qtd":1}]','Dinheiro') id`))[0].id; return D(`select l.valor, c.estoque from lancamentos l, cafes c where l.id='${venda}' and c.id='n4'`); }, r => (r[0].valor === '159.99' && r[0].estoque === 7) || JSON.stringify(r));
-await esperaErro('venda sem saldo é barrada com o motivo', () => D(`select registrar_venda('feira','[{"cafe_id":"n4","qtd":50}]','Pix')`), 'tem só 7 pacote');
-await espera('apagar a venda devolve os 3 pacotes', async () => { await D(`select apagar_lancamento('${venda}')`); return D(`select estoque from cafes where id='n4'`); }, r => r[0].estoque === 10 || JSON.stringify(r));
+await espera('venda na feira: 3 × Nº 4 250 g = R$ 159,99 e baixa 750 g', async () => { venda = (await D(`select registrar_venda('feira','[{"cafe_id":"n4","qtd":2},{"cafe_id":"n4","qtd":1}]','Dinheiro') id`))[0].id; return D(`select l.valor, c.estoque from lancamentos l, cafes c where l.id='${venda}' and c.id='n4'`); }, r => (r[0].valor === '159.99' && r[0].estoque === 1750) || JSON.stringify(r));
+await esperaErro('venda sem saldo é barrada com o motivo', () => D(`select registrar_venda('feira','[{"cafe_id":"n4","qtd":50}]','Pix')`), 'tem só 1,75 kg');
+await espera('apagar a venda devolve os 750 g', async () => { await D(`select apagar_lancamento('${venda}')`); return D(`select estoque from cafes where id='n4'`); }, r => r[0].estoque === 2500 || JSON.stringify(r));
 let ped;
 await espera('cria cliente e pedido (2 × Nº 4) aguardando', async () => {
   const c = (await D(`insert into clientes (nome,email) values ('Ana','ana@x.com') returning id`))[0].id;
@@ -107,20 +107,25 @@ await espera('cria cliente e pedido (2 × Nº 4) aguardando', async () => {
   await D(`insert into pedido_itens (pedido_id,cafe_id,qtd,peso,moagem,preco_unit) values (${ped},'n4',2,250,'Moído',53.33)`);
   return [{ ped }];
 }, r => r[0].ped === 1001 || JSON.stringify(r));
-await espera('marcar pago baixa 2 do estoque', async () => { await D(`select mudar_status_pedido(${ped},'pago')`); return D(`select estoque from cafes where id='n4'`); }, r => r[0].estoque === 8 || JSON.stringify(r));
+await espera('marcar pago baixa 2 × 250 g', async () => { await D(`select mudar_status_pedido(${ped},'pago')`); return D(`select estoque from cafes where id='n4'`); }, r => r[0].estoque === 2000 || JSON.stringify(r));
 await esperaErro('"torrando" não existe mais', () => D(`select mudar_status_pedido(${ped},'torrando')`), 'Situação desconhecida');
-await espera('moendo não baixa de novo', async () => { await D(`select mudar_status_pedido(${ped},'moendo')`); return D(`select estoque from cafes where id='n4'`); }, r => r[0].estoque === 8 || JSON.stringify(r));
+await espera('moendo não baixa de novo', async () => { await D(`select mudar_status_pedido(${ped},'moendo')`); return D(`select estoque from cafes where id='n4'`); }, r => r[0].estoque === 2000 || JSON.stringify(r));
 await esperaErro('enviado sem rastreio é barrado', () => D(`select mudar_status_pedido(${ped},'enviado')`), 'rastreio');
 await espera('enviado com rastreio grava em maiúsculas', async () => { await D(`select mudar_status_pedido(${ped},'enviado','qb123br')`); return D(`select rastreio, pago_em is not null p from pedidos where id=${ped}`); }, r => (r[0].rastreio === 'QB123BR' && r[0].p) || JSON.stringify(r));
-await espera('cancelar devolve os 2', async () => { await D(`select mudar_status_pedido(${ped},'cancelado')`); return D(`select estoque from cafes where id='n4'`); }, r => r[0].estoque === 10 || JSON.stringify(r));
-await espera('cancelar de novo não devolve em dobro', async () => { await D(`select mudar_status_pedido(${ped},'cancelado')`); return D(`select estoque from cafes where id='n4'`); }, r => r[0].estoque === 10 || JSON.stringify(r));
-await espera('ajuste "agora são 4" gera movimento de -6', async () => { await D(`select ajustar_estoque('n4',4,'contagem')`); return D(`select estoque, (select qtd from estoque_movimentos where motivo='Ajuste' order by id desc limit 1) q from cafes where id='n4'`); }, r => (r[0].estoque === 4 && r[0].q === -6) || JSON.stringify(r));
+await espera('cancelar devolve os 500 g', async () => { await D(`select mudar_status_pedido(${ped},'cancelado')`); return D(`select estoque from cafes where id='n4'`); }, r => r[0].estoque === 2500 || JSON.stringify(r));
+await espera('cancelar de novo não devolve em dobro', async () => { await D(`select mudar_status_pedido(${ped},'cancelado')`); return D(`select estoque from cafes where id='n4'`); }, r => r[0].estoque === 2500 || JSON.stringify(r));
+await espera('ajuste "agora é 1 kg" gera movimento de -1500 g', async () => { await D(`select ajustar_estoque('n4',1000,'contagem')`); return D(`select estoque, (select qtd from estoque_movimentos where motivo='Ajuste' order by id desc limit 1) q from cafes where id='n4'`); }, r => (r[0].estoque === 1000 && r[0].q === -1500) || JSON.stringify(r));
 await esperaErro('movimento não se apaga', () => D(`delete from estoque_movimentos`), 'permission denied');
 await esperaErro('cupom de 150% é recusado', () => D(`insert into cupons (codigo,tipo,valor) values ('X','%',150)`), 'cupons_porcentagem_ate_100');
 await esperaErro('pedido não aceita a situação antiga "torrando"', () => D(`update pedidos set status='torrando'`), 'pedidos_status_check');
 await esperaErro('apresentação precisa ser objeto', () => D(`update cafes set apresentacao='[1]' where id='n4'`), 'cafes_apresentacao_objeto');
 await espera('dono grava barras e harmonização', () => D(`update cafes set ficha=jsonb_set(ficha,'{perfil,corpo}','80'), harmonizacao='{"combina":["Bolo"],"dicas":[]}' where id='n4' returning ficha#>>'{perfil,corpo}' c`), r => r[0].c === '80' || JSON.stringify(r));
 await esperaErro('café novo com estoque já preenchido é recusado', () => D(`insert into cafes (id,nome,perfil,preco,estoque) values ('n10','Teste','frutados',10,5)`), 'começa com estoque zero');
+
+console.log('Estoque em gramas (08/12):');
+await espera('drip continua por unidade: venda de 2 baixa 2', async () => { await D(`insert into estoque_movimentos (cafe_id,qtd,motivo,ref) values ('drip',10,'Entrada','')`); const v=(await D(`select registrar_venda('whatsapp','[{"cafe_id":"drip","qtd":2}]','Pix') id`))[0].id; const r=await D(`select estoque from cafes where id='drip'`); await D(`select apagar_lancamento('${v}')`); return r; }, r => r[0].estoque === 8 || JSON.stringify(r));
+await espera('venda de 1 × 500 g baixa 500 g e cobra o pacote de 500', async () => { const v=(await D(`select registrar_venda('whatsapp','[{"cafe_id":"n4","qtd":1,"peso":500}]','Pix') id`))[0].id; const r=await D(`select l.valor, l.itens->0->>'peso' p, c.estoque from lancamentos l, cafes c where l.id='${v}' and c.id='n4'`); await D(`select apagar_lancamento('${v}')`); return r; }, r => (r[0].estoque === 500 && r[0].p === '500' && Number(r[0].valor) > 53.33) || JSON.stringify(r));
+await espera('fmt_kg: 1250 → 1,25 · 1000 → 1 · 50 → 0,05', () => q(`select privado.fmt_kg(1250) a, privado.fmt_kg(1000) b, privado.fmt_kg(50) c`), r => (r[0].a === '1,25' && r[0].b === '1' && r[0].c === '0,05') || JSON.stringify(r));
 
 console.log('Loja online (frete e pagamento):');
 const S = (sql) => como('service_role', null, () => q(sql));
@@ -132,20 +137,20 @@ await esperaErro('logado também não cria pedido direto', () => como('authentic
 await espera('orçamento: 2 × Nº 4 250 g = 106,66 com o preço do banco', () => S(`select orcar_carrinho(${IT([{ cafe_id: 'n4', qtd: 2, peso: 250, moagem: 'Moído' }])}) o`), r => (r[0].o.subtotal === 106.66 && r[0].o.gratis === false && r[0].o.itens[0].preco_unit === 53.33) || JSON.stringify(r[0].o));
 await espera('preço do navegador é ignorado (manda 1 real, cobra 53,33)', () => S(`select orcar_carrinho(${IT([{ cafe_id: 'n4', qtd: 1, peso: 250, preco: 1 }])}) o`), r => r[0].o.subtotal === 53.33 || JSON.stringify(r[0].o));
 await espera('cupom BEMVINDO10 tira 10%', () => S(`select orcar_carrinho(${IT([{ cafe_id: 'n4', qtd: 2, peso: 250 }])}, 'bemvindo10', 'bia@teste.com') o`), r => (r[0].o.desconto === 10.67 && r[0].o.base === 95.99 && r[0].o.cupom === 'BEMVINDO10') || JSON.stringify(r[0].o));
-await espera('acima de R$ 200 o frete fica grátis (3 × 500 g = 300)', () => S(`select orcar_carrinho(${IT([{ cafe_id: 'n4', qtd: 3, peso: 500 }])}) o`), r => r[0].o.gratis === true || JSON.stringify(r[0].o));
-await esperaErro('sem estoque: avisa quanto tem', () => S(`select orcar_carrinho(${IT([{ cafe_id: 'n4', qtd: 3, peso: 250 }, { cafe_id: 'n4', qtd: 2, peso: 500 }])})`), 'tem só 4 pacote');
+await espera('a partir de R$ 200 o frete fica grátis (2 × 500 g = 200)', () => S(`select orcar_carrinho(${IT([{ cafe_id: 'n4', qtd: 2, peso: 500 }])}) o`), r => r[0].o.gratis === true || JSON.stringify(r[0].o));
+await esperaErro('sem estoque: avisa quanto tem', () => S(`select orcar_carrinho(${IT([{ cafe_id: 'n4', qtd: 3, peso: 250 }, { cafe_id: 'n4', qtd: 2, peso: 500 }])})`), 'tem só 1 kg');
 await esperaErro('tamanho que não existe', () => S(`select orcar_carrinho(${IT([{ cafe_id: 'n4', qtd: 1, peso: 750 }])})`), 'não tem o pacote de 750 g');
 await esperaErro('café que não está à venda', () => S(`select orcar_carrinho(${IT([{ cafe_id: 'nao-existe', qtd: 1 }])})`), 'não está mais à venda');
 await esperaErro('cupom inexistente', () => S(`select orcar_carrinho(${IT([{ cafe_id: 'n4', qtd: 1, peso: 250 }])}, 'XYZ')`), 'Não encontramos o cupom XYZ');
 await esperaErro('pedido com CPF incompleto', () => S(`select criar_pedido_site(${IT([{ cafe_id: 'n4', qtd: 1, peso: 250 }])}, '', ${IT({ nome: 'X', email: 'x@y.com', cpf: '123' })}, ${ENT}, 19.9, 'Pix')`), 'CPF precisa ter 11');
 let pA, pB;
 await espera('cria pedido aguardando: 106,66 − 10,67 + 19,90 de frete', async () => { pA = (await S(`select criar_pedido_site(${IT([{ cafe_id: 'n4', qtd: 2, peso: 250, moagem: 'Moído' }])}, 'BEMVINDO10', ${CLI}, ${ENT}, 19.9, 'Pix') o`))[0].o; return S(`select p.status, p.total, p.frete, c.email, c.cpf, p.entrega->>'uf' uf, (select count(*)::int from pedido_itens where pedido_id=p.id) n from pedidos p join clientes c on c.id=p.cliente_id where p.id=${pA.id}`); }, r => (r[0].status === 'aguardando' && r[0].total === '115.89' && r[0].frete === '19.90' && r[0].email === 'bia@teste.com' && r[0].cpf === '12345678909' && r[0].uf === 'SP' && r[0].n === 1) || JSON.stringify(r));
-await espera('criar o pedido não baixa estoque', () => q(`select estoque from cafes where id='n4'`), r => r[0].estoque === 4 || JSON.stringify(r));
+await espera('criar o pedido não baixa estoque', () => q(`select estoque from cafes where id='n4'`), r => r[0].estoque === 1000 || JSON.stringify(r));
 await espera('frete grátis zera o frete mesmo cotado', async () => { pB = (await S(`select criar_pedido_site(${IT([{ cafe_id: 'n4', qtd: 2, peso: 500 }])}, '', ${CLI}, ${ENT}, 25, 'Cartão') o`))[0].o; return [pB]; }, r => (r[0].frete === 0 && r[0].total === 200) || JSON.stringify(r));
 await espera('mesmo e-mail reaproveita o cliente', () => q(`select count(distinct cliente_id)::int n from pedidos where id in (${pA.id}, ${pB.id})`), r => r[0].n === 1 || JSON.stringify(r));
 await espera('valor diferente não marca pago e registra o problema', async () => { const v = (await S(`select registrar_pagamento_mp(${pA.id}, 'mp-1', 'approved', 'accredited', 50, 'pix') v`))[0].v; const p = (await q(`select status from pedidos where id=${pA.id}`))[0]; const l = (await q(`select problema from pagamentos_mp order by id desc limit 1`))[0]; return [{ v, s: p.status, prob: l.problema }]; }, r => (r[0].v === 'valor_diferente' && r[0].s === 'aguardando' && /NÃO foi marcado/.test(r[0].prob)) || JSON.stringify(r));
-await espera('pagamento aprovado: pago, estoque baixa 2, cupom conta 1', async () => { const v = (await S(`select registrar_pagamento_mp(${pA.id}, 'mp-2', 'approved', 'accredited', 115.89, 'pix') v`))[0].v; return q(`select '${v}' v, p.status, p.pagamento, p.mp_pagamento_id, p.pago_em is not null pg, (select estoque from cafes where id='n4') e, (select usos from cupons where codigo='BEMVINDO10') u from pedidos p where id=${pA.id}`); }, r => (r[0].v === 'pago' && r[0].status === 'pago' && r[0].pagamento === 'Pix' && r[0].mp_pagamento_id === 'mp-2' && r[0].pg && r[0].e === 2 && r[0].u === 1) || JSON.stringify(r));
-await espera('o mesmo aviso de novo não baixa nem conta em dobro', async () => { const v = (await S(`select registrar_pagamento_mp(${pA.id}, 'mp-2', 'approved', 'accredited', 115.89, 'pix') v`))[0].v; return q(`select '${v}' v, (select estoque from cafes where id='n4') e, (select usos from cupons where codigo='BEMVINDO10') u`); }, r => (r[0].v === 'ja_pago' && r[0].e === 2 && r[0].u === 1) || JSON.stringify(r));
+await espera('pagamento aprovado: pago, estoque baixa 500 g, cupom conta 1', async () => { const v = (await S(`select registrar_pagamento_mp(${pA.id}, 'mp-2', 'approved', 'accredited', 115.89, 'pix') v`))[0].v; return q(`select '${v}' v, p.status, p.pagamento, p.mp_pagamento_id, p.pago_em is not null pg, (select estoque from cafes where id='n4') e, (select usos from cupons where codigo='BEMVINDO10') u from pedidos p where id=${pA.id}`); }, r => (r[0].v === 'pago' && r[0].status === 'pago' && r[0].pagamento === 'Pix' && r[0].mp_pagamento_id === 'mp-2' && r[0].pg && r[0].e === 500 && r[0].u === 1) || JSON.stringify(r));
+await espera('o mesmo aviso de novo não baixa nem conta em dobro', async () => { const v = (await S(`select registrar_pagamento_mp(${pA.id}, 'mp-2', 'approved', 'accredited', 115.89, 'pix') v`))[0].v; return q(`select '${v}' v, (select estoque from cafes where id='n4') e, (select usos from cupons where codigo='BEMVINDO10') u`); }, r => (r[0].v === 'ja_pago' && r[0].e === 500 && r[0].u === 1) || JSON.stringify(r));
 await espera('segundo pagamento aprovado vira alerta de cobrança em dobro', () => S(`select registrar_pagamento_mp(${pA.id}, 'mp-3', 'approved', 'accredited', 115.89, 'master') v`), r => r[0].v === 'duplicado' || JSON.stringify(r));
 await esperaErro('cupom de primeira compra recusado para quem já comprou', () => S(`select orcar_carrinho(${IT([{ cafe_id: 'n4', qtd: 1, peso: 250 }])}, 'BEMVINDO10', 'BIA@teste.com')`), 'vale só na primeira compra');
 await espera('cartão recusado cancela o pedido aguardando', async () => { const v = (await S(`select registrar_pagamento_mp(${pB.id}, 'mp-4', 'rejected', 'cc_rejected_insufficient_amount', 200, 'visa') v`))[0].v; return q(`select '${v}' v, status from pedidos where id=${pB.id}`); }, r => (r[0].v === 'cancelado' && r[0].status === 'cancelado') || JSON.stringify(r));
@@ -155,7 +160,7 @@ await espera('cliente vê a situação com número + chave', () => como('anon', 
 await espera('chave errada não mostra nada', () => como('anon', null, () => q(`select status_pedido_site(${pA.id}, gen_random_uuid()) s`)), r => r[0].s === null || JSON.stringify(r));
 await esperaErro('visitante não lê o registro de pagamentos', () => como('anon', null, () => q('select * from pagamentos_mp')), 'permission denied');
 await espera('dono lê o registro de pagamentos', () => D('select count(*)::int n from pagamentos_mp'), r => r[0].n === 7 || JSON.stringify(r));
-await espera('painel continua mudando a situação (moendo)', async () => { await D(`select mudar_status_pedido(${pA.id},'moendo')`); return q(`select status, (select estoque from cafes where id='n4') e from pedidos where id=${pA.id}`); }, r => (r[0].status === 'moendo' && r[0].e === 2) || JSON.stringify(r));
+await espera('painel continua mudando a situação (moendo)', async () => { await D(`select mudar_status_pedido(${pA.id},'moendo')`); return q(`select status, (select estoque from cafes where id='n4') e from pedidos where id=${pA.id}`); }, r => (r[0].status === 'moendo' && r[0].e === 500) || JSON.stringify(r));
 
 const P1 = IT([{ cafe_id: 'n4', qtd: 1, peso: 250 }]);
 const cli = (email, extra) => IT({ nome: 'Teste Origem', email, cpf: '12345678909', ...extra });
@@ -230,7 +235,7 @@ await espera('Edge Functions leem pela API (public.config_envio_servidor, só se
 await esperaErro('dono logado não chama a versão da API', () => D('select config_envio_servidor()'), 'permission denied');
 await esperaErro('visitante não chama a versão da API', () => AN('select config_envio_servidor()'), 'permission denied');
 
-await D(`insert into estoque_movimentos (cafe_id,qtd,motivo,ref) values ('n4',10,'Torra','Lote envios')`);
+await D(`insert into estoque_movimentos (cafe_id,qtd,motivo,ref) values ('n4',5000,'Torra','Lote envios')`);
 const pedMoendo = async (email) => { const p = await novoPed(email, 'Pix'); await S(`select registrar_pagamento_mp(${p.id}, 'mp-${email}', 'approved', 'accredited', ${p.total}, 'pix')`); await D(`select mudar_status_pedido(${p.id},'moendo')`); return p; };
 const ME1 = 'aaaaaaaa-0000-0000-0000-000000000001', ME2 = 'aaaaaaaa-0000-0000-0000-000000000002', ME3 = 'aaaaaaaa-0000-0000-0000-000000000003';
 const novoEnvio = (ped, me) => S(`insert into envios (pedido_id, me_id, servico_id, servico_nome, preco, status) values (${ped}, '${me}', 1, 'PAC', 18.40, 'carrinho') returning status`);
@@ -248,7 +253,7 @@ await espera('cancelada depois de entregue não muda nada', async () => { await 
 await espera('cada aviso fica no log de eventos', () => q(`select count(*)::int n from envio_eventos where me_id='${ME1}'`), r => r[0].n === 5 || JSON.stringify(r));
 await espera('fora de ordem (gerada → entregue → postada): termina entregue, estoque baixou uma vez', async () => { await novoEnvio(pe2.id, ME2); await AE(ME2, 'gerada'); await AE(ME2, 'entregue', 'qb2br'); await AE(ME2, 'postada', 'qb2br');
   return q(`select v.status vs, p.status ps, p.rastreio, (select sum(qtd)::int from estoque_movimentos where pedido_id=p.id) mov from envios v join pedidos p on p.id=v.pedido_id where v.me_id='${ME2}'`); },
-  r => (r[0].vs === 'entregue' && r[0].ps === 'entregue' && r[0].rastreio === 'QB2BR' && r[0].mov === -1) || JSON.stringify(r));
+  r => (r[0].vs === 'entregue' && r[0].ps === 'entregue' && r[0].rastreio === 'QB2BR' && r[0].mov === -250) || JSON.stringify(r));
 await espera('etiqueta cancelada libera gerar outra para o mesmo pedido', async () => { await novoEnvio(pe3.id, ME3); await AE(ME3, 'cancelada'); await novoEnvio(pe3.id, crypto.randomUUID()); return q(`select count(*)::int n from envios where pedido_id=${pe3.id}`); }, r => r[0].n === 2 || JSON.stringify(r));
 await espera('cancelar a etiqueta não mexe no pedido', () => q(`select status from pedidos where id=${pe3.id}`), r => r[0].status === 'moendo' || JSON.stringify(r));
 await espera('aviso de envio desconhecido fica registrado e não dá erro', async () => { const r = await AE('bbbbbbbb-0000-0000-0000-000000000009', 'postada'); return [{ s: r[0].s, n: (await q(`select count(*)::int n from envio_eventos where me_id='bbbbbbbb-0000-0000-0000-000000000009'`))[0].n }]; }, r => (r[0].s === null && r[0].n === 1) || JSON.stringify(r));
