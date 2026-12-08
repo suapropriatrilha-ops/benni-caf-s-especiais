@@ -406,15 +406,15 @@ window.Banco = (() => {
   async function confereAdmin() {
     const { data: { session } } = await sb.auth.getSession();
     if (!session) { admin = false; return false; }
+    /* 08/12 (Edu): conta marcada para trocar a senha só passa pela tela "Senha nova".
+       Pergunta antes de sou_admin, porque o banco recusa a conta marcada como dona
+       até a senha mudar (a marca desliga sozinha por gatilho no Auth). */
+    const r = await sb.rpc('preciso_trocar_senha');
+    if (r.error) throw r.error;
+    if (r.data === true) { novaSenha = true; trocaObrigatoria = true; admin = false; return false; }
     const { data, error } = await sb.rpc('sou_admin');
     if (error) throw error;
     admin = data === true;
-    /* 08/12 (Edu): conta marcada para trocar a senha só passa pela tela "Senha nova". */
-    if (admin) {
-      const r = await sb.rpc('preciso_trocar_senha');
-      if (r.error) throw r.error;
-      if (r.data === true) { novaSenha = true; trocaObrigatoria = true; admin = false; }
-    }
     return admin;
   }
 
@@ -454,11 +454,7 @@ window.Banco = (() => {
     if (s !== form.senha2.value) { entrarErro = 'As duas senhas não são iguais. Digite de novo.'; return render(); }
     const { error } = await sb.auth.updateUser({ password: s });
     if (error) { entrarErro = /same|different/i.test(error.message || '') ? 'A senha nova precisa ser diferente da atual.' : erroHumano(error); return render(); }
-    if (trocaObrigatoria) {
-      const r = await sb.rpc('senha_trocada');
-      if (r.error) { entrarErro = 'A senha nova foi salva, mas o painel não registrou a troca: ' + erroHumano(r.error); return render(); }
-    }
-    novaSenha = false; trocaObrigatoria = false;
+    novaSenha = false; trocaObrigatoria = false; /* a marca no banco desliga pelo gatilho da troca */
     try { if (await confereAdmin()) { await carregar(); ADM_LOGADO = true; } } catch (e) { entrarErro = erroHumano(e); }
     toast('Senha nova salva.'); render();
   }

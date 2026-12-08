@@ -32,7 +32,7 @@ async function souAdmin(req: Request) {
   if (!token) return false;
   const { data: u, error } = await sb.auth.getUser(token);
   if (error || !u?.user) return false;
-  const { data } = await sb.from('admins').select('user_id').eq('user_id', u.user.id).maybeSingle();
+  const { data } = await sb.from('admins').select('user_id').eq('user_id', u.user.id).eq('trocar_senha', false).maybeSingle(); // 08/12: conta marcada para trocar a senha não entra
   return !!data;
 }
 
