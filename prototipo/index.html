@@ -831,6 +831,8 @@ label.campo{display:flex;flex-direction:column;gap:6px;font-family:var(--f-mono)
 .lote-etq .btn-linha{color:var(--papel)!important}
 .lote-etq .btn-linha:hover{background:rgba(242,235,221,.12)}
 .lote-etq .btn-txt{color:var(--kraft2)}
+.lote-etq .muda-st{color:var(--kraft2)}.lote-etq .muda-st.on{color:var(--papel);width:auto;flex:1 1 320px}.lote-etq .muda-av{color:var(--kraft2);flex-basis:100%;font-size:.84rem}.lote-sep{font-family:var(--f-mono);font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--kraft2);margin-left:6px}
+.sel-todos{display:flex;gap:10px;align-items:baseline;margin:-4px 0 10px;font-size:.88rem}
 /* janelas */
 .janela-fundo{position:fixed;inset:0;background:rgba(20,14,8,.55);display:none;align-items:center;justify-content:center;z-index:80;padding:16px}
 .janela-fundo.on{display:flex;animation:jan-fundo .18s ease-out}
@@ -3798,6 +3800,7 @@ function admPedidos(){
       <div>
         <div class="ped-busca"><input class="busca" id="busca-ped" type="search" placeholder="Buscar por nº do pedido ou nome do cliente" aria-label="Buscar pedido" value="${esc(BUSCA_PED)}" oninput="buscaPed(this.value)">${busca?`<span class="sub">${lista.length} pedido${lista.length===1?'':'s'} em todas as situações · <a href="javascript:void 0" onclick="buscaPed('')">limpar</a></span>`:''}</div>
         <div class="filtros" style="margin-bottom:14px">${Object.keys(grupos).map(k=>`<a class="chip" href="javascript:void 0" onclick="FILTRO_PED='${k}';BUSCA_PED='';atualizar()" ${!busca&&FILTRO_PED===k?'aria-current="true"':''}>${nomes[k]} <span class="num">${peds.filter(p=>noFiltro(p,k)).length}</span></a>`).join('')}</div>
+        ${lista.length?(()=>{const ids=lista.map(p=>p.id),todos=ids.every(id=>ETQ_SEL.has(id));return `<div class="sel-todos"><button class="btn-txt" onclick="marcaTodos([${ids.join(',')}],${!todos})">${todos?'Desmarcar todos':`Selecionar todos (${ids.length})`}</button><span class="sub">${busca?'desta busca':'de “'+nomes[FILTRO_PED]+'”'}</span></div>`})():''}
         ${barraLote()}${lista.length?lista.map(cardPedAdm).join(''):`<div class="painel"><p class="sub" style="margin:0">${busca?`Nenhum pedido com “${esc(busca)}”. Procure pelo número (ex.: 1043) ou por parte do nome, e-mail ou telefone do cliente.`:`Nenhum pedido em “${nomes[FILTRO_PED]}”.`}</p></div>`}
       </div>
       <section class="painel torra-fixa"><h2>Fila para separar</h2><p class="sub" style="margin:-6px 0 14px;font-size:.9rem">Falta moer ou separar: ${totalPac} pacote${totalPac===1?'':'s'} (${kg.toLocaleString('pt-BR',{maximumFractionDigits:2})} kg), tirados do café já torrado.</p>
@@ -3820,11 +3823,10 @@ function cardPedAdm(p){
   if(p.status==='enviado')acao=`<span class="sub" style="font-size:.88rem">Rastreio <b style="color:var(--cafe)">${esc(p.rastreio)}</b></span><button class="btn btn-linha btn-pq" style="color:var(--cafe)" onclick="pedAcao(${p.id},'entregue')">Marcar como entregue</button>`;
   const podeCanc=['aguardando','pago','moendo'].includes(p.status);
   if(podeCanc)acao+=CONF===p.id?`${etqViva?`<span class="aviso-etq">Este pedido tem etiqueta ${e.status==='carrinho'?'no carrinho do Melhor Envio':'paga'} (${fmt(e.preco)}). Cancelar o pedido não cancela a etiqueta.</span><button class="btn btn-pq" style="background:var(--alerta);color:#fff;margin-left:auto" onclick="pedCancelarComEtq(${p.id})">Cancelar etiqueta também</button>`:''}<button class="btn btn-pq" style="background:var(--alerta);color:#fff;${etqViva?'':'margin-left:auto'}" onclick="pedAcao(${p.id},'cancelado')">${etqViva?'Cancelar só o pedido':'Confirmar cancelamento'}</button><button class="btn-txt" onclick="CONF=null;atualizar()">Desistir</button>`:`<button class="btn-txt" style="margin-left:auto" onclick="CONF=${p.id};atualizar()">Cancelar</button>`;
-  const selecionavel=etqLigada()&&(['pago','moendo'].includes(p.status)||etqViva);
   const origem=p.origem==='clube'?'Clube':p.origem==='embalagem'?'<b style="color:var(--oliva)">QR da embalagem</b> · '+esc(p.pagamento):p.origem==='embalagem-extra'?'<b style="color:var(--oliva)">QR da embalagem, pedido a mais</b> · entrega a combinar':'Avulso · '+esc(p.pagamento);
   const onde=[c.cidade,c.uf].filter(Boolean).map(esc).join(' · ');
   return `<article class="ped-adm st-${p.status}" id="ped-${p.id}">
-    <header class="ped-topo"><span class="id">${selecionavel?`<label><input type="checkbox" aria-label="Selecionar pedido #${p.id}" ${ETQ_SEL.has(p.id)?'checked':''} onchange="etqMarca(${p.id},this.checked)">#${p.id}</label>`:`#${p.id}`}</span><div class="quem"><a class="quem-link" href="#/sala-de-torra/pedido/${p.id}"><b>${esc(c.nome||'')}</b></a>${onde?`<span>${onde}</span>`:''}</div><div class="st-l">${st(ST_PED,p.status)}</div></header>
+    <header class="ped-topo"><span class="id"><label><input type="checkbox" aria-label="Selecionar pedido #${p.id}" ${ETQ_SEL.has(p.id)?'checked':''} onchange="etqMarca(${p.id},this.checked)">#${p.id}</label></span><div class="quem"><a class="quem-link" href="#/sala-de-torra/pedido/${p.id}"><b>${esc(c.nome||'')}</b></a>${onde?`<span>${onde}</span>`:''}</div><div class="st-l">${st(ST_PED,p.status)}</div></header>
     <ul class="ped-itens">${p.itens.map(i=>`<li><span class="q">${i.qtd}×</span><span>${esc(cafeP(i.cafeId)?.nome||'')} <span class="det">${esc(rotIt(i))}</span>${i.moidoEm&&['pago','moendo'].includes(p.status)?` <span class="ja-moido">${soGrao(i)?'separado':'moído'}</span>`:''}</span></li>`).join('')}</ul>
     <div class="ped-meta"><span>${fData(p.data)}</span><span>${origem}</span>${p.cupom?`<span>Cupom ${esc(p.cupom)}</span>`:''}${p.frete===0&&p.origem!=='clube'?`<span class="grat">Frete grátis${p.entrega&&p.entrega.servico&&(p.entrega.servico.em_maos||p.entrega.servico.id==='gratis')?' · em mãos':''}</span>`:p.frete>0?`<span>Frete ${fmt(p.frete)}</span>`:''}<a class="ver-ped" href="#/sala-de-torra/pedido/${p.id}">Ver detalhes</a><b class="total num">${fmt(p.total)}</b></div>
     ${etqLigada()?`<div class="etq" id="etq-${p.id}">${blocoEtiqueta(p)}</div>`:''}
@@ -3941,9 +3943,12 @@ setInterval(()=>{if(location.hash.startsWith('#/sala-de-torra/pedidos'))etqAtual
 function etqMarca(id,on){if(on)ETQ_SEL.add(id);else ETQ_SEL.delete(id);atualizar()}
 function barraLote(){
   const ids=[...ETQ_SEL].filter(id=>D.pedidos.some(p=>p.id===id));
-  if(!etqLigada()||!ids.length)return '';
-  const lista=`[${ids.join(',')}]`;
-  return `<div class="lote-etq"><b>${ids.length} selecionado${ids.length>1?'s':''}</b><button class="btn btn-linha btn-pq" onclick="etqGerar(${lista})">Gerar</button><button class="btn btn-linha btn-pq" onclick="etqPagar(${lista})">Pagar</button><button class="btn btn-linha btn-pq" onclick="etqImprimir(${lista})">Imprimir</button><button class="btn-txt" style="margin-left:auto" onclick="ETQ_SEL.clear();atualizar()">Limpar seleção</button></div>`;
+  if(!ids.length)return '';
+  /* etiqueta só para quem pode ter (pago/em separação ou com etiqueta viva) */
+  const elig=ids.filter(id=>{const p=D.pedidos.find(x=>x.id===id),e=p.envio;return ['pago','moendo'].includes(p.status)||(e&&['carrinho','paga','gerada'].includes(e.status))});
+  const lista=`[${elig.join(',')}]`, n=elig.length<ids.length?` (${elig.length})`:'';
+  const etq=etqLigada()&&elig.length?`<span class="lote-sep">Etiqueta${n}</span><button class="btn btn-linha btn-pq" onclick="etqGerar(${lista})">Gerar</button><button class="btn btn-linha btn-pq" onclick="etqPagar(${lista})">Pagar</button><button class="btn btn-linha btn-pq" onclick="etqImprimir(${lista})">Imprimir</button>`:'';
+  return `<div class="lote-etq"><b>${ids.length} selecionado${ids.length>1?'s':''}</b>${blocoLoteSt(ids)}${etq}<button class="btn-txt" style="margin-left:auto" onclick="ETQ_SEL.clear();LOTE_ST='';atualizar()">Limpar seleção</button></div>`;
 }
 /* chama a função do servidor; erro vira toast com o motivo e devolve null */
 async function etqChamar(corpo,{silencioso=false}={}){
@@ -4160,22 +4165,53 @@ async function mudaSt(id){
   await pedAcao(id,alvo,ras);
   atualizar();
 }
-async function pedAcao(id,novo,rasDado){
-  if(ehExemplo(pedidosTela()))return toast('Este é um pedido de exemplo. Os botões passam a valer quando a compra pelo site for ligada.');
+/* 08/12 (Edu): mudar a situação de vários pedidos de uma vez (selecionados ou a aba inteira).
+   Um por um no servidor, que acerta o estoque de cada; no fim, um resumo só. */
+let LOTE_ST='';
+function marcaTodos(ids,on){ids.forEach(id=>on?ETQ_SEL.add(id):ETQ_SEL.delete(id));atualizar()}
+function blocoLoteSt(ids){
+  const peds=ids.map(id=>D.pedidos.find(p=>p.id===id)).filter(Boolean);
+  if(!LOTE_ST)return `<label class="muda-st lote">Mudar situação <select aria-label="Mudar situação dos pedidos selecionados" onchange="LOTE_ST=this.value;atualizar()"><option value="">Escolha…</option>${Object.entries(OPC_ST).map(([k,n])=>`<option value="${k}">${n}</option>`).join('')}</select></label>`;
+  const mudam=peds.filter(p=>p.status!==LOTE_ST), semRas=LOTE_ST==='enviado'?mudam.filter(p=>!p.rastreio):[], vao=mudam.filter(p=>!semRas.includes(p));
+  const nome=OPC_ST[LOTE_ST].split(' (')[0];
+  const av=[peds.length-mudam.length?`${peds.length-mudam.length} já ${peds.length-mudam.length>1?'estão':'está'} nessa situação e ${peds.length-mudam.length>1?'ficam':'fica'} como ${peds.length-mudam.length>1?'estão':'está'}.`:'',
+    semRas.length?`${semRas.map(p=>'#'+p.id).join(', ')} não ${semRas.length>1?'têm':'tem'} rastreio e ${semRas.length>1?'ficam':'fica'} de fora: marque um por um, com o código.`:'',
+    LOTE_ST==='pago'&&vao.some(p=>['aguardando','cancelado'].includes(p.status))?'Confirme só se o dinheiro já entrou. O estoque baixa e os clientes recebem o e-mail de pagamento confirmado.':'',
+    LOTE_ST==='cancelado'?'O estoque volta. Etiquetas do Melhor Envio não são canceladas por aqui.':'',
+    LOTE_ST==='enviado'&&vao.length?'Os clientes recebem o e-mail com o rastreio.':''].filter(Boolean).join(' ');
+  return `<div class="muda-st lote on"><span>${vao.length?`Mudar ${vao.length} pedido${vao.length>1?'s':''} para <b>${esc(nome)}</b>?`:`Nenhum pedido selecionado muda para <b>${esc(nome)}</b>.`}</span>${vao.length?`<button class="btn btn-pq" style="background:var(--papel);color:var(--tinta)" onclick="loteSt([${vao.map(p=>p.id).join(',')}])">Confirmar</button>`:''}<button class="btn-txt" onclick="LOTE_ST='';atualizar()">Voltar</button>${av?`<span class="muda-av">${av}</span>`:''}</div>`;
+}
+let LOTE_OCUP=false;
+async function loteSt(ids){
+  if(LOTE_OCUP)return;const alvo=LOTE_ST;if(!alvo)return;
+  if(ehExemplo(pedidosTela()))return toast('Estes são pedidos de exemplo. Os botões passam a valer quando a compra pelo site for ligada.');
+  LOTE_OCUP=true;LOTE_ST='';toast(`Mudando ${ids.length} pedido${ids.length>1?'s':''}…`);
+  let ok=0;const falhou=[];
+  for(const id of ids){if(await pedAcao(id,alvo,null,true))ok++;else falhou.push('#'+id)}
+  LOTE_OCUP=false;
+  if(Banco.ligado()&&ok&&(alvo==='pago'||alvo==='enviado'))Banco.funcao('enviar-emails',{}).catch(()=>{});
+  [...ETQ_SEL].forEach(id=>{if(!falhou.includes('#'+id))ETQ_SEL.delete(id)});
+  const nome=OPC_ST[alvo].split(' (')[0];
+  toast(`${ok} pedido${ok===1?'':'s'} ${ok===1?'mudou':'mudaram'} para ${nome}.${falhou.length?` Não mudaram: ${falhou.join(', ')}.`:''}`);
+  atualizar();
+}
+async function pedAcao(id,novo,rasDado,quieto){
+  const aviso=quieto?()=>{}:toast;
+  if(ehExemplo(pedidosTela())){toast('Este é um pedido de exemplo. Os botões passam a valer quando a compra pelo site for ligada.');return false}
   const p=D.pedidos.find(x=>x.id===id),c=cliP(p.clienteId)||{};
   let ras=null;
-  if(novo==='enviado'){ras=(rasDado||$('#ras-'+id)?.value||p.rastreio||'').trim();if(!ras){toast('Informe o código de rastreio antes de marcar como enviado.');$('#ras-'+id)?.focus();return}}
+  if(novo==='enviado'){ras=(rasDado||$('#ras-'+id)?.value||p.rastreio||'').trim();if(!ras){toast('Informe o código de rastreio antes de marcar como enviado.');$('#ras-'+id)?.focus();return false}}
   if(Banco.ligado()){
     /* no banco, a função do servidor muda a situação e acerta o estoque numa tacada só */
-    if(!await Banco.acao('mudar_status_pedido',{p_id:id,p_status:novo,p_rastreio:ras}))return;
-    if(novo==='pago'||novo==='enviado')Banco.funcao('enviar-emails',{}).catch(()=>{}); /* e-mail ao cliente na hora; se falhar, o servidor tenta de novo a cada 2 min */
-    CONF=null;toast(novo==='enviado'?`Pedido #${id} enviado. Rastreio ${ras.toUpperCase()}.`:novo==='cancelado'?`Pedido #${id} cancelado. O estoque voltou.`:`Pedido #${id}: ${ST_PED[novo][0].toLowerCase()}.`);return;
+    if(!await Banco.acao('mudar_status_pedido',{p_id:id,p_status:novo,p_rastreio:ras}))return false;
+    if(!quieto&&(novo==='pago'||novo==='enviado'))Banco.funcao('enviar-emails',{}).catch(()=>{}); /* e-mail ao cliente na hora; se falhar, o servidor tenta de novo a cada 2 min */
+    CONF=null;aviso(novo==='enviado'?`Pedido #${id} enviado. Rastreio ${ras.toUpperCase()}.`:novo==='cancelado'?`Pedido #${id} cancelado. O estoque voltou.`:`Pedido #${id}: ${ST_PED[novo][0].toLowerCase()}.`);return true;
   }
-  if(novo==='enviado'){p.rastreio=ras.toUpperCase();toast(`E-mail com o rastreio enviado para ${c.email}.`)}
-  else if(novo==='cancelado'){if(p.status!=='aguardando')p.itens.forEach(i=>movEstoque(i.cafeId,i.qtd,'Pedido cancelado','#'+p.id));CONF=null;toast(`Pedido #${id} cancelado. O estoque voltou.`)}
-  else if(novo==='pago'){p.itens.forEach(i=>movEstoque(i.cafeId,-i.qtd,'Venda no site','#'+p.id));toast('Pagamento confirmado. O estoque baixou.')}
-  else toast(`Pedido #${id}: ${ST_PED[novo][0].toLowerCase()}.`);
-  p.status=novo;salvar();atualizar();
+  if(novo==='enviado'){p.rastreio=ras.toUpperCase();aviso(`E-mail com o rastreio enviado para ${c.email}.`)}
+  else if(novo==='cancelado'){if(p.status!=='aguardando')p.itens.forEach(i=>movEstoque(i.cafeId,i.qtd,'Pedido cancelado','#'+p.id));CONF=null;aviso(`Pedido #${id} cancelado. O estoque voltou.`)}
+  else if(novo==='pago'){p.itens.forEach(i=>movEstoque(i.cafeId,-i.qtd,'Venda no site','#'+p.id));aviso('Pagamento confirmado. O estoque baixou.')}
+  else aviso(`Pedido #${id}: ${ST_PED[novo][0].toLowerCase()}.`);
+  p.status=novo;salvar();atualizar();return true;
 }
 
 function admAssinantes(){
