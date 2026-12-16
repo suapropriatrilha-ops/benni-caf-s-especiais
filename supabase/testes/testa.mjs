@@ -68,7 +68,7 @@ await espera('café do mês = n4', () => q('select cafe_id from cafe_do_mes'), r
 await espera('2 cupons, 4 posts, 2 planos, 1 produtor', () => q('select (select count(*) from cupons)::int c,(select count(*) from instagram_posts)::int p,(select count(*) from planos)::int pl,(select count(*) from produtores)::int pr'), r => (r[0].c === 2 && r[0].p === 4 && r[0].pl === 2 && r[0].pr === 1) || JSON.stringify(r));
 
 console.log('Visitante (anon):');
-await espera('vê os cafés publicados', () => como('anon', null, () => q('select count(*)::int n from cafes')), r => r[0].n === 11 || JSON.stringify(r));
+await espera('vê os cafés publicados', () => como('anon', null, () => q('select count(*)::int n from cafes')), r => r[0].n === 10 || JSON.stringify(r)); // 16/12: kit degustação desativado
 await espera('vê os textos do site', () => como('anon', null, () => q('select count(*)::int n from conteudo_site')), r => r[0].n === 1 || JSON.stringify(r));
 await espera('lê apresentação, harmonização e etiqueta dos cafés', () => como('anon', null, () => q(`select apresentacao->>'faixa' f, jsonb_array_length(harmonizacao->'dicas') d, etiqueta->>'validade' v from cafes where id='n4'`)), r => (r[0].f === 'Frutas Amarelas' && r[0].d === 0 && /6 meses/.test(r[0].v)) || JSON.stringify(r));
 await espera('lê os títulos da inicial', () => como('anon', null, () => q(`select jsonb_array_length(dados->'titulos') n, dados#>>'{aviso,texto}' a from conteudo_site`)), r => (r[0].n === 8 && /toda semana/.test(r[0].a)) || JSON.stringify(r));
@@ -123,7 +123,8 @@ await espera('dono grava barras e harmonização', () => D(`update cafes set fic
 await esperaErro('café novo com estoque já preenchido é recusado', () => D(`insert into cafes (id,nome,perfil,preco,estoque) values ('n10','Teste','frutados',10,5)`), 'começa com estoque zero');
 
 console.log('Estoque em gramas (08/12):');
-await espera('drip continua por unidade: venda de 2 baixa 2', async () => { await D(`insert into estoque_movimentos (cafe_id,qtd,motivo,ref) values ('drip',10,'Entrada','')`); const v=(await D(`select registrar_venda('whatsapp','[{"cafe_id":"drip","qtd":2}]','Pix') id`))[0].id; const r=await D(`select estoque from cafes where id='drip'`); await D(`select apagar_lancamento('${v}')`); return r; }, r => r[0].estoque === 8 || JSON.stringify(r));
+await espera('drip de um café: venda de 2 tira 20 g do café, não do drip', async () => { await D(`insert into estoque_movimentos (cafe_id,qtd,motivo,ref) values ('n4',100,'Torra','drip')`); const a = await D(`select id,estoque from cafes where id in ('n4','drip') order by id`); const v = (await D(`select registrar_venda('whatsapp','[{"cafe_id":"drip","qtd":2,"sabor":"n4"}]','Pix') id`))[0].id; const b = await D(`select id,estoque from cafes where id in ('n4','drip') order by id`); await D(`select apagar_lancamento('${v}')`); await D(`insert into estoque_movimentos (cafe_id,qtd,motivo,ref) values ('n4',-100,'Ajuste','drip')`); return [a, b]; }, ([a, b]) => (b[0].estoque === a[0].estoque && b[1].estoque === a[1].estoque - 20) || JSON.stringify([a, b]));
+await esperaErro('venda de drip sem dizer o café é recusada', () => D(`select registrar_venda('whatsapp','[{"cafe_id":"drip","qtd":1}]','Pix')`), 'Escolha de qual café é o drip');
 await espera('venda de 1 × 500 g baixa 500 g e cobra o pacote de 500', async () => { const v=(await D(`select registrar_venda('whatsapp','[{"cafe_id":"n4","qtd":1,"peso":500}]','Pix') id`))[0].id; const r=await D(`select l.valor, l.itens->0->>'peso' p, c.estoque from lancamentos l, cafes c where l.id='${v}' and c.id='n4'`); await D(`select apagar_lancamento('${v}')`); return r; }, r => (r[0].estoque === 500 && r[0].p === '500' && Number(r[0].valor) > 53.33) || JSON.stringify(r));
 await espera('fmt_kg: 1250 → 1,25 · 1000 → 1 · 50 → 0,05', () => q(`select privado.fmt_kg(1250) a, privado.fmt_kg(1000) b, privado.fmt_kg(50) c`), r => (r[0].a === '1,25' && r[0].b === '1' && r[0].c === '0,05') || JSON.stringify(r));
 
@@ -374,6 +375,28 @@ await espera('dono resolve como entrega em mãos pelo painel', async () => { con
 await esperaErro('cliente logado não resolve o frete pelo painel', () => como('authenticated', UID_CLIENTE, () => q(`select frete_combinado_em_maos(${pcb.id})`)), 'Só a equipe');
 await espera('dono lê as cobranças de frete; cliente logado não vê nenhuma', async () => { const d = await D('select count(*)::int n from pedido_fretes'); const c = await como('authenticated', UID_CLIENTE, () => q('select count(*)::int n from pedido_fretes')); return [d[0].n, c[0].n]; }, r => (r[0] >= 3 && r[1] === 0) || JSON.stringify(r));
 
+console.log('Drip por café (16/12):');
+{
+  const estDe = async (id) => (await q(`select estoque from cafes where id='${id}'`))[0].estoque;
+  await q(`insert into estoque_movimentos (cafe_id,qtd,motivo,ref) values ('n5',1000,'Torra','drip16')`);
+  const DR = (qtd, sabor) => ({ cafe_id: 'drip', qtd, ...(sabor ? { sabor } : {}) });
+  await esperaErro('drip sem café escolhido não entra no carrinho', () => S(`select orcar_carrinho(${IT([DR(2)])})`), 'O café de um dos drips');
+  await espera('drip do Nº 5: leva o café no item, nome na linha', () => S(`select orcar_carrinho(${IT([DR(3, 'n5')])}) o`),
+    r => { const it = r[0].o.itens[0]; return (it.sabor_id === 'n5' && /Nº 5/.test(it.moagem) && it.qtd === 3) || JSON.stringify(it); });
+  const esg = (await q(`select id from cafes where ativo and perfil in ('classicos','frutados','fermentados') and estoque < 10 order by id limit 1`))[0];
+  if (esg) await esperaErro('drip de café esgotado é recusado', () => S(`select orcar_carrinho(${IT([DR(1, esg.id)])})`), 'cada drip usa 10 g');
+  await esperaErro('drip de outro drip ou do kit não vale', () => S(`select orcar_carrinho(${IT([DR(1, 'kit-drip')])})`), 'O café de um dos drips');
+  await esperaErro('kit degustação saiu da loja', () => S(`select orcar_carrinho(${IT([{ cafe_id: 'kit-drip', qtd: 1 }])})`), 'não está mais à venda');
+  await esperaErro('drip + pacote somam no estoque do mesmo café (300 g: 250 g + 6 drips não cabe)', async () => { const e = await estDe('n5'); await q(`insert into estoque_movimentos (cafe_id,qtd,motivo,ref) values ('n5',${300 - e},'Ajuste','drip16')`); try { await S(`select orcar_carrinho(${IT([{ cafe_id: 'n5', qtd: 1, peso: 250 }, DR(5, 'n5')])})`); return await S(`select orcar_carrinho(${IT([{ cafe_id: 'n5', qtd: 1, peso: 250 }, DR(6, 'n5')])})`); } finally { await q(`insert into estoque_movimentos (cafe_id,qtd,motivo,ref) values ('n5',${e - 300},'Ajuste','drip16')`); } }, 'cada drip usa 10 g');
+  const a5 = await estDe('n5'), aD = await estDe('drip');
+  const pd = (await S(`select criar_pedido_site(${IT([DR(4, 'n5')])}, '', ${cli('drip16@x.com', {})}, ${ENT}, 19.9, 'Pix') r`))[0].r;
+  await espera('pedido do site grava o café do drip', () => q(`select sabor_id, moagem from pedido_itens where pedido_id=${pd.id}`), r => (r[0].sabor_id === 'n5' && /Nº 5/.test(r[0].moagem)) || JSON.stringify(r));
+  await espera('pago: 4 drips tiram 40 g do Nº 5 e nada do drip', async () => { await D(`select mudar_status_pedido(${pd.id},'pago')`); return [await estDe('n5'), await estDe('drip')]; }, ([e5, eD]) => (e5 === a5 - 40 && eD === aD) || JSON.stringify([a5, aD, e5, eD]));
+  await espera('cancelado: os 40 g voltam', async () => { await D(`select mudar_status_pedido(${pd.id},'cancelado')`); return estDe('n5'); }, e => e === a5 || e);
+  const NPI = IT([DR(2, 'n5')]), NPC = IT({ nome: 'Cliente Drip', telefone: '11999990000' });
+  await esperaErro('lançar pedido: drip sem café é recusado', () => D(`select lancar_pedido_painel(null, ${NPC}, ${IT([DR(2)])}, 'whatsapp', 'Pix', 'pago')`), 'Escolha de qual café é o drip');
+  await espera('lançar pedido pago: 2 drips do Nº 5 tiram 20 g', async () => { const id = (await D(`select lancar_pedido_painel(null, ${NPC}, ${NPI}, 'whatsapp', 'Pix', 'pago') id`))[0].id; const r = [await estDe('n5'), (await q(`select sabor_id from pedido_itens where pedido_id=${id}`))[0].sabor_id]; await D(`select mudar_status_pedido(${id},'cancelado')`); return r; }, ([e, s]) => (e === a5 - 20 && s === 'n5') || JSON.stringify([a5, e, s]));
+}
 console.log('Permissões de função:');
 await espera('nenhuma função do public executável por anon', () => q(`select p.proname from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname in ('public','privado') and has_function_privilege('anon', p.oid, 'EXECUTE') and p.proname not in ('e_admin', 'status_pedido_site', 'conta_entrar', 'conta_dados', 'conta_sair')`), r => r.length === 0 || r.map(x => x.proname).join(','));
 await espera('RLS ligada em todas as tabelas do public', () => q(`select relname from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='public' and c.relkind='r' and not c.relrowsecurity`), r => r.length === 0 || r.map(x => x.relname).join(','));

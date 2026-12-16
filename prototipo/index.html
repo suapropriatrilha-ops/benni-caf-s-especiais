@@ -1424,6 +1424,12 @@ body:has(.m3-barra) .whats{bottom:92px}
 .pr-tam p{margin:0;color:var(--suave);max-width:38ch}
 .pr-tams{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;align-items:end;text-align:center}
 .pr-tams{grid-template-rows:auto auto auto}.pr-tams>div{display:grid;grid-row:span 3;grid-template-rows:subgrid;row-gap:0}.pr-tams .s{margin:0 auto 14px;align-self:end}.pr-tams .emb{display:block;width:100%;height:auto;overflow:visible}
+.drip-esc{display:flex;flex-direction:column;gap:8px}
+.drip-l{display:grid;grid-template-columns:14px minmax(0,1fr) auto;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--linha);background:var(--papel)}
+.drip-l.on{border-color:var(--tinta)}.drip-l i{width:14px;height:14px;border-radius:50%;border:1px solid var(--tinta)}
+.drip-l b{display:block;font-weight:600;font-size:.95rem;line-height:1.25}.drip-l small{color:var(--suave);font-size:.8rem}
+.drip-l.esg{opacity:.5}.drip-l em{font-style:normal;font-size:.74rem;color:var(--suave);text-transform:uppercase;letter-spacing:.06em}
+.drip-l .qtd button:disabled{opacity:.35;cursor:default}
 .pr-emb-leg{display:grid;grid-template-columns:1fr 1fr;gap:12px 24px;margin-top:28px;padding-top:20px;border-top:1px solid var(--linha);font-size:.9rem;color:var(--suave)}
 .pr-emb-leg>span{display:flex;gap:10px;align-items:flex-start}.pr-emb-leg b{color:var(--tinta);font-weight:600}
 .pr-emb-leg i{flex:0 0 22px;height:22px;border-radius:50%;background:var(--oliva);color:#fff;font-style:normal;font-weight:700;font-size:.78rem;display:grid;place-items:center;margin-top:1px}
@@ -1614,12 +1620,17 @@ const temPesos=c=>!!(c&&c.precos);
 const porUn=c=>!!c&&(c.perfil==='kit'||c.perfil==='drip');
 const pesoEst=(c,peso)=>porUn(c)?1:(+peso||PESO_INI);
 const menorPeso=c=>porUn(c)?1:(temPesos(c)?Math.min(...PESOS.filter(p=>c.precos[p]!=null)):PESO_INI);
-const temEst=c=>!!c&&c.estoque>=menorPeso(c);
-const usadoCarrinho=(id,exceto)=>{const c=cafeP(id);return D.carrinho.reduce((s,i,k)=>k!==exceto&&i.cafeId===id?s+i.qtd*pesoEst(c,i.peso):s,0)};
+/* 16/12 (Edu): drip é de um café da casa, escolhido pelo cliente. Não tem estoque próprio:
+   cada sachê tira DRIP_G gramas do café escolhido (10 g provisório, o Gerson confirma; no banco é privado.drip_gramas). */
+const DRIP_G=10;
+const estDe=i=>{const c=cafeP(i.cafeId);return c&&c.perfil==='drip'&&i.sabor?{id:i.sabor,g:DRIP_G}:{id:i.cafeId,g:pesoEst(c,i.peso)}};
+const temEst=c=>!!c&&(c.perfil==='drip'?saboresDrip().some(x=>x.estoque>=DRIP_G):c.estoque>=menorPeso(c));
+const usadoCarrinho=(id,exceto)=>D.carrinho.reduce((s,i,k)=>{if(k===exceto)return s;const e=estDe(i);return e.id===id?s+i.qtd*e.g:s},0);
+const cabeDrip=(id,qtd,exceto)=>{const x=cafeP(id);return !!x&&usadoCarrinho(id,exceto)+qtd*DRIP_G<=x.estoque};
 const cabeMais=(c,peso,qtd,exceto)=>usadoCarrinho(c.id,exceto)+qtd*pesoEst(c,peso)<=c.estoque;
 const fKg=g=>(Math.max(0,+g||0)/1000).toLocaleString('pt-BR',{maximumFractionDigits:3})+' kg';
 const fEst=c=>porUn(c)?`${Math.max(0,c.estoque)} un.`:fKg(c.estoque);
-const estBaixo=c=>temEst(c)&&(porUn(c)?c.estoque<=5:c.estoque<1000);
+const estBaixo=c=>c.perfil!=='drip'&&temEst(c)&&(porUn(c)?c.estoque<=5:c.estoque<1000);
 const ultimosTxt=c=>porUn(c)?`Últimas ${c.estoque} unidades.`:`Restam só ${fKg(c.estoque)} desta torra.`;
 const semEstTxt=c=>porUn(c)?`Temos só ${Math.max(0,c.estoque)} unidade${c.estoque===1?'':'s'} agora.`:`Temos só ${fKg(c.estoque)} desse café agora. Diminua a quantidade ou escolha um pacote menor.`;
 const precoDe=(c,peso)=>c?(temPesos(c)&&c.precos[peso||PESO_INI]!=null?c.precos[peso||PESO_INI]:c.preco):0;
@@ -1840,6 +1851,8 @@ if(D.cupons&&!D.cupons.some(c=>c.embalagem))D.cupons.splice(1,0,{codigo:'AMIGO5'
 if(!Banco.ligado()&&D.site&&!D.site.haBranco){(D.cafes||[]).forEach(c=>c.harmoniza={combina:[],dicas:[]});D.site.haBranco=true}
 if(D.site&&D.site.aviso&&D.site.aviso.texto==='Frete grátis acima de R$ 200 · Torra fresca toda segunda-feira')D.site.aviso.texto='Frete grátis acima de R$ 200 · Torra fresca toda semana';
 if(D.site&&D.site.heroFoto==='/img/benni-lata.jpg')D.site.heroFoto='/img/benni-kraft.jpg';
+/* 16/12: drip agora precisa do café escolhido; o do carrinho antigo (só com o sabor no texto) sai */
+D.carrinho=(D.carrinho||[]).filter(i=>!(i.cafeId==='drip'&&!i.sabor));
 /* 14/11: topo passa a explicar as linhas de sabor */
 if(D.site&&D.site.heroTitulo==='Café é vida, <em>é futuro.</em>'){D.site.heroTitulo='Como entender os sabores dos cafés <em>Benni</em>';D.site.heroSub='Nossos cafés são organizados em linhas sensoriais, identificadas por números.'}
 if(D.site&&D.site.aviso&&['Frete grátis acima de R$ 150 · Torra fresca toda segunda-feira','Frete grátis acima de R$ 300 · Torra fresca toda segunda-feira'].includes(D.site.aviso.texto))D.site.aviso.texto='Frete grátis acima de R$ 200 · Torra fresca toda segunda-feira';
@@ -2443,8 +2456,8 @@ function pgLinhas(){
     ${kit||drip?`<section class="pr-drip" aria-label="Drip coffee">
       <img src="${kit?kit.foto:drip.foto}" alt="${esc(kit?kit.nome:drip.nome)}" loading="lazy">
       <div><h2>Drip Coffee</h2>
-        <p>Café especial em dose individual, prático e de alta qualidade, para preparar em qualquer lugar. ${kit?`O ${esc(kit.nome.split('·')[0].trim().toLowerCase())} traz ${esc((kit.notas||[])[0]||'9 sachês')}, três de cada linha: o jeito mais fácil de descobrir a sua.`:''}</p>
-        <div class="acoes">${kit&&temEst(kit)?`<button type="button" class="m3-btn" onclick="m3Add('${kit.id}','Sachês prontos')">Pôr o kit na caixa · ${fmt(kit.preco)}</button>`:''}${drip?`<a class="m3-btn claro" href="#/cafe/${drip.id}">Drip avulso, ${fmt(drip.preco)} o sachê</a>`:''}</div>
+        <p>Café especial em dose individual, prático e de alta qualidade, para preparar em qualquer lugar.${drip?' Você escolhe de quais cafés e quantos de cada.':''} ${kit?`O ${esc(kit.nome.split('·')[0].trim().toLowerCase())} traz ${esc((kit.notas||[])[0]||'9 sachês')}, três de cada linha: o jeito mais fácil de descobrir a sua.`:''}</p>
+        <div class="acoes">${kit&&temEst(kit)?`<button type="button" class="m3-btn" onclick="m3Add('${kit.id}','Sachês prontos')">Pôr o kit na caixa · ${fmt(kit.preco)}</button>`:''}${drip?`<a class="m3-btn${kit?' claro':''}" href="#/cafe/${drip.id}">Escolher meus drips · ${fmt(drip.preco)} o sachê</a>`:''}</div>
       </div>
     </section>`:''}
   </div>
@@ -2501,10 +2514,10 @@ function blocoCompra(c){
         ${m3Status(c)==='Em breve'?'<div><b style="font-size:1.1rem;color:var(--cafe)">Em desenvolvimento</b><p class="sub" style="margin:4px 0 0">Este café ainda está sendo criado. Deixe seu e-mail e avisamos quando ele chegar.</p></div>':'<div><b style="font-size:1.1rem;color:var(--cafe)">Esgotado por enquanto</b><p class="sub" style="margin:4px 0 0">Deixe seu e-mail e avisamos quando a próxima torra sair.</p></div>'}
         <form class="linha-form" onsubmit="event.preventDefault();aviseMe('${c.id}',this.email.value)"><label class="campo"><span class="esc">E-mail</span><input name="email" type="email" required placeholder="seu@email.com"></label><button class="btn btn-cafe">Avise-me</button></form>
       </div>`;
+  if(ehDrip(c))return blocoDrip(c);
   return `<div class="comprar">
         <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px"><span class="preco num" style="font-size:1.6rem">${fmt(precoDe(c,ESC.peso))}</span><span class="sub">${c.unidade||'pacote de '+(ESC.peso||PESO_INI)+' g'}${c.sca?` · ${c.sca} pontos`:''}</span></div>
         ${temPesos(c)?blocoPesos(c,ESC.peso,'ESC.peso'):''}
-        ${ehDrip(c)?`<label class="campo">Qual sabor?<select onchange="ESC.sabor=this.value">${saboresDrip().map(x=>`<option ${ESC.sabor===x?'selected':''}>${esc(x)}</option>`).join('')}</select></label>`:''}
         ${ehKit(c)?'':`<label class="campo">Como você quer o café?<select onchange="ESC.moagem=this.value">${MOAGENS.map(m=>`<option ${ESC.moagem===m?'selected':''}>${m}</option>`).join('')}</select></label>`}
         <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
           <div class="qtd"><button aria-label="Menos" onclick="ESC.qtd=Math.max(1,ESC.qtd-1);atualizar()">−</button><span class="num">${ESC.qtd}</span><button aria-label="Mais" onclick="if(cabeMais(cafeP('${c.id}'),ESC.peso,ESC.qtd+1))ESC.qtd++;else toast(semEstTxt(cafeP('${c.id}')));atualizar()">+</button></div>
@@ -2513,6 +2526,32 @@ function blocoCompra(c){
         ${ehKit(c)||!CLUBE_ON?'':`<button class="btn btn-oliva" onclick="CLUBE={plano:'sempre',qtd:1,cafeId:'${c.id}',moagem:ESC.moagem};ir('#/clube')">Assinar este café todo mês</button>`}
         ${estBaixo(c)?`<span class="sub" style="font-size:.88rem">${ultimosTxt(c)}</span>`:''}
       </div>`;
+}
+/* 16/12 (Edu): drip, o cliente escolhe quantos quer de cada café. Café esgotado aparece apagado. */
+let DRIP={};
+function blocoDrip(c){
+  const cafes=saboresDrip(), n=Object.values(DRIP).reduce((s,x)=>s+x,0);
+  return `<div class="comprar">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px"><span class="preco num" style="font-size:1.6rem">${fmt(c.preco)}</span><span class="sub">cada sachê de ${DRIP_G} g</span></div>
+        <div class="drip-esc" role="group" aria-label="Quantos drips de cada café">
+          <p class="sub" style="margin:0">Escolha quantos drips você quer de cada café:</p>
+          ${cafes.map(x=>{const q=DRIP[x.id]||0, l=LINHAS.find(y=>y.id===x.perfil), esg=!q&&!cabeDrip(x.id,1);
+            return `<div class="drip-l${esg?' esg':''}${q?' on':''}"><i style="background:${l?l.cor:'#ccc'}" aria-hidden="true"></i><span><b>${esc(x.nome)}</b>${l?`<small>${esc(l.nome)}</small>`:''}</span>${esg?'<em>Esgotado</em>':`<div class="qtd"><button type="button" aria-label="Menos ${esc(x.nome)}" ${q?'':'disabled'} onclick="dripMuda('${x.id}',-1)">−</button><span class="num">${q}</span><button type="button" aria-label="Mais ${esc(x.nome)}" onclick="dripMuda('${x.id}',1)">+</button></div>`}</div>`}).join('')}
+        </div>
+        <button class="btn btn-cafe" ${n?'':'disabled'} onclick="addDrips('${c.id}')">${n?`Pôr ${n} drip${n>1?'s':''} no carrinho · ${fmt(c.preco*n)}`:'Escolha pelo menos um drip'}</button>
+      </div>`;
+}
+function dripMuda(id,d){
+  const q=Math.max(0,(DRIP[id]||0)+d), x=cafeP(id), ja=(D.carrinho.find(i=>ehDrip(cafeP(i.cafeId))&&i.sabor===id)||{}).qtd||0;
+  if(d>0&&!cabeDrip(id,q)){const m=Math.max(0,Math.floor((x.estoque-usadoCarrinho(id))/DRIP_G));toast(m?`Do ${x.nome} temos café para mais ${m} drip${m>1?'s':''} agora.`:`O ${x.nome} acabou para drip agora.`);return}
+  if(d>0&&q+ja>50){toast('No site dá para levar até 50 drips de cada café. Para mais, fale com a gente pelo WhatsApp.');return}
+  DRIP[id]=q;atualizar();
+}
+function addDrips(id){
+  let n=0;
+  for(const [s,q] of Object.entries(DRIP)){if(!q)continue;const x=cafeP(s);if(!x||!cabeDrip(s,q)){toast(`Não tem mais café do ${x?x.nome:'café escolhido'} para tantos drips.`);return}
+    const ex=D.carrinho.find(i=>i.cafeId===id&&i.sabor===s);if(ex)ex.qtd+=q;else D.carrinho.push({cafeId:id,sabor:s,moagem:x.nome,qtd:q});n+=q}
+  if(!n)return;DRIP={};salvar();toast(`${n} drip${n>1?'s':''} no carrinho.`);atualizar();
 }
 function pc2Pacote(c,l){
   const st=m3Status(c);
@@ -2567,7 +2606,7 @@ function pgCafe(id){
   ${vizinhos.length?`<section class="wrap pc2-mesma"><div class="pc2-mesma-cab"><h2 class="pc2-tit">Da mesma linha</h2><p class="sub">${esc(PR_TXT[l.id]||l.resumo||'')}</p></div>
     <div class="pc2-viz">${vizinhos.map(x=>{const a=x.apresentacao||apresentacaoDaLinha(x)||{},st=m3Status(x);return `<a class="pc2-vcard" href="#/cafe/${x.id}"><span class="pr-pacs">${pc2Pacote(x,l)}</span><span class="pr-tabua"></span><b>${esc(x.nome)}</b>${st!=='Em breve'&&a.tag?`<span class="sub">${esc(a.tag)}</span>`:''}<span class="pc2-link">${st==='Em breve'?'Saber mais':st?'Ver e pedir aviso':'Ver este café'} →</span></a>`}).join('')}</div></section>`:''}
   <section class="wrap pc2-quiz"><div><h2>Ainda em dúvida?</h2><p>Responda umas perguntas rápidas e a gente indica o café com a sua cara.</p></div><a class="btn btn-cafe" href="#/quiz">Fazer o quiz do café</a></section>
-  ${esg?'':`<div class="pc2-barra" id="pc2-barra" aria-hidden="true"><div class="wrap"><span class="pc2-barra-nome">${l?`<i></i>`:''}<b>${esc(c.nome)}</b><span class="num">${fmt(precoDe(c,ESC.peso))} · ${ESC.peso||PESO_INI} g</span></span><button class="btn btn-cafe" tabindex="-1" onclick="document.getElementById('pc2-compra').scrollIntoView({behavior:'smooth',block:'center'})">Comprar</button></div></div>`}
+  ${esg?'':`<div class="pc2-barra" id="pc2-barra" aria-hidden="true"><div class="wrap"><span class="pc2-barra-nome">${l?`<i></i>`:''}<b>${esc(c.nome)}</b><span class="num">${fmt(precoDe(c,ESC.peso))} · ${ehDrip(c)?'o sachê':(ESC.peso||PESO_INI)+' g'}</span></span><button class="btn btn-cafe" tabindex="-1" onclick="document.getElementById('pc2-compra').scrollIntoView({behavior:'smooth',block:'center'})">Comprar</button></div></div>`}
 </div>`);
 }
 /* barra de compra: aparece quando a caixa de compra já passou para cima da tela */
@@ -2579,7 +2618,7 @@ function pc2Depois(){
   pc2Obs.observe(cx);
 }
 function addCarrinho(id){
-  const c=cafeP(id);if(ehDrip(c))ESC.moagem='Sabor '+(ESC.sabor||saboresDrip()[0]||'');else if(ehKit(c))ESC.moagem='Sachês prontos';
+  const c=cafeP(id);if(ehDrip(c))return addDrips(id);if(ehKit(c))ESC.moagem='Sachês prontos';
   const peso=temPesos(c)?(ESC.peso||PESO_INI):null;
   const ex=D.carrinho.find(i=>i.cafeId===id&&i.moagem===ESC.moagem&&(i.peso||null)===peso);
   if(!cabeMais(c,peso,ESC.qtd)){toast(semEstTxt(c));return}
@@ -2587,7 +2626,7 @@ function addCarrinho(id){
   salvar();toast(`${ESC.qtd} × ${c.nome}${peso?' ('+peso+' g)':''} no carrinho.`);ESC={qtd:1,moagem:'Em grão',peso:PESO_INI,sabor:''};atualizar();
 }
 /* sabores do drip: os cafés da linha que estão à venda */
-function saboresDrip(){return D.cafes.filter(x=>x.ativo&&!ehKit(x)&&temEst(x)).map(x=>x.nome)}
+function saboresDrip(){return D.cafes.filter(x=>x.ativo&&['classicos','frutados','fermentados'].includes(x.perfil)&&!(x.notas||[]).includes('Em desenvolvimento'))}
 /* seletor de tamanho (50 g a 600 g; 250 g e 500 g marcados como padrão) */
 function blocoPesos(c,atual,alvo){
   return `<div class="pesos" role="group" aria-label="Tamanho do pacote">${PESOS.map(p=>{const acabou=!cabeMais(c,p,1);return `<button type="button" aria-pressed="${(atual||PESO_INI)===p}" class="${PESOS_PADRAO.includes(p)?'padrao':''}${acabou?' acabou':''}" ${acabou?'disabled title="Acabou neste tamanho"':''} onclick="${alvo}=${p};atualizar()"><b>${p} g</b><small>${fmt(c.precos[p])}</small>${acabou?'<i>acabou</i>':PESOS_PADRAO.includes(p)?'<i>padrão</i>':''}</button>`}).join('')}</div>`;
@@ -2774,7 +2813,7 @@ function confereCupomLoja(cod){
     .catch(e=>{CHK.cupom='';CHK.orc=null;CHK.erroCupom=e.message;if(CHK.cep)return cotaLoja(CHK.cep);atualizar()});
 }
 function aplicaCupom(cod){if(lojaReal())return confereCupomLoja(cod);const k=contas();const cv=cupomValido(cod,k.sub);CHK.cupom=cv.erro?'':cod.trim().toUpperCase();CHK.erroCupom=cv.erro||'';if(cv.cupom)toast(`Cupom ${cv.cupom.codigo} aplicado.`);if(lojaReal()&&CHK.cep)return cotaLoja(CHK.cep);atualizar()}
-function mudaQtd(i,d){const it=D.carrinho[i],c=cafeP(it.cafeId);if(d>0&&!cabeMais(c,it.peso,it.qtd+d,i)){toast(semEstTxt(c))}else it.qtd+=d;if(it.qtd<=0)D.carrinho.splice(i,1);salvar();if(lojaReal()&&CHK.cep&&D.carrinho.length)return cotaLoja(CHK.cep);if(lojaReal()&&CHK.cupom&&D.carrinho.length)return confereCupomLoja(CHK.cupom);atualizar()}
+function mudaQtd(i,d){const it=D.carrinho[i],c=cafeP(it.cafeId),dr=ehDrip(c)&&it.sabor;if(d>0&&(dr?!cabeDrip(it.sabor,it.qtd+d,i):!cabeMais(c,it.peso,it.qtd+d,i))){toast(dr?`Não tem mais café do ${cafeP(it.sabor)?.nome||'café escolhido'} para outro drip.`:semEstTxt(c))}else if(dr&&it.qtd+d>50){toast('No site dá para levar até 50 drips de cada café.')}else it.qtd+=d;if(it.qtd<=0)D.carrinho.splice(i,1);salvar();if(lojaReal()&&CHK.cep&&D.carrinho.length)return cotaLoja(CHK.cep);if(lojaReal()&&CHK.cupom&&D.carrinho.length)return confereCupomLoja(CHK.cupom);atualizar()}
 /* ============ Loja de verdade (modo banco, 01/12) ============
    Frete pelo servidor (Melhor Envio, ou a tabela da loja enquanto ele não está ligado)
    e pagamento pelo Mercado Pago: Pix com QR de verdade e cartão no formulário seguro
@@ -2783,7 +2822,7 @@ function mudaQtd(i,d){const it=D.carrinho[i],c=cafeP(it.cafeId);if(d>0&&!cabeMai
    O modo apresentação continua com as simulações de sempre. */
 const lojaReal=()=>Banco.ligado();
 const UFS=['AC','AL','AM','AP','BA','CE','DF','ES','GO','MA','MG','MS','MT','PA','PB','PE','PI','PR','RJ','RN','RO','RR','RS','SC','SE','SP','TO'];
-function itensServidor(){return D.carrinho.map(i=>({cafe_id:i.cafeId,qtd:i.qtd,peso:i.peso||null,moagem:i.moagem||''}))}
+function itensServidor(){return D.carrinho.map(i=>({cafe_id:i.cafeId,qtd:i.qtd,peso:i.peso||null,moagem:i.moagem||'',...(i.sabor?{sabor:i.sabor}:{})}))}
 function cotaLoja(cep){
   const n=String(cep||'').replace(/\D/g,'');CHK.cep=cep;
   if(n.length!==8){CHK.erroCep='O CEP precisa ter 8 números.';CHK.frete=null;CHK.opcoes=null;atualizar();return}
@@ -3994,7 +4033,7 @@ const npNum=v=>Math.max(0,parseFloat(String(v||'').replace(',','.'))||0);
 function npConta(){const sub=NP.itens.reduce((s,it)=>s+npPreco(it)*(+it.qtd||0),0),des=NP.descTipo==='%'?sub*Math.min(npNum(NP.desconto),100)/100:Math.min(npNum(NP.desconto),sub),fr=npNum(NP.frete);const r2=x=>Math.round(x*100)/100;return{sub:r2(sub),des:r2(des),fr:r2(fr),total:r2(Math.max(0,sub-des)+fr)}}
 function npTotal(){const k=npConta(),el=document.getElementById('np-total');if(el)el.innerHTML=`Produtos ${fmt(k.sub)}${k.des?` · desconto −${fmt(k.des)}`:''}${k.fr?` · frete ${fmt(k.fr)}`:''} · <b>Total ${fmt(k.total)}</b>`}
 function npMuda(campo,v,redesenha){const p=campo.split('.');let o=NP;while(p.length>1)o=o[p.shift()];o[p[0]]=v;NP.erro='';if(redesenha)atualizar();else npTotal()}
-function npItem(i,campo,v){const it=NP.itens[i];it[campo]=campo==='qtd'?Math.max(1,parseInt(v)||1):campo==='peso'?+v:v;if(campo==='cafeId'){const c=cafeP(v);if(c&&porUn(c))it.moagem='';else if(!it.moagem)it.moagem='Em grão'}atualizar()}
+function npItem(i,campo,v){const it=NP.itens[i];if(campo==='cafeId')it.sabor='';it[campo]=campo==='qtd'?Math.max(1,parseInt(v)||1):campo==='peso'?+v:v;if(campo==='cafeId'){const c=cafeP(v);if(c&&porUn(c))it.moagem='';else if(!it.moagem)it.moagem='Em grão'}atualizar()}
 function admNovoPedido(){
   if(!NP)NP=npNovo();
   const clis=[...D.clientes].sort((a,b)=>String(a.nome).localeCompare(String(b.nome),'pt-BR'));
@@ -4003,6 +4042,7 @@ function admNovoPedido(){
       <select aria-label="Café" onchange="npItem(${i},'cafeId',this.value)"><option value="">Escolha o café…</option>${opC.replace(`value="${it.cafeId}"`,`value="${it.cafeId}" selected`)}</select>
       ${c&&!porUn(c)?`<select aria-label="Tamanho" onchange="npItem(${i},'peso',this.value)">${(temPesos(c)?PESOS.filter(p=>c.precos[p]!=null):[PESO_INI]).map(p=>`<option value="${p}" ${+it.peso===p?'selected':''}>${p} g</option>`).join('')}</select>
       <select aria-label="Moagem" onchange="npItem(${i},'moagem',this.value)">${MOAGENS.map(m=>`<option ${it.moagem===m?'selected':''}>${m}</option>`).join('')}</select>`:''}
+      ${c&&ehDrip(c)?`<select aria-label="De qual café" onchange="npItem(${i},'sabor',this.value)"><option value="">De qual café?</option>${saboresDrip().map(x=>`<option value="${x.id}" ${it.sabor===x.id?'selected':''}>${esc(x.nome)} (${fKg(x.estoque)})</option>`).join('')}</select>`:''}
       <input aria-label="Quantidade" type="number" min="1" value="${it.qtd}" onchange="npItem(${i},'qtd',this.value)" style="width:72px">
       <span class="num np-pr">${c?fmt(npPreco(it)*it.qtd):''}</span>
       ${NP.itens.length>1?`<button type="button" class="btn-txt" aria-label="Tirar este item" onclick="NP.itens.splice(${i},1);atualizar()">✕</button>`:''}
@@ -4045,10 +4085,11 @@ async function npSalvar(){
   const err=t=>{NP.erro=t;atualizar()};
   if(!its.length)return err('Escolha pelo menos um café.');
   if(!NP.clienteId){if(!NP.cli.nome.trim())return err('Digite o nome do cliente.');if(!(NP.cli.telefone.trim()||NP.cli.email.trim()||NP.cli.instagram.trim()))return err('Informe pelo menos um contato do cliente: celular, e-mail ou Instagram.')}
+  if(its.some(it=>ehDrip(cafeP(it.cafeId))&&!it.sabor))return err('Escolha de qual café é cada drip.');
   if(NP.enviar&&soDig(NP.end.cep).length!==8)return err('O CEP precisa ter 8 números.');
-  if(NP.status!=='aguardando'){const soma={};its.forEach(it=>{const c=cafeP(it.cafeId);soma[c.id]=(soma[c.id]||0)+it.qtd*pesoEst(c,it.peso)});for(const [id,g] of Object.entries(soma)){const c=cafeP(id);if(c.estoque<g)return err(`${c.nome} tem só ${fEst(c)} no estoque. Lance a entrada em Produtos e estoque antes, ou diminua a quantidade.`)}}
+  if(NP.status!=='aguardando'){const soma={};its.forEach(it=>{const e=estDe(it);soma[e.id]=(soma[e.id]||0)+it.qtd*e.g});for(const [id,g] of Object.entries(soma)){const c=cafeP(id);if(c.estoque<g)return err(`${c.nome} tem só ${fEst(c)} no estoque. Lance a entrada em Produtos e estoque antes, ou diminua a quantidade.`)}}
   const k=npConta();
-  const itens=its.map(it=>{const c=cafeP(it.cafeId);return porUn(c)?{cafe_id:c.id,qtd:+it.qtd}:{cafe_id:c.id,qtd:+it.qtd,peso:+it.peso,moagem:it.moagem}});
+  const itens=its.map(it=>{const c=cafeP(it.cafeId);return porUn(c)?{cafe_id:c.id,qtd:+it.qtd,...(ehDrip(c)?{sabor:it.sabor}:{})}:{cafe_id:c.id,qtd:+it.qtd,peso:+it.peso,moagem:it.moagem}});
   const ent=NP.enviar?{...NP.end,cep:soDig(NP.end.cep)}:{};
   if(Banco.ligado()){
     NP.ocupado=true;atualizar();
@@ -4061,9 +4102,9 @@ async function npSalvar(){
   let cid=NP.clienteId;
   if(!cid){cid=Banco.novoId('c');D.clientes.push({id:cid,nome:NP.cli.nome.trim(),email:NP.cli.email.trim(),telefone:NP.cli.telefone.trim(),instagram:NP.cli.instagram.trim(),origem:NP.canal==='outro'?'whatsapp':NP.canal,desde:new Date().toISOString(),cidade:NP.end.cidade||'',uf:(NP.end.uf||'').toUpperCase()})}
   const id=Math.max(1000,...D.pedidos.map(p=>p.id))+1;
-  const p={id,clienteId:cid,data:new Date().toISOString(),itens:its.map(it=>{const c=cafeP(it.cafeId);return{cafeId:c.id,qtd:+it.qtd,moagem:porUn(c)?'Sachês prontos':it.moagem,...(porUn(c)?{}:{peso:+it.peso}),preco:npPreco(it)}}),subtotal:k.sub,desconto:k.des,frete:k.fr,total:k.total,status:'aguardando',pagamento:NP.pagamento,origem:'painel',canal:NP.canal,obs:NP.obs.trim(),rastreio:'',entrega:NP.enviar?ent:{servico:{id:'gratis',nome:'Entrega em mãos ou retirada',em_maos:true}}};
+  const p={id,clienteId:cid,data:new Date().toISOString(),itens:its.map(it=>{const c=cafeP(it.cafeId);return{cafeId:c.id,qtd:+it.qtd,moagem:ehDrip(c)?(cafeP(it.sabor)?.nome||''):porUn(c)?'Sachês prontos':it.moagem,...(ehDrip(c)?{sabor:it.sabor}:{}),...(porUn(c)?{}:{peso:+it.peso}),preco:npPreco(it)}}),subtotal:k.sub,desconto:k.des,frete:k.fr,total:k.total,status:'aguardando',pagamento:NP.pagamento,origem:'painel',canal:NP.canal,obs:NP.obs.trim(),rastreio:'',entrega:NP.enviar?ent:{servico:{id:'gratis',nome:'Entrega em mãos ou retirada',em_maos:true}}};
   D.pedidos.unshift(p);
-  if(NP.status!=='aguardando'){p.itens.forEach(i=>movEstoque(i.cafeId,-i.qtd*pesoEst(cafeP(i.cafeId),i.peso),'Venda '+(CANAIS[NP.canal]||''),'#'+id));p.status=NP.status;p.pagoEm=p.data}
+  if(NP.status!=='aguardando'){p.itens.forEach(i=>{const e=estDe(i);movEstoque(e.id,-i.qtd*e.g,'Venda '+(CANAIS[NP.canal]||''),'#'+id)});p.status=NP.status;p.pagoEm=p.data}
   salvar();NP=null;toast(`Pedido #${id} lançado.`);ir('#/sala-de-torra/pedido/'+id);
 }
 const aCombinar=p=>!!(p.entrega&&p.entrega.servico&&p.entrega.servico.a_combinar);
@@ -4945,7 +4986,7 @@ function admVenda(q){
       ${VENDA.clienteId?'':`<label class="campo largo">Descrição (opcional)<input name="nome" placeholder="Ex.: Feira do produtor de sábado"></label>`}
     </div>
     <div><b style="display:block;margin-bottom:8px">Cafés vendidos</b>
-      <div class="lista-ed">${VENDA.itens.map((it,i)=>{const c=cafeP(it.cafeId);return `<div class="ed venda-it"><select aria-label="Café" onchange="VENDA.itens[${i}].cafeId=this.value;atualizar()">${D.cafes.filter(x=>x.ativo).map(x=>`<option value="${x.id}" ${x.id===it.cafeId?'selected':''}>Nº ${numCafe(x)} · ${esc(x.nome)} (${x.estoque} em estoque)</option>`).join('')}</select><input type="number" min="1" aria-label="Quantidade de pacotes" value="${it.qtd}" onchange="VENDA.itens[${i}].qtd=Math.max(1,parseInt(this.value)||1);atualizar()"><span class="num">${fmt((c?.preco||0)*it.qtd)}</span>${VENDA.itens.length>1?`<button type="button" class="btn-txt" onclick="VENDA.itens.splice(${i},1);atualizar()">Tirar</button>`:''}</div>`}).join('')}</div>
+      <div class="lista-ed">${VENDA.itens.map((it,i)=>{const c=cafeP(it.cafeId);return `<div class="ed venda-it"><select aria-label="Café" onchange="VENDA.itens[${i}].cafeId=this.value;VENDA.itens[${i}].sabor='';atualizar()">${D.cafes.filter(x=>x.ativo).map(x=>`<option value="${x.id}" ${x.id===it.cafeId?'selected':''}>Nº ${numCafe(x)} · ${esc(x.nome)} (${x.estoque} em estoque)</option>`).join('')}</select>${c&&ehDrip(c)?`<select aria-label="De qual café" onchange="VENDA.itens[${i}].sabor=this.value"><option value="">De qual café?</option>${saboresDrip().map(x=>`<option value="${x.id}" ${it.sabor===x.id?'selected':''}>${esc(x.nome)} (${fKg(x.estoque)})</option>`).join('')}</select>`:''}<input type="number" min="1" aria-label="Quantidade de pacotes" value="${it.qtd}" onchange="VENDA.itens[${i}].qtd=Math.max(1,parseInt(this.value)||1);atualizar()"><span class="num">${fmt((c?.preco||0)*it.qtd)}</span>${VENDA.itens.length>1?`<button type="button" class="btn-txt" onclick="VENDA.itens.splice(${i},1);atualizar()">Tirar</button>`:''}</div>`}).join('')}</div>
       <button type="button" class="btn btn-linha btn-pq" style="color:var(--cafe);margin-top:10px" onclick="VENDA.itens.push({cafeId:disponiveis()[0]?.id||'',qtd:1});atualizar()">+ Outro café</button></div>
     <div class="grade-campos" style="align-items:end"><label class="campo">Desconto (R$)<input type="number" min="0" step="0.01" value="${VENDA.desconto}" onchange="VENDA.desconto=Math.max(0,+this.value||0);atualizar()"></label>
       <div><span class="rot">Total da venda</span><div style="font-family:var(--f-tit);font-size:2.2rem;color:var(--tinta)" class="num">${fmt(Math.max(0,sub-VENDA.desconto))}</div></div></div>
@@ -4955,11 +4996,12 @@ function admVenda(q){
 }
 function salvaVenda(f){
   const err=t=>{$('#erro-venda').outerHTML=`<div class="erro" id="erro-venda">${t}</div>`};
-  const soma={};VENDA.itens.forEach(i=>{const c=cafeP(i.cafeId);soma[i.cafeId]=(soma[i.cafeId]||0)+i.qtd*pesoEst(c,PESO_INI)});
+  if(VENDA.itens.some(i=>ehDrip(cafeP(i.cafeId))&&!i.sabor))return err('Escolha de qual café é cada drip.');
+  const soma={};VENDA.itens.forEach(i=>{const e=estDe({...i,peso:PESO_INI});soma[e.id]=(soma[e.id]||0)+i.qtd*e.g});
   for(const [id,q] of Object.entries(soma)){const c=cafeP(id);if(!c)return err('Escolha o café vendido.');if(c.estoque<q)return err(`${esc(c.nome)} tem só ${fEst(c)} no estoque. Lance a entrada em Produtos e estoque antes, ou diminua a quantidade.`)}
   if(Banco.ligado()){
     /* no banco: a função do servidor confere o estoque, calcula o valor com o preço do cadastro e baixa o estoque, tudo junto */
-    const args={p_canal:f.canal.value,p_itens:VENDA.itens.map(i=>({cafe_id:i.cafeId,qtd:i.qtd})),p_pagamento:f.pagamento.value,p_data:f.data.value,p_cliente_id:VENDA.clienteId||null,p_nome:f.nome?f.nome.value.trim():'',p_desconto:VENDA.desconto||0};
+    const args={p_canal:f.canal.value,p_itens:VENDA.itens.map(i=>({cafe_id:i.cafeId,qtd:i.qtd,...(i.sabor?{sabor:i.sabor}:{})})),p_pagamento:f.pagamento.value,p_data:f.data.value,p_cliente_id:VENDA.clienteId||null,p_nome:f.nome?f.nome.value.trim():'',p_desconto:VENDA.desconto||0};
     Banco.acao('registrar_venda',args).then(ok=>{if(!ok)return;VENDA=null;toast('Venda registrada. O estoque já baixou.');FIN_MES=0;ir('#/sala-de-torra/financeiro')});
     return;
   }
@@ -4967,7 +5009,7 @@ function salvaVenda(f){
   const data=new Date(f.data.value+'T12:00:00').toISOString();
   const l={id:Banco.novoId('l'),data,tipo:'entrada',canal:f.canal.value,clienteId:VENDA.clienteId||null,nome:f.nome?f.nome.value.trim():'',itens:VENDA.itens.map(i=>({...i})),valor:Math.round(Math.max(0,sub-VENDA.desconto)*100)/100,pagamento:f.pagamento.value,descricao:''};
   D.lancamentos.unshift(l);
-  l.itens.forEach(i=>movEstoque(i.cafeId,-i.qtd,'Venda '+CANAIS[l.canal],''));
+  l.itens.forEach(i=>{const e=estDe({...i,peso:PESO_INI});movEstoque(e.id,-i.qtd*e.g,'Venda '+CANAIS[l.canal],'')});
   VENDA=null;salvar();toast(`Venda de ${fmt(l.valor)} registrada. O estoque já baixou.`);FIN_MES=0;ir('#/sala-de-torra/financeiro');
 }
 function admSaida(){
