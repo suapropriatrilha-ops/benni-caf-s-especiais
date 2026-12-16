@@ -1423,8 +1423,10 @@ body:has(.m3-barra) .whats{bottom:92px}
 .pr-tam h2,.pr-drip h2{font-size:clamp(2rem,3.8vw,3rem);margin-bottom:12px}
 .pr-tam p{margin:0;color:var(--suave);max-width:38ch}
 .pr-tams{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;align-items:end;text-align:center}
-.pr-tams .s{margin:0 auto 14px;border-radius:8px 8px 4px 4px;background:linear-gradient(90deg,#B2864E,#C9A06A 15%,#D0A874 50%,#C9A06A 85%,#B2864E);display:grid;place-items:center;box-shadow:inset 0 10px 0 rgba(60,38,16,.08)}
-.pr-tams .s b{background:#FFFDF8;padding:5px 9px;font-weight:600;font-size:.86rem;white-space:nowrap}
+.pr-tams{grid-template-rows:auto auto auto}.pr-tams>div{display:grid;grid-row:span 3;grid-template-rows:subgrid;row-gap:0}.pr-tams .s{margin:0 auto 14px;align-self:end}.pr-tams .emb{display:block;width:100%;height:auto;overflow:visible}
+.pr-emb-leg{display:grid;grid-template-columns:1fr 1fr;gap:12px 24px;margin-top:28px;padding-top:20px;border-top:1px solid var(--linha);font-size:.9rem;color:var(--suave)}
+.pr-emb-leg>span{display:flex;gap:10px;align-items:flex-start}.pr-emb-leg b{color:var(--tinta);font-weight:600}
+.pr-emb-leg i{flex:0 0 22px;height:22px;border-radius:50%;background:var(--oliva);color:#fff;font-style:normal;font-weight:700;font-size:.78rem;display:grid;place-items:center;margin-top:1px}
 .pr-tams strong{display:block;font-family:var(--f-tit);font-weight:400;font-size:1.25rem}
 .pr-tams span{display:block;color:var(--suave);font-size:.9rem;margin-top:2px}
 .pr-drip{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);background:var(--tinta);color:var(--papel);margin-bottom:72px}
@@ -1463,7 +1465,7 @@ body:has(.m3-barra) .whats{bottom:92px}
   .pr-pontos button[aria-current="true"]{background:var(--tinta);color:var(--papel)}
   .pr-painel{margin-top:0;padding:28px 16px 30px;margin-left:-4px;margin-right:-4px}
   .pr-cab{margin-bottom:22px;padding-bottom:20px}
-  .pr-tam{padding:56px 0 48px}.pr-tams{gap:10px}.pr-tams .s b{font-size:.74rem;padding:4px 6px}
+  .pr-tam{padding:56px 0 48px}.pr-tams{gap:10px}.pr-emb-leg{grid-template-columns:1fr;margin-top:20px}
 }
 @media (max-width:600px){
   .pr-cafe{display:flex}
@@ -2345,6 +2347,45 @@ function prGrupo(l){
     <span class="pr-abrir">${on?'Aberta logo abaixo':`Ver os ${cs.length} cafés`}</span>
   </button>`;
 }
+/* 16/12 (Edu): embalagem desenhada como a de verdade (fotos): kraft em pé, faixa "pull tab to open",
+   fecho zip, válvula de respiro com os furinhos, os dois grãos e a etiqueta branca. marcar = mostra os
+   números 1 (zip) e 2 (respiro), explicados na legenda embaixo. */
+function embalagemSvg(peso,id,marcar){
+  const g='emb'+id, grao=(x,y,r)=>`<g transform="translate(${x} ${y}) rotate(${r})"><ellipse rx="7.2" ry="4.6" fill="#3B2A1E" opacity=".1"/><ellipse rx="7.2" ry="4.6" fill="none" stroke="#3B2A1E" stroke-width=".7" opacity=".75"/><path d="M-6 .6C-3-1.6 3 1.8 6-.6" fill="none" stroke="#3B2A1E" stroke-width=".7" opacity=".75"/><path d="M-5.2-1.8c1.6-1 3.4-1.4 5.2-1.3M-1 3.2c2 .2 3.6-.3 5-1.2" stroke="#3B2A1E" stroke-width=".35" opacity=".45" fill="none"/></g>`;
+  const setas=Array.from({length:9},(_,k)=>`<path d="M${48+k*4.6} 20.2l1.6 1.1-1.6 1.1z" fill="#4A3524" opacity=".6"/>`).join('');
+  const furos=[[0,-2.2],[-2,-.6],[2,-.6],[-1.2,1.7],[1.2,1.7]].map(([x,y])=>`<circle cx="${50+x}" cy="${47+y}" r=".7" fill="#3B2A1E" opacity=".85"/>`).join('');
+  const num=(x,y,n)=>`<g><circle cx="${x}" cy="${y}" r="4.4" fill="#7B2D26"/><text x="${x}" y="${y+1.6}" text-anchor="middle" font-size="4.8" font-weight="700" fill="#fff" font-family="var(--f-txt),sans-serif">${n}</text></g>`;
+  return `<svg class="emb" viewBox="0 0 100 132" role="img" aria-label="Embalagem de ${peso} com fecho zip e válvula de respiro">
+  <defs>
+    <linearGradient id="${g}k" x1="0" x2="1"><stop offset="0" stop-color="#B48752"/><stop offset=".12" stop-color="#CDA470"/><stop offset=".5" stop-color="#D6B07D"/><stop offset=".88" stop-color="#CDA470"/><stop offset="1" stop-color="#AF8250"/></linearGradient>
+    <linearGradient id="${g}s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3C2610" stop-opacity="0"/><stop offset="1" stop-color="#3C2610" stop-opacity=".22"/></linearGradient>
+    <pattern id="${g}f" width="3" height="3" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".3" fill="#7A5530" opacity=".18"/><circle cx="2.4" cy="2.2" r=".22" fill="#fff" opacity=".18"/></pattern>
+  </defs>
+  <ellipse cx="50" cy="129" rx="44" ry="2.6" fill="#3C2610" opacity=".16"/>
+  <path d="M7 4.5Q7 2 9.5 2H90.5Q93 2 93 4.5V126Q93 128 91 128H9Q7 128 7 126Z" fill="url(#${g}k)"/>
+  <path d="M7 4.5Q7 2 9.5 2H90.5Q93 2 93 4.5V126Q93 128 91 128H9Q7 128 7 126Z" fill="url(#${g}f)"/>
+  <path d="M7 2.5H93V10H7Z" fill="#fff" opacity=".07"/>
+  <path d="M9 5.4H91M9 7.4H91" stroke="#8C6234" stroke-width=".35" opacity=".45" stroke-dasharray=".8 .7"/>
+  <path d="M7 13.5l2.2 1.4-2.2 1.4M93 13.5l-2.2 1.4 2.2 1.4" fill="#F4ECDD" stroke="none"/>
+  <text x="13" y="22.3" font-size="3.3" fill="#4A3524" opacity=".75" font-family="var(--f-txt),sans-serif" letter-spacing=".1">PULL TAB TO OPEN</text>${setas}
+  <path d="M9 25H91" stroke="#4A3524" stroke-width=".5" stroke-dasharray="1.4 1" opacity=".55"/>
+  <rect x="7" y="27.2" width="86" height="4.4" fill="#8E6437" opacity=".45"/>
+  <path d="M7 27.6H93" stroke="#F6E8CC" stroke-width=".9" opacity=".85"/><path d="M7 29.4H93" stroke="#5C3E1F" stroke-width=".8" opacity=".7"/><path d="M7 30.2H93" stroke="#F6E8CC" stroke-width=".6" opacity=".6"/><path d="M7 31.6H93" stroke="#5C3E1F" stroke-width=".6" opacity=".55"/>
+  ${grao(78,42,-18)}${grao(80,56,-8)}
+  <circle cx="50.6" cy="47.8" r="7.6" fill="#5C3E1F" opacity=".22"/><circle cx="50" cy="47" r="7.6" fill="#C4965E"/><circle cx="50" cy="47" r="7.6" fill="none" stroke="#6F4D2A" stroke-width=".7" opacity=".75"/>
+  <circle cx="50" cy="47" r="5" fill="#D8B282" stroke="#6F4D2A" stroke-width=".5" opacity=".95"/>${furos}
+  <path d="M43.8 44a7.6 7.6 0 0 1 4.8-4.2" stroke="#fff" stroke-width=".7" opacity=".45" fill="none"/>
+  <rect x="19" y="66" width="62" height="46" fill="#FFFDF8" stroke="#2A1F17" stroke-width=".4"/>
+  <path d="M23 71H34" stroke="#2A1F17" stroke-width="2.2"/>
+  <text x="50" y="86" text-anchor="middle" font-size="11" font-weight="600" fill="#2A1F17" font-family="var(--f-tit),Georgia,serif">${peso}</text>
+  <path d="M25 92H75M25 96H66M25 100H71" stroke="#2A1F17" stroke-width=".55" opacity=".35"/>
+  <rect x="25" y="103" width="7" height="7" fill="none" stroke="#2A1F17" stroke-width=".5" opacity=".5"/><path d="M26.5 104.5h1.4v1.4h-1.4zM29.3 107.3h1.4v1.4h-1.4z" fill="#2A1F17" opacity=".45"/>
+  <path d="M36 106H74" stroke="#2A1F17" stroke-width=".55" opacity=".3"/>
+  <path d="M7 116Q50 121 93 116V126Q93 128 91 128H9Q7 128 7 126Z" fill="url(#${g}s)"/>
+  <path d="M10 118.5Q50 123 90 118.5" stroke="#6F4D2A" stroke-width=".4" opacity=".4" fill="none"/>
+  ${marcar?num(2,29.2,1)+`<path d="M6.4 29.2H9" stroke="#7B2D26" stroke-width=".8"/>`+num(50,60,2)+`<path d="M50 55.6V54.6" stroke="#7B2D26" stroke-width=".8"/>`:''}
+</svg>`;
+}
 function prCafe(c,l,i){
   const st=m3Status(c), dev=st==='Em breve', p=m3PerfilDe(c,l)||{}, s=prSel(c.id);
   const fd=!dev&&fichaDe(c), pf=fd&&!fd.modelo?(fd.f.perfil||{}):null;
@@ -2395,7 +2436,8 @@ function pgLinhas(){
   <div class="wrap">
     <section class="pr-tam" aria-label="Tamanhos de embalagem">
       <div><h2>Do tamanho que você precisa</h2><p>Escolha a quantidade ideal para o seu consumo, para experimentar ou para presentear. Todo café sai em grão ou moído, como você preferir.</p></div>
-      <div class="pr-tams">${tam.map(([t,d],i)=>`<div><div class="s" style="width:${84+i*26}px;height:${96+i*46}px" aria-hidden="true"><b>${t.split(' ')[0].replace(' g','')} g</b></div><strong>${t}</strong><span>${d}</span></div>`).join('')}</div>
+      <div class="pr-tam-lado"><div class="pr-tams">${tam.map(([t,d],i)=>`<div><div class="s" style="width:${70+i*15}%;max-width:${104+i*34}px">${embalagemSvg(t.split(' ')[0].replace(/\s+g$/,'').trim()+' g',i,i===2)}</div><strong>${t}</strong><span>${d}</span></div>`).join('')}</div>
+      <div class="pr-emb-leg"><span><i>1</i><span><b>Fecho zip.</b> Abre e fecha quantas vezes precisar, sem perder o frescor.</span></span><span><i>2</i><span><b>Válvula de respiro.</b> Deixa sair o gás da torra sem deixar o ar entrar.</span></span></div></div>
     </section>
     ${kit||drip?`<section class="pr-drip" aria-label="Drip coffee">
       <img src="${kit?kit.foto:drip.foto}" alt="${esc(kit?kit.nome:drip.nome)}" loading="lazy">
