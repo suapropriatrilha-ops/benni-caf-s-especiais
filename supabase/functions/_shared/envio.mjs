@@ -76,10 +76,17 @@ export async function meChamar(cfg, metodo, caminho, corpo, f = fetch) {
 
 // ---------------------------------------------------------------- cotação
 // Um "produto" do Melhor Envio por item do carrinho. Medidas em cm e kg.
+export function embalagemDoPeso(peso, embalagens = {}) {
+  const ks = Object.keys(embalagens).filter((k) => /^\d+$/.test(k)).map(Number).sort((a, b) => a - b);
+  if (embalagens[String(peso)] || !ks.length) return String(peso);
+  return String(ks.find((k) => k >= peso) ?? ks[ks.length - 1]);
+}
+
 export function montarProdutos(itens, embalagens = {}) {
   const padrao = embalagens['250'] || { peso: 0.3, altura: 7, largura: 13, comprimento: 20 };
   return itens.map((i) => {
-    const chave = i.peso ? String(i.peso) : (i.perfil === 'drip' ? 'drip' : 'kit-drip');
+    // 16/12: tamanho personalizado (ex.: 259 g) vai na embalagem do menor pacote da tabela que o comporta (300 g)
+    const chave = i.peso ? embalagemDoPeso(i.peso, embalagens) : (i.perfil === 'drip' ? 'drip' : 'kit-drip');
     const e = embalagens[chave] || padrao;
     return {
       id: `${i.cafe_id}-${i.peso || 'un'}`,

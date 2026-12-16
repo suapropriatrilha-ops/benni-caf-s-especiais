@@ -1194,6 +1194,24 @@ label.campo{display:flex;flex-direction:column;gap:6px;font-family:var(--f-mono)
 .pesos button.padrao{background:#F6E7A8}
 .pesos button i{position:absolute;top:-8px;left:50%;transform:translateX(-50%);font-style:normal;font-family:var(--f-mono);font-size:.56rem;letter-spacing:.08em;text-transform:uppercase;background:var(--tinta);color:var(--papel);padding:1px 5px;white-space:nowrap}
 .pesos button[aria-pressed="true"]{background:var(--tinta);color:var(--papel)}.pesos button[aria-pressed="true"] small{color:var(--papel)}
+.bomba{border:1px solid var(--tinta);padding:14px 14px 10px;display:flex;flex-direction:column;gap:10px;margin-top:6px}
+.bomba-cab b{display:block;font-weight:500}.bomba-cab span{font-size:.86rem;color:var(--suave)}
+.bomba-visor{display:grid;grid-template-columns:1fr 1fr;background:var(--tinta);color:#F6E7A8;border:3px solid var(--tinta);gap:3px}
+.bomba-visor>div{background:#26201A;padding:8px 12px;display:flex;flex-direction:column;align-items:flex-end}
+.bomba-visor small{font-family:var(--f-mono);font-size:.6rem;letter-spacing:.14em;text-transform:uppercase;color:#CDBF8A;align-self:flex-start}
+.bomba-visor output{font-family:var(--f-mono);font-size:1.45rem;letter-spacing:.02em;font-variant-numeric:tabular-nums}
+.bomba-modo{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.bomba-modo span{font-size:.86rem;color:var(--suave);margin-right:4px}
+.bomba-modo button{font:inherit;font-size:.86rem;padding:6px 14px;border:1px solid var(--tinta);background:transparent;color:var(--tinta);cursor:pointer}
+.bomba-modo button[aria-pressed="true"]{background:var(--tinta);color:var(--papel)}
+.bomba-campo{display:flex;flex-direction:column;gap:4px;font-size:.9rem}
+.bomba-in{display:flex;align-items:center;gap:6px;border:1px solid var(--tinta);background:#fff;padding:0 10px}
+.bomba-in input{flex:1;min-width:0;border:0;outline:0;background:transparent;font:inherit;font-family:var(--f-mono);font-size:1.05rem;padding:9px 0}
+.bomba-in input::-webkit-inner-spin-button,.bomba-in input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}.bomba-in input{-moz-appearance:textfield}
+.bomba-in em{font-style:normal;font-family:var(--f-mono);color:var(--suave)}
+.bomba-in:focus-within{outline:2px solid var(--tinta);outline-offset:1px}
+.bomba-r{width:100%;accent-color:var(--tinta);margin:4px 0 0;height:28px;cursor:pointer}
+.bomba-esc{display:flex;justify-content:space-between;font-family:var(--f-mono);font-size:.72rem;color:var(--suave);margin-top:-6px}
+.bomba-aviso{margin:0;min-height:1.2em;font-size:.84rem;color:var(--suave)}
 .m3-drip{margin:12px 0 0;font-size:.92rem}
 .m3-moagem{display:flex;gap:6px}
 .m3-moagem button{flex:1;font:inherit;font-size:.86rem;padding:9px 6px;border:1px solid var(--tinta);background:transparent;cursor:pointer;color:var(--tinta)}
@@ -1633,7 +1651,16 @@ const fEst=c=>porUn(c)?`${Math.max(0,c.estoque)} un.`:fKg(c.estoque);
 const estBaixo=c=>c.perfil!=='drip'&&temEst(c)&&(porUn(c)?c.estoque<=5:c.estoque<1000);
 const ultimosTxt=c=>porUn(c)?`Últimas ${c.estoque} unidades.`:`Restam só ${fKg(c.estoque)} desta torra.`;
 const semEstTxt=c=>porUn(c)?`Temos só ${Math.max(0,c.estoque)} unidade${c.estoque===1?'':'s'} agora.`:`Temos só ${fKg(c.estoque)} desse café agora. Diminua a quantidade ou escolha um pacote menor.`;
-const precoDe=(c,peso)=>c?(temPesos(c)&&c.precos[peso||PESO_INI]!=null?c.precos[peso||PESO_INI]:c.preco):0;
+/* 16/12 (Edu): tamanho personalizado. Peso da tabela = preço da tabela; peso entre dois pacotes =
+   proporcional entre os vizinhos, em centavos inteiros. É a mesma conta de privado.preco_peso no banco. */
+const pesosTab=c=>temPesos(c)?Object.keys(c.precos).map(Number).filter(k=>c.precos[k]!=null).sort((a,b)=>a-b):[];
+const pesoMin=c=>pesosTab(c)[0]||PESO_INI, pesoMax=c=>pesosTab(c).slice(-1)[0]||PESO_INI;
+function precoPeso(c,g){
+  const pr=c.precos;if(pr[g]!=null)return +pr[g];
+  const ks=pesosTab(c),lo=ks.filter(k=>k<g).pop(),hi=ks.find(k=>k>g);if(lo==null||hi==null)return null;
+  const a=Math.round(pr[lo]*100),b=Math.round(pr[hi]*100);return Math.round((a*(hi-lo)+(b-a)*(g-lo))/(hi-lo))/100;
+}
+const precoDe=(c,peso)=>{if(!c)return 0;if(!temPesos(c))return c.preco;const p=precoPeso(c,+peso||PESO_INI);return p==null?c.preco:p};
 const precoIt=i=>precoDe(cafeP(i.cafeId),i.peso);
 const rotIt=i=>[i.peso?i.peso+' g':'',i.moagem].filter(Boolean).join(' · ');
 
@@ -2516,12 +2543,12 @@ function blocoCompra(c){
       </div>`;
   if(ehDrip(c))return blocoDrip(c);
   return `<div class="comprar">
-        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px"><span class="preco num" style="font-size:1.6rem">${fmt(precoDe(c,ESC.peso))}</span><span class="sub">${c.unidade||'pacote de '+(ESC.peso||PESO_INI)+' g'}${c.sca?` · ${c.sca} pontos`:''}</span></div>
-        ${temPesos(c)?blocoPesos(c,ESC.peso,'ESC.peso'):''}
+        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px"><span class="preco num" id="cp-preco" style="font-size:1.6rem">${fmt(precoDe(c,ESC.peso))}</span><span class="sub" id="cp-sub">${c.unidade||'pacote de '+(ESC.peso||PESO_INI)+' g'}${c.sca?` · ${c.sca} pontos`:''}</span></div>
+        ${temPesos(c)?blocoPesos(c,ESC.peso,'ESC.peso')+blocoBomba(c):''}
         ${ehKit(c)?'':`<label class="campo">Como você quer o café?<select onchange="ESC.moagem=this.value">${MOAGENS.map(m=>`<option ${ESC.moagem===m?'selected':''}>${m}</option>`).join('')}</select></label>`}
         <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
           <div class="qtd"><button aria-label="Menos" onclick="ESC.qtd=Math.max(1,ESC.qtd-1);atualizar()">−</button><span class="num">${ESC.qtd}</span><button aria-label="Mais" onclick="if(cabeMais(cafeP('${c.id}'),ESC.peso,ESC.qtd+1))ESC.qtd++;else toast(semEstTxt(cafeP('${c.id}')));atualizar()">+</button></div>
-          <button class="btn btn-cafe" style="flex:1" onclick="addCarrinho('${c.id}')">Comprar · ${fmt(precoDe(c,ESC.peso)*ESC.qtd)}</button>
+          <button class="btn btn-cafe" id="cp-btn" style="flex:1" onclick="addCarrinho('${c.id}')">Comprar · ${fmt(precoDe(c,ESC.peso)*ESC.qtd)}</button>
         </div>
         ${ehKit(c)||!CLUBE_ON?'':`<button class="btn btn-oliva" onclick="CLUBE={plano:'sempre',qtd:1,cafeId:'${c.id}',moagem:ESC.moagem};ir('#/clube')">Assinar este café todo mês</button>`}
         ${estBaixo(c)?`<span class="sub" style="font-size:.88rem">${ultimosTxt(c)}</span>`:''}
@@ -2606,7 +2633,7 @@ function pgCafe(id){
   ${vizinhos.length?`<section class="wrap pc2-mesma"><div class="pc2-mesma-cab"><h2 class="pc2-tit">Da mesma linha</h2><p class="sub">${esc(PR_TXT[l.id]||l.resumo||'')}</p></div>
     <div class="pc2-viz">${vizinhos.map(x=>{const a=x.apresentacao||apresentacaoDaLinha(x)||{},st=m3Status(x);return `<a class="pc2-vcard" href="#/cafe/${x.id}"><span class="pr-pacs">${pc2Pacote(x,l)}</span><span class="pr-tabua"></span><b>${esc(x.nome)}</b>${st!=='Em breve'&&a.tag?`<span class="sub">${esc(a.tag)}</span>`:''}<span class="pc2-link">${st==='Em breve'?'Saber mais':st?'Ver e pedir aviso':'Ver este café'} →</span></a>`}).join('')}</div></section>`:''}
   <section class="wrap pc2-quiz"><div><h2>Ainda em dúvida?</h2><p>Responda umas perguntas rápidas e a gente indica o café com a sua cara.</p></div><a class="btn btn-cafe" href="#/quiz">Fazer o quiz do café</a></section>
-  ${esg?'':`<div class="pc2-barra" id="pc2-barra" aria-hidden="true"><div class="wrap"><span class="pc2-barra-nome">${l?`<i></i>`:''}<b>${esc(c.nome)}</b><span class="num">${fmt(precoDe(c,ESC.peso))} · ${ehDrip(c)?'o sachê':(ESC.peso||PESO_INI)+' g'}</span></span><button class="btn btn-cafe" tabindex="-1" onclick="document.getElementById('pc2-compra').scrollIntoView({behavior:'smooth',block:'center'})">Comprar</button></div></div>`}
+  ${esg?'':`<div class="pc2-barra" id="pc2-barra" aria-hidden="true"><div class="wrap"><span class="pc2-barra-nome">${l?`<i></i>`:''}<b>${esc(c.nome)}</b><span class="num" id="pc2-barra-preco">${fmt(precoDe(c,ESC.peso))} · ${ehDrip(c)?'o sachê':(ESC.peso||PESO_INI)+' g'}</span></span><button class="btn btn-cafe" tabindex="-1" onclick="document.getElementById('pc2-compra').scrollIntoView({behavior:'smooth',block:'center'})">Comprar</button></div></div>`}
 </div>`);
 }
 /* barra de compra: aparece quando a caixa de compra já passou para cima da tela */
@@ -2629,7 +2656,58 @@ function addCarrinho(id){
 function saboresDrip(){return D.cafes.filter(x=>x.ativo&&['classicos','frutados','fermentados'].includes(x.perfil)&&!(x.notas||[]).includes('Em desenvolvimento'))}
 /* seletor de tamanho (50 g a 600 g; 250 g e 500 g marcados como padrão) */
 function blocoPesos(c,atual,alvo){
-  return `<div class="pesos" role="group" aria-label="Tamanho do pacote">${PESOS.map(p=>{const acabou=!cabeMais(c,p,1);return `<button type="button" aria-pressed="${(atual||PESO_INI)===p}" class="${PESOS_PADRAO.includes(p)?'padrao':''}${acabou?' acabou':''}" ${acabou?'disabled title="Acabou neste tamanho"':''} onclick="${alvo}=${p};atualizar()"><b>${p} g</b><small>${fmt(c.precos[p])}</small>${acabou?'<i>acabou</i>':PESOS_PADRAO.includes(p)?'<i>padrão</i>':''}</button>`}).join('')}</div>`;
+  return `<div class="pesos" role="group" aria-label="Tamanho do pacote">${PESOS.map(p=>{const acabou=!cabeMais(c,p,1);return `<button type="button" data-g="${p}" aria-pressed="${(atual||PESO_INI)===p}" class="${PESOS_PADRAO.includes(p)?'padrao':''}${acabou?' acabou':''}" ${acabou?'disabled title="Acabou neste tamanho"':''} onclick="${alvo}=${p};atualizar()"><b>${p} g</b><small>${fmt(c.precos[p])}</small>${acabou?'<i>acabou</i>':PESOS_PADRAO.includes(p)?'<i>padrão</i>':''}</button>`}).join('')}</div>`;
+}
+/* 16/12 (Edu): tamanho personalizado "como bomba de combustível". O cliente arrasta ou digita
+   o peso (e o site diz o preço) ou o valor que quer pagar (e o site diz quantos gramas dá).
+   Tudo sai da tabela de preços do café (precoDe). Arrastar não redesenha a página: só os números. */
+let BOMBA={modo:'peso'};
+const bombaLim=c=>{const lv=Math.max(0,c.estoque-usadoCarrinho(c.id));return {min:pesoMin(c),max:Math.max(pesoMin(c),Math.min(pesoMax(c),lv))}};
+function pesoDoValor(c,v){const L=bombaLim(c);let g=L.min;for(let x=L.min;x<=L.max;x++){if(precoDe(c,x)<=v+1e-9)g=x;else break}return g}
+const fG=g=>g.toLocaleString('pt-BR')+' g';
+function blocoBomba(c){
+  const L=bombaLim(c),g=Math.min(L.max,Math.max(L.min,+ESC.peso||PESO_INI)),porV=BOMBA.modo==='valor';
+  const vMin=precoDe(c,L.min),vMax=precoDe(c,L.max),v=precoDe(c,g);
+  return `<div class="bomba" id="bomba" data-cafe="${c.id}">
+          <div class="bomba-cab"><b>Tamanho personalizado</b><span>Escolha os gramas ou quanto quer pagar, e a gente faz a conta.</span></div>
+          <div class="bomba-visor" aria-live="polite"><div><small>Valor</small><output id="bb-v" class="num">${fmt(v)}</output></div><div><small>Peso</small><output id="bb-g" class="num">${fG(g)}</output></div></div>
+          <div class="bomba-modo" role="group" aria-label="Completar por"><span>Completar por</span><button type="button" aria-pressed="${!porV}" onclick="BOMBA.modo='peso';atualizar()">Peso</button><button type="button" aria-pressed="${porV}" onclick="BOMBA.modo='valor';atualizar()">Valor</button></div>
+          <label class="bomba-campo"><span>${porV?'Quanto você quer pagar?':'Quantos gramas você quer?'}</span><span class="bomba-in">${porV?'<em>R$</em>':''}<input id="bb-in" type="number" inputmode="${porV?'decimal':'numeric'}" min="${porV?vMin:L.min}" max="${porV?vMax:L.max}" step="${porV?'0.01':'1'}" value="${porV?v.toFixed(2):g}" oninput="bombaDigita(this.value)" onchange="bombaDigita(this.value,true)">${porV?'':'<em>g</em>'}</span></label>
+          <input id="bb-r" class="bomba-r" type="range" aria-label="${porV?'Valor':'Peso'}" min="${porV?Math.floor(vMin):L.min}" max="${porV?Math.ceil(vMax):L.max}" step="1" value="${porV?Math.round(v):g}" oninput="bombaArrasta(this.value)">
+          <div class="bomba-esc"><span>${porV?fmt(vMin):fG(L.min)}</span><span>${porV?fmt(vMax):fG(L.max)}</span></div>
+          <p class="bomba-aviso" id="bb-av">${L.max<pesoMax(c)?`Agora temos até ${fG(L.max)} deste café.`:''}</p>
+        </div>`;
+}
+function bombaMostra(g,origem,valorPedido){
+  const el=document.getElementById('bomba');if(!el)return;const c=cafeP(el.dataset.cafe);
+  ESC.peso=g;const v=precoDe(c,g),porV=BOMBA.modo==='valor';
+  const $=id=>document.getElementById(id);
+  $('bb-v').textContent=fmt(v);$('bb-g').textContent=fG(g);
+  if(origem!=='in'){$('bb-in').value=porV?v.toFixed(2):g}
+  if(origem!=='r'){$('bb-r').value=porV?Math.round(v):g}
+  const L=bombaLim(c);
+  $('bb-av').textContent=porV&&valorPedido!=null&&Math.abs(valorPedido-v)>=0.005?`Com ${fmt(valorPedido)} dá ${fG(g)}, que sai por ${fmt(v)}.`:(L.max<pesoMax(c)?`Agora temos até ${fG(L.max)} deste café.`:'');
+  if($('cp-preco'))$('cp-preco').textContent=fmt(v);
+  if($('cp-sub'))$('cp-sub').textContent=$('cp-sub').textContent.replace(/pacote de [\d.]+ g/,'pacote de '+g+' g');
+  if($('cp-btn'))$('cp-btn').textContent='Comprar · '+fmt(v*ESC.qtd);
+  if($('pc2-barra-preco'))$('pc2-barra-preco').textContent=fmt(v)+' · '+g+' g';
+  document.querySelectorAll('#pc2-compra .pesos button[data-g]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.g===g)));
+}
+function bombaArrasta(x){
+  const c=cafeP(document.getElementById('bomba').dataset.cafe);
+  if(BOMBA.modo==='valor'){const L=bombaLim(c),v=Math.min(Math.max(+x,precoDe(c,L.min)),precoDe(c,L.max));bombaMostra(pesoDoValor(c,v),'r',v)}else bombaMostra(+x,'r');
+}
+function bombaDigita(x,fim){
+  const c=cafeP(document.getElementById('bomba').dataset.cafe),L=bombaLim(c),av=document.getElementById('bb-av'),n=parseFloat(String(x).replace(',','.'));
+  if(BOMBA.modo==='valor'){
+    const vMin=precoDe(c,L.min),vMax=precoDe(c,L.max);
+    if(!(n>=vMin)){av.textContent=`O mínimo é ${fmt(vMin)} (${fG(L.min)}).`;if(fim)bombaMostra(L.min);return}
+    const v=Math.min(n,vMax);bombaMostra(pesoDoValor(c,v),fim&&n>vMax?'':'in',v);
+  }else{
+    const g=Math.round(n);
+    if(!(g>=L.min&&g<=L.max)){av.textContent=`Escolha de ${fG(L.min)} a ${fG(L.max)}.`;if(fim)bombaMostra(Math.min(L.max,Math.max(L.min,g||L.min)));return}
+    bombaMostra(g,fim?'':'in');
+  }
 }
 function aviseMe(id,email){D.aviseMe.push({cafeId:id,email});salvar();toast('Prontinho! Avisamos você assim que voltar.');atualizar()}
 

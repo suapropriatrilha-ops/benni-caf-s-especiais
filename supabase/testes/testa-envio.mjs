@@ -11,6 +11,10 @@ confere('sandbox por padrão, produção só com "producao"', meBase() === 'http
 const cab = meCab({ meToken: 'tk', contato: 'loja@x.com' });
 confere('cabeçalhos: token, JSON e User-Agent com contato', cab.Authorization === 'Bearer tk' && cab.Accept === 'application/json' && cab['Content-Type'] === 'application/json' && cab['User-Agent'] === 'Benni Cafes (loja@x.com)', cab);
 confere('montarProdutos continua disponível aqui', montarProdutos([{ cafe_id: 'n4', qtd: 1, peso: 250, preco_unit: 10 }])[0].weight === 0.3);
+{ const EMB = { 250: { peso: 0.3, altura: 7, largura: 13, comprimento: 20 }, 300: { peso: 0.35, altura: 7, largura: 13, comprimento: 22 }, 600: { peso: 0.7, altura: 9, largura: 15, comprimento: 25 } };
+  confere('tamanho personalizado: 259 g vai na embalagem de 300 g', montarProdutos([{ cafe_id: 'n4', qtd: 1, peso: 259, preco_unit: 10 }], EMB)[0].weight === 0.35);
+  confere('tamanho personalizado: 300 g exato usa a de 300 g', montarProdutos([{ cafe_id: 'n4', qtd: 1, peso: 300, preco_unit: 10 }], EMB)[0].weight === 0.35);
+  confere('tamanho personalizado: 580 g vai na de 600 g', montarProdutos([{ cafe_id: 'n4', qtd: 1, peso: 580, preco_unit: 10 }], EMB)[0].weight === 0.7); }
 
 const REM = { nome: 'Gerson Benni', documento: '12345678909', telefone: '11900000000', email: 'g@benni.com', rua: 'Rua A', numero: '10', complemento: '', bairro: 'Centro', cidade: 'São Carlos', uf: 'SP', cep: '13560000' };
 const PED = { id: 1007, cliente: { nome: 'Bia Souza', cpf: '98765432100', email: 'bia@x.com', telefone: '(11) 98888-7777' },

@@ -12,7 +12,7 @@ const ITENS = [{ cafe_id: 'n4', perfil: 'frutados', qtd: 2, peso: 250, preco_uni
 const prods = montarProdutos(ITENS, EMB);
 confere('pacote de 250 g vira caixa de 13 × 7 × 20 cm e 0,3 kg, com seguro pelo preço', prods[0].width === 13 && prods[0].height === 7 && prods[0].length === 20 && prods[0].weight === 0.3 && prods[0].quantity === 2 && prods[0].insurance_value === 53.33, prods[0]);
 confere('drip usa a medida do sachê', prods[1].weight === 0.015 && prods[1].quantity === 5, prods[1]);
-confere('tamanho sem medida cai no padrão de 250 g', montarProdutos([{ cafe_id: 'x', qtd: 1, peso: 300, preco_unit: 1 }], EMB)[0].weight === 0.3);
+confere('tamanho sem medida usa a do próximo pacote acima (300 g → 500 g)', montarProdutos([{ cafe_id: 'x', qtd: 1, peso: 300, preco_unit: 1 }], EMB)[0].weight === 0.56);
 
 const ME = [
   { id: 2, name: 'SEDEX', price: '32.10', delivery_time: 2, company: { name: 'Correios' } },

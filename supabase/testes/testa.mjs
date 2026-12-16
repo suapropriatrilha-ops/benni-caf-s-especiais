@@ -140,7 +140,7 @@ await espera('preço do navegador é ignorado (manda 1 real, cobra 53,33)', () =
 await espera('cupom BEMVINDO10 tira 10%', () => S(`select orcar_carrinho(${IT([{ cafe_id: 'n4', qtd: 2, peso: 250 }])}, 'bemvindo10', 'bia@teste.com') o`), r => (r[0].o.desconto === 10.67 && r[0].o.base === 95.99 && r[0].o.cupom === 'BEMVINDO10') || JSON.stringify(r[0].o));
 await espera('a partir de R$ 200 o frete fica grátis (2 × 500 g = 200)', () => S(`select orcar_carrinho(${IT([{ cafe_id: 'n4', qtd: 2, peso: 500 }])}) o`), r => r[0].o.gratis === true || JSON.stringify(r[0].o));
 await esperaErro('sem estoque: avisa quanto tem', () => S(`select orcar_carrinho(${IT([{ cafe_id: 'n4', qtd: 3, peso: 250 }, { cafe_id: 'n4', qtd: 2, peso: 500 }])})`), 'tem só 1 kg');
-await esperaErro('tamanho que não existe', () => S(`select orcar_carrinho(${IT([{ cafe_id: 'n4', qtd: 1, peso: 750 }])})`), 'não tem o pacote de 750 g');
+await esperaErro('tamanho que não existe', () => S(`select orcar_carrinho(${IT([{ cafe_id: 'n4', qtd: 1, peso: 750 }])})`), 'vai de 50 a 600 g');
 await esperaErro('café que não está à venda', () => S(`select orcar_carrinho(${IT([{ cafe_id: 'nao-existe', qtd: 1 }])})`), 'não está mais à venda');
 await esperaErro('cupom inexistente', () => S(`select orcar_carrinho(${IT([{ cafe_id: 'n4', qtd: 1, peso: 250 }])}, 'XYZ')`), 'Não encontramos o cupom XYZ');
 await esperaErro('pedido com CPF incompleto', () => S(`select criar_pedido_site(${IT([{ cafe_id: 'n4', qtd: 1, peso: 250 }])}, '', ${IT({ nome: 'X', email: 'x@y.com', cpf: '123' })}, ${ENT}, 19.9, 'Pix')`), 'CPF precisa ter 11');
@@ -396,6 +396,22 @@ console.log('Drip por café (16/12):');
   const NPI = IT([DR(2, 'n5')]), NPC = IT({ nome: 'Cliente Drip', telefone: '11999990000' });
   await esperaErro('lançar pedido: drip sem café é recusado', () => D(`select lancar_pedido_painel(null, ${NPC}, ${IT([DR(2)])}, 'whatsapp', 'Pix', 'pago')`), 'Escolha de qual café é o drip');
   await espera('lançar pedido pago: 2 drips do Nº 5 tiram 20 g', async () => { const id = (await D(`select lancar_pedido_painel(null, ${NPC}, ${NPI}, 'whatsapp', 'Pix', 'pago') id`))[0].id; const r = [await estDe('n5'), (await q(`select sabor_id from pedido_itens where pedido_id=${id}`))[0].sabor_id]; await D(`select mudar_status_pedido(${id},'cancelado')`); return r; }, ([e, s]) => (e === a5 - 20 && s === 'n5') || JSON.stringify([a5, e, s]));
+}
+console.log('Tamanho personalizado (16/12):');
+{
+  await q(`insert into estoque_movimentos (cafe_id,qtd,motivo,ref) values ('n3',5000,'Torra','tam16')`);
+  const pr = async (peso) => (await S(`select orcar_carrinho(${IT([{ cafe_id: 'n3', qtd: 1, peso }])}) o`))[0].o.itens[0];
+  const tab = (await q(`select precos from cafes where id='n3'`))[0].precos;
+  await espera('peso da tabela usa o preço da tabela (250 g)', () => pr(250), it => +it.preco_unit === +tab['250'] || JSON.stringify(it));
+  const esperado = (g, a, b) => Math.round((Math.round(tab[a] * 100) * (b - a) + Math.round((tab[b] - tab[a]) * 100) * (g - a)) / (b - a)) / 100;
+  await espera('259 g fica entre 250 g e 300 g, proporcional', () => pr(259), it => (+it.preco_unit === esperado(259, 250, 300) && it.peso === 259) || JSON.stringify([it, esperado(259, 250, 300)]));
+  await espera('75 g entre 50 g e 100 g', () => pr(75), it => +it.preco_unit === esperado(75, 50, 100) || JSON.stringify(it));
+  await espera('600 g, o maior, é o da tabela', () => pr(600), it => +it.preco_unit === +tab['600'] || JSON.stringify(it));
+  await esperaErro('49 g é menos que o menor pacote', () => pr(49), 'vai de 50 a 600 g');
+  await esperaErro('601 g passa do maior pacote', () => pr(601), 'vai de 50 a 600 g');
+  await esperaErro('peso quebrado não passa', () => pr(259.5), '');
+  await espera('estoque conta os gramas do tamanho personalizado', async () => { const e = (await q(`select estoque from cafes where id='n3'`))[0].estoque; const id = (await D(`select lancar_pedido_painel(null, ${IT({ nome: 'Cliente Gramas', telefone: '11999990001' })}, ${IT([{ cafe_id: 'n3', qtd: 2, peso: 337 }])}, 'whatsapp', 'Pix', 'pago') id`))[0].id; const d = (await q(`select estoque from cafes where id='n3'`))[0].estoque; const it = (await q(`select peso, preco_unit from pedido_itens where pedido_id=${id}`))[0]; await D(`select mudar_status_pedido(${id},'cancelado')`); return [e - d, it.peso, +it.preco_unit]; }, ([g, p, v]) => (g === 674 && p === 337 && v === esperado(337, 300, 400)) || JSON.stringify([g, p, v]));
+  await espera('venda fora do site com 410 g cobra o proporcional', async () => { const id = (await D(`select registrar_venda('feira', ${IT([{ cafe_id: 'n3', qtd: 1, peso: 410 }])}, 'Pix') id`))[0].id; return +(await D(`select valor from lancamentos where id='${id}'`))[0].valor; }, v => v === esperado(410, 400, 500) || v);
 }
 console.log('Permissões de função:');
 await espera('nenhuma função do public executável por anon', () => q(`select p.proname from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname in ('public','privado') and has_function_privilege('anon', p.oid, 'EXECUTE') and p.proname not in ('e_admin', 'status_pedido_site', 'conta_entrar', 'conta_dados', 'conta_sair')`), r => r.length === 0 || r.map(x => x.proname).join(','));
