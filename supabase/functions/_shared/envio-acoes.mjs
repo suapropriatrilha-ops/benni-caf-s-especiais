@@ -30,6 +30,11 @@ export async function gerarEtiquetas(ids, deps, { servicoId } = {}) {
     if (p.envio) { saida.push({ pedido: id, ok: true, envio: p.envio, ja_existia: true }); continue; }
     if (!['pago', 'moendo'].includes(p.status)) { saida.push({ pedido: id, ok: false, erro: `Pedido #${id} está "${p.status}": etiqueta só para pedido pago ou em preparo.` }); continue; }
     const ent = p.entrega || {};
+    // 16/12: "Frete a combinar" não sai antes de combinar (o cliente escolhe e paga o frete pelo link do pedido)
+    if (ent.servico?.a_combinar && !servicoId) {
+      saida.push({ pedido: id, ok: false, codigo: 'a_combinar', erro: `O frete do pedido #${id} ainda está a combinar com o cliente. Ele escolhe e paga pelo link do pedido; se já combinaram outra coisa, escolha a transportadora aqui.` });
+      continue;
+    }
     const serv = Number(servicoId || ent.servico?.id);
     if (!Number.isInteger(serv) || serv <= 0) {
       const emMaos = ent.servico?.em_maos || ent.servico?.id === 'gratis';

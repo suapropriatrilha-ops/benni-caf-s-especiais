@@ -437,3 +437,6 @@ verify_jwt = false
 
 [functions.envios-atualizar]
 verify_jwt = false
+
+[functions.frete-combinar]
+verify_jwt = false

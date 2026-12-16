@@ -34,7 +34,8 @@ let r = await cotar('01310100', ORC, { meToken: 'tk', cepOrigem: '13560-000', co
 confere('cota no sandbox por padrão, com token e User-Agent de contato', pedido.url === 'https://sandbox.melhorenvio.com.br/api/v2/me/shipment/calculate' && pedido.o.headers.Authorization === 'Bearer tk' && pedido.o.headers['User-Agent'].includes('loja@x.com'), pedido.url);
 const enviado = JSON.parse(pedido.o.body);
 confere('manda CEP de origem e destino e os pacotes', enviado.from.postal_code === '13560000' && enviado.to.postal_code === '01310100' && enviado.products.length === 2, enviado);
-confere('resposta do Melhor Envio vira opções reais', !r.estimativa && r.opcoes.length === 2, r);
+confere('resposta do Melhor Envio vira opções reais', !r.estimativa && r.opcoes.length === 3, r);
+confere('frete a combinar entra sempre no fim, de graça e marcado', r.opcoes[2].id === 'combinar' && r.opcoes[2].valor === 0 && r.opcoes[2].a_combinar === true, r.opcoes);
 await cotar('01310100', ORC, { meToken: 'tk', meAmbiente: 'producao', cepOrigem: '13560000' }, fakeOk);
 confere('em produção usa o endereço de produção', pedido.url.startsWith('https://melhorenvio.com.br/'));
 r = await cotar('01310100', ORC, { meToken: '', cepOrigem: '' }, fakeOk);
@@ -44,7 +45,7 @@ r = await cotar('01310100', { ...ORC, gratis: true }, { meToken: 'tk', cepOrigem
 console.error = errLog;
 confere('Melhor Envio fora do ar: tabela, e o frete grátis continua valendo', r.estimativa && r.aviso === 'me_fora' && r.opcoes[0].valor === 0, r);
 r = await cotar('01310100', ORC, { meToken: 'tk', cepOrigem: '13560000' }, async () => new Response(JSON.stringify([{ id: 1, error: 'x' }]), { status: 200 }));
-confere('nenhuma transportadora atende: motivo claro', !!r.erro && r.opcoes.length === 0, r);
+confere('nenhuma transportadora atende: sobra só o frete a combinar', !r.erro && r.sem_transportadora && r.opcoes.length === 1 && r.opcoes[0].id === 'combinar', r);
 // opcionais e transportadoras do painel (Melhor Envio, 03/12)
 await cotar('01310100', ORC, { meToken: 'tk', cepOrigem: '13560000' }, fakeOk, { aviso: true, mao_propria: false });
 let opEnv = JSON.parse(pedido.o.body).options;
@@ -59,7 +60,7 @@ confere('lista vazia de transportadoras = todas', opcoesME(ME, []).length === 2)
 const ORC_CLI = { ...ORC, gratis: true, gratis_cliente: true, base: 46.67, frete_gratis_acima: 200 };
 r = await cotar('01310100', ORC_CLI, { meToken: 'tk', cepOrigem: '13560000' }, fakeOk);
 confere('cliente com frete grátis: primeira opção é o Frete grátis (em mãos)', r.opcoes[0].id === 'gratis' && r.opcoes[0].valor === 0 && r.opcoes[0].em_maos === true, r.opcoes);
-confere('cliente com frete grátis: as transportadoras mantêm o preço cheio', r.opcoes.length === 3 && r.opcoes[1].valor === 20.9 && r.opcoes[2].valor === 32.1, r.opcoes);
+confere('cliente com frete grátis: as transportadoras mantêm o preço cheio', r.opcoes.length === 4 && r.opcoes[1].valor === 20.9 && r.opcoes[2].valor === 32.1, r.opcoes);
 r = await cotar('01310100', { ...ORC_CLI, base: 250 }, { meToken: 'tk', cepOrigem: '13560000' }, fakeOk);
 confere('cliente com frete grátis E acima de R$ 200: em mãos + a mais barata de graça (promoção)', r.opcoes[0].id === 'gratis' && r.opcoes[1].valor === 0 && r.opcoes[1].valor_cheio === 20.9, r.opcoes);
 r = await cotar('01310100', { ...ORC, gratis: true, gratis_cliente: false, base: 250, frete_gratis_acima: 200 }, { meToken: 'tk', cepOrigem: '13560000' }, fakeOk);
@@ -89,6 +90,9 @@ confere('order do Pix: online, automática, valor em texto, referência e CPF s�
   cp.type === 'online' && cp.processing_mode === 'automatic' && cp.total_amount === '115.89' && pp.amount === '115.89' && cp.external_reference === '1005'
   && pp.payment_method.id === 'pix' && pp.payment_method.type === 'bank_transfer' && pp.expiration_time === 'PT30M'
   && cp.payer.identification.number === '12345678909' && cp.payer.last_name === 'de Souza' && cp.payer.email === 'bia@x.com', cp);
+const cf = corpoOrder({ pedido: { id: 1012, total: 32.1 }, cliente: { nome: 'Bia', email: 'b@x.com', cpf: '1' }, pagamento: 'pix', referencia: 'frete-7', descricao: 'Frete do pedido #1012 · Benni Cafés' });
+confere('cobrança só do frete: referência frete-<id> e o valor do frete', cf.external_reference === 'frete-7' && cf.total_amount === '32.10' && /Frete do pedido #1012/.test(cf.description), cf);
+confere('aviso de order do frete: lerOrder separa o número da cobrança', lerOrder({ id: 'ORD1', status: 'processed', external_reference: 'frete-7' }).frete === 7 && lerOrder({ id: 'ORD1', external_reference: '1012' }).frete === null);
 confere('valor redondo vai com 2 casas', corpoOrder({ pedido: { id: 1, total: 10 }, cliente: { nome: 'A', email: 'a@b.c', cpf: '1' }, pagamento: 'pix' }).total_amount === '10.00');
 const cc = corpoOrder({ pedido: { id: 1, total: 10 }, cliente: { nome: 'Ana', email: 'a@b.c', cpf: '1' }, pagamento: 'cartao', cartao: { token: 'tok', payment_method_id: 'visa', issuer_id: '25', installments: 12 } });
 const cm = cc.transactions.payments[0].payment_method;

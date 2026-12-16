@@ -93,8 +93,15 @@ function gratisPorValor(orc) {
   return orc.frete_gratis_acima != null && Number(orc.base) >= Number(orc.frete_gratis_acima);
 }
 const comEmMaos = (orc, ops) => (orc.gratis_cliente ? [{ ...OPCAO_EM_MAOS }, ...ops] : ops);
+// 16/12 (Edu): "Frete a combinar" sempre no fim da lista. A pessoa paga só os cafés; o pedido só
+// sai depois de combinar pelo WhatsApp, e o frete escolhido é pago à parte (função frete-combinar).
+export const OPCAO_COMBINAR = { id: 'combinar', nome: 'Frete a combinar', empresa: '', valor: 0, prazo: null, a_combinar: true };
+const comCombinar = (r) => ({ ...r, opcoes: [...(r.opcoes || []), { ...OPCAO_COMBINAR }] });
 
 export async function cotar(cep, orc, cfg, f = fetch, opcoes = {}) {
+  return comCombinar(await cotarTransportadoras(cep, orc, cfg, f, opcoes));
+}
+export async function cotarTransportadoras(cep, orc, cfg, f = fetch, opcoes = {}) {
   const tabela = (aviso) => ({ opcoes: comEmMaos(orc, aplicaGratis(freteTabela(cep), gratisPorValor(orc))), estimativa: true, aviso });
   if (!cfg.meToken || soDig(cfg.cepOrigem).length !== 8) return tabela('sem_token');
   const base = meBase(cfg.meAmbiente);
@@ -114,7 +121,7 @@ export async function cotar(cep, orc, cfg, f = fetch, opcoes = {}) {
     const op = opcoesME(cotacao, cfg.servicos);
     if (!op.length) {
       if (orc.gratis_cliente) return { opcoes: comEmMaos(orc, []), estimativa: false, cotacao };
-      return { opcoes: [], estimativa: false, erro: 'Nenhuma transportadora entrega nesse CEP pelo site. Confira o CEP ou fale com a gente pelo WhatsApp.' };
+      return { opcoes: [], estimativa: false, sem_transportadora: true };   // sobra o "Frete a combinar"
     }
     return { opcoes: comEmMaos(orc, aplicaGratis(op, gratisPorValor(orc))), estimativa: false, cotacao };
   } catch (e) {
@@ -156,7 +163,8 @@ export const motivoMP = (detalhe) => {
 // que o MP marcou como "será descontinuada". Uma order por pedido, com um pagamento só.
 // Valores vão como texto com 2 casas ("115.89"); total_amount = soma dos pagamentos.
 const reais = (v) => (Math.round(Number(v) * 100) / 100).toFixed(2);
-export function corpoOrder({ pedido, cliente, pagamento, cartao }) {
+// referencia/descricao: para cobrar só o frete de um pedido ("frete-<id>"); o padrão é o pedido inteiro.
+export function corpoOrder({ pedido, cliente, pagamento, cartao, referencia, descricao }) {
   const [primeiro, ...resto] = String(cliente.nome).trim().split(/\s+/);
   const valor = reais(pedido.total);
   const payer = {
@@ -174,8 +182,8 @@ export function corpoOrder({ pedido, cliente, pagamento, cartao }) {
   if (pagamento === 'pix') pag.expiration_time = 'PT30M';   // mínimo aceito pelo MP; o banco cancela o pedido aos 35 min
   return {
     type: 'online', processing_mode: 'automatic',
-    total_amount: valor, external_reference: String(pedido.id),
-    description: `Pedido #${pedido.id} · Benni Cafés`,
+    total_amount: valor, external_reference: referencia || String(pedido.id),
+    description: descricao || `Pedido #${pedido.id} · Benni Cafés`,
     payer, transactions: { payments: [pag] },
   };
 }
@@ -196,6 +204,7 @@ export function lerOrder(o, agora = new Date()) {
     valor: pago > 0 ? pago : Number(o?.total_amount ?? p.amount ?? 0),
     metodo: pm.id === 'pix' ? 'pix' : (pm.id || ''),
     pedido: Number(o?.external_reference),
+    frete: /^frete-\d+$/.test(String(o?.external_reference || '')) ? Number(String(o.external_reference).slice(6)) : null,
     pix: pm.id === 'pix' ? {
       copia_cola: pm.qr_code || '', qr_base64: pm.qr_code_base64 || '', link: pm.ticket_url || '',
       expira: p.date_of_expiration || pm.date_of_expiration || new Date(agora.getTime() + 30 * 60000).toISOString(),

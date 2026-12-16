@@ -151,14 +151,14 @@ window.Banco = (() => {
       })),
       cupons: cupons.map(c => ({
         codigo: c.codigo, tipo: c.tipo, valor: num(c.valor), validade: c.validade, limite: c.limite, usos: c.usos,
-        ativo: c.ativo, primeira: c.primeira, embalagem: c.embalagem,
+        ativo: c.ativo, primeira: c.primeira, embalagem: c.embalagem, cafeId: c.cafe_id || '',
       })),
       pedidos: pedidos.map(p => ({
         id: Number(p.id), clienteId: p.cliente_id, data: p.criado_em,
         itens: (p.pedido_itens || []).sort((a, b) => a.id - b.id).map(i => ({ id: i.id, moidoEm: i.moido_em || null, cafeId: i.cafe_id, qtd: i.qtd, moagem: i.moagem, ...(i.peso ? { peso: i.peso } : {}), ...(i.sabor_id ? { sabor: i.sabor_id } : {}), preco: num(i.preco_unit) })),
         subtotal: num(p.subtotal), desconto: num(p.desconto), frete: num(p.frete), total: num(p.total),
         status: p.status, pagamento: p.pagamento, origem: p.origem, canal: p.canal || '', obs: p.obs || '', rastreio: p.rastreio, cupom: p.cupom_codigo,
-        entrega: p.entrega || null, envio: envioDe(p.id), pagoEm: p.pago_em || null, mpId: p.mp_pagamento_id || '',
+        entrega: p.entrega || null, chave: p.chave || '', envio: envioDe(p.id), pagoEm: p.pago_em || null, mpId: p.mp_pagamento_id || '',
       })),
       aviseMe: avise.map(a => ({ cafeId: a.cafe_id, email: a.email })),
       lancamentos: lanc.map(l => ({
@@ -198,7 +198,7 @@ window.Banco = (() => {
         origem: c.origem || 'site', origem_detalhe: c.origemDetalhe || '', cidade: c.cidade || '', uf: c.uf || '', cep: c.cep || '', endereco: c.endereco || '', obs: c.obs || '', frete_gratis: !!c.freteGratis }) },
     { t: 'cupons', k: 'codigo', ops: 'iud', lista: d => d.cupons,
       linha: c => ({ codigo: c.codigo, tipo: c.tipo, valor: c.valor, validade: c.validade || null, limite: c.limite ?? null, usos: c.usos || 0,
-        ativo: !!c.ativo, primeira: !!c.primeira, embalagem: !!c.embalagem }) },
+        ativo: !!c.ativo, primeira: !!c.primeira, embalagem: !!c.embalagem, cafe_id: c.cafeId || null }) },
     { t: 'cafe_do_mes', k: 'mes', ops: 'iu', lista: d => d.cafeDoMes ? [{ mes: inicioMes(), cafe_id: d.cafeDoMes }] : [],
       linha: x => x },
     { t: 'instagram_posts', k: 'id', ops: 'iud', lista: d => (d.instagram && d.instagram.posts) || [],

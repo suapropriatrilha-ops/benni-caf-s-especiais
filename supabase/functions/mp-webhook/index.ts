@@ -39,6 +39,14 @@ Deno.serve(async (req) => {
     if (r.status === 404) return resposta(200, { ok: true, ignorado: 'order não existe' });
     if (!r.ok) throw new Error(`Mercado Pago respondeu ${r.status}`);
     const l = lerOrder(await r.json());
+    // 16/12: cobrança só do frete de um pedido "a combinar" (external_reference frete-<id>)
+    if (l.frete) {
+      const { data, error } = await sb.rpc('registrar_pagamento_frete', {
+        p_frete: l.frete, p_mp_id: l.mpId, p_status: l.status, p_detalhe: l.detalhe, p_valor: l.valor, p_metodo: l.metodo,
+      });
+      if (error) throw error;
+      return resposta(200, { ok: true, resultado: data });
+    }
     if (!Number.isInteger(l.pedido) || l.pedido <= 0) return resposta(200, { ok: true, ignorado: 'sem referência de pedido' });
     const { data, error } = await sb.rpc('registrar_pagamento_mp', {
       p_pedido: l.pedido, p_mp_id: l.mpId, p_status: l.status, p_detalhe: l.detalhe,

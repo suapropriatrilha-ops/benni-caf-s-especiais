@@ -47,7 +47,8 @@ Deno.serve(async (req) => {
     // na tabela (estimativa) não há opcionais: não grava o que não foi cobrado
     const extras = cot.estimativa ? { aviso: false, mao_propria: false } : pedidas;
     if (cot.erro) return resposta(422, { erro: cot.erro }, cab);
-    const op = cot.opcoes.find((o: { id: string }) => o.id === String(servico_id)) || (cot.opcoes.length === 1 ? cot.opcoes[0] : null);
+    // 16/12: sempre pela escolha da pessoa (o "Frete a combinar" está em toda lista e não pode entrar sozinho)
+    const op = cot.opcoes.find((o: { id: string }) => o.id === String(servico_id));
     if (!op) return resposta(409, { codigo: 'frete_mudou', erro: 'O frete mudou desde o cálculo. Escolha a entrega de novo.', opcoes: cot.opcoes }, cab);
     // nunca cobrar valor diferente do que o cliente viu na tela (preço, cupom ou frete mudaram no meio)
     const total = Math.round((Number(orc.base) + Number(op.valor)) * 100) / 100;
@@ -58,7 +59,7 @@ Deno.serve(async (req) => {
     // 2) pedido
     const { data: ped, error: ePed } = await sb.rpc('criar_pedido_site', {
       p_itens: itens, p_cupom: cupom || '', p_cliente: cliente,
-      p_entrega: { ...entrega, servico: { id: op.id, nome: op.nome, empresa: op.empresa, prazo: op.prazo, estimativa: !!cot.estimativa, opcoes: extras, em_maos: !!op.em_maos } },
+      p_entrega: { ...entrega, servico: { id: op.id, nome: op.nome, empresa: op.empresa, prazo: op.prazo, estimativa: !!cot.estimativa, opcoes: op.a_combinar ? {} : extras, em_maos: !!op.em_maos, a_combinar: !!op.a_combinar } },
       p_frete: op.valor, p_pagamento: pagamento === 'pix' ? 'Pix' : 'Cartão',
     });
     if (ePed) return resposta(400, { erro: ePed.message }, cab);
