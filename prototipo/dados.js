@@ -106,7 +106,7 @@ window.Banco = (() => {
       ler('instagram_posts', sb.from('instagram_posts').select('*').order('ordem').order('data', { ascending: false })),
     ]);
     const [site, planos, produtores, cafes, cdm, posts] = pub;
-    let priv = [[], [], [], [], [], [], [], [], []];
+    let priv = [[], [], [], [], [], [], [], [], [], []];
     if (admin) priv = await Promise.all([
       ler('clientes', sb.from('clientes').select('*').order('criado_em')),
       ler('assinaturas', sb.from('assinaturas').select('*').order('criado_em')),
@@ -117,8 +117,9 @@ window.Banco = (() => {
       ler('estoque_movimentos', sb.from('estoque_movimentos').select('*').order('criado_em', { ascending: false }).limit(3000)),
       ler('pagamentos_mp', sb.from('pagamentos_mp').select('*').neq('problema', '').order('recebido_em', { ascending: false }).limit(30)),
       ler('envios', sb.from('envios').select('*').order('criado_em', { ascending: false })),
+      ler('estoque_verde_movimentos', sb.from('estoque_verde_movimentos').select('*').order('criado_em', { ascending: false }).limit(1000)),
     ]);
-    const [clientes, assinaturas, cupons, pedidos, avise, lanc, movs, pagProb, envios] = priv;
+    const [clientes, assinaturas, cupons, pedidos, avise, lanc, movs, pagProb, envios, verdeMovs] = priv;
     /* etiqueta ativa de cada pedido (a mais nova que não foi cancelada nem expirou) */
     const envioDe = id => { const e = envios.find(x => Number(x.pedido_id) === Number(id) && x.status !== 'cancelada' && x.status !== 'expirada'); return e ? { meId: e.me_id, status: e.status, preco: num(e.preco), servico: e.servico_nome || '', rastreio: e.rastreio || '', rastreioUrl: e.rastreio_url || '', credito: e.credito || null, criadoEm: e.criado_em || null } : null; };
 
@@ -136,7 +137,7 @@ window.Banco = (() => {
         id: c.id, nome: c.nome, produtor: c.produtor_id || '', regiao: c.regiao, altitude: c.altitude, variedade: c.variedade,
         processo: c.processo, torra: c.torra, sca: c.sca, perfil: c.perfil, unidade: c.unidade || undefined, notas: c.notas || [],
         descricao: c.descricao, preco: num(c.preco), ...(c.precos ? { precos: numKeys(c.precos) } : {}), ...(c.ficha ? { ficha: c.ficha } : {}),
-        estoque: c.estoque, ativo: c.ativo, destaque: c.destaque, cor: c.cor, foto: c.foto,
+        estoque: c.estoque, estoqueVerde: c.estoque_verde || 0, ativo: c.ativo, destaque: c.destaque, cor: c.cor, foto: c.foto,
         apresentacao: c.apresentacao || null, harmoniza: c.harmonizacao || { combina: [], dicas: [] },
         etiqueta: c.etiqueta || { conteudo: '', validade: '6 meses após a data de torra' },
       })),
@@ -166,6 +167,7 @@ window.Banco = (() => {
         itens: (l.itens || []).map(i => ({ cafeId: i.cafe_id, qtd: i.qtd })), valor: num(l.valor), descricao: l.descricao, ...(l.resumo ? { resumo: true } : {}),
       })),
       estoqueMov: movs.map(m => ({ id: 'b' + m.id, data: m.criado_em, cafeId: m.cafe_id, qtd: m.qtd, motivo: m.motivo, ref: m.ref })),
+      verdeMov: (verdeMovs || []).map(m => ({ id: 'v' + m.id, data: m.criado_em, cafeId: m.cafe_id, qtd: m.qtd, motivo: m.motivo, ref: m.ref })), /* 16/12: café verde, só controle */
       instagram: {
         conectado: igCfg.conectado ?? true, mostrarNoSite: igCfg.mostrarNoSite ?? dados.instagram_mostrar_no_site ?? true,
         ultimaSinc: igCfg.ultimaSinc || new Date().toISOString(),

@@ -58,6 +58,7 @@ h1 em,h2 em{font-style:italic;color:var(--oliva);font-weight:340}
 .btn[disabled]{opacity:.45;pointer-events:none}
 /* 16/12: frete a combinar */
 .btn-whats{background:#1F7A4D;color:#fff;display:inline-flex;align-items:center;gap:8px}.btn-whats:hover{background:#17603C}.btn-whats svg{width:16px;height:16px}
+.torra-dem{margin-top:8px;padding:10px 12px;border-left:3px solid var(--tinta);background:#FBF7EE;font-size:.86rem;line-height:1.45;color:var(--suave)}.torra-dem b{color:var(--tinta);font-weight:500}
 .aviso-combinar{display:flex;flex-direction:column;gap:6px;margin-top:10px;padding:14px 16px;background:var(--aviso-bg);border-left:3px solid var(--ouro);font-size:.92rem;text-align:left}
 .aviso-combinar-bt{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px;align-items:center}
 label.campo[hidden]{display:none}
@@ -253,7 +254,7 @@ label.campo{display:flex;flex-direction:column;gap:6px;font-family:var(--f-mono)
 @media (max-width:820px){.a2-alav,.a2-met,.a2-resp,.a2-calc,.a2-exerc{grid-template-columns:1fr}.a2-alav>div+div,.a2-resp>div+div{border-left:0;border-top:1px solid var(--tinta)}.a2-tabs{grid-template-columns:1fr 1fr}.a2-tabs button:nth-child(3){border-left:0}.a2-tabs button:nth-child(n+3){border-top:1px solid var(--tinta)}.a2-seis{grid-template-columns:1fr 1fr}.a2-regua{grid-template-columns:1fr}.a2-mapa{grid-template-columns:1fr 1fr}}
 .pr-modo a[aria-selected=true]{background:var(--papel);color:var(--tinta)}
 .pb{max-width:860px}
-.pb-passo{display:grid;grid-template-columns:72px minmax(0,1fr);gap:24px;padding:36px 0;border-top:1px solid var(--tinta);scroll-margin-top:78px}
+.pb-passo{display:grid;grid-template-columns:72px minmax(0,1fr);gap:24px;padding:36px 0;border-top:1px solid var(--tinta);scroll-margin-top:calc(var(--topo-h,74px) + 4px)}
 .pb-n{font-size:2.6rem;line-height:1;color:var(--oliva)}
 .pb-passo h2{font-size:clamp(1.6rem,3vw,2.1rem);margin:0 0 12px}
 .pb-passo p{font-size:1.08rem;line-height:1.6;margin:0 0 10px}
@@ -274,7 +275,7 @@ label.campo{display:flex;flex-direction:column;gap:6px;font-family:var(--f-mono)
 .qr-lin i{width:28px;height:10px;background:var(--c,#ccc);border:1px solid var(--tinta)}
 .qr-info .notas{margin-bottom:14px}.qr-info p{line-height:1.6}
 .qr-acoes{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
-.qr-pagar{margin-top:46px;scroll-margin-top:68px}
+.qr-pagar{margin-top:46px;scroll-margin-top:calc(var(--topo-h,74px) - 6px)}
 .qr-pg-chamada{display:flex;justify-content:space-between;align-items:center;gap:24px;border:1px dashed var(--tinta);padding:22px 26px}
 .qr-pg-chamada b{font-family:var(--f-tit);font-weight:400;font-size:1.4rem}.qr-pg-chamada p{margin:6px 0 0;color:var(--suave);max-width:40em}
 .qr-form{border:1px solid var(--tinta);background:#FBF7EE;padding:26px;display:flex;flex-direction:column;gap:16px;max-width:680px}
@@ -312,7 +313,7 @@ label.campo{display:flex;flex-direction:column;gap:6px;font-family:var(--f-mono)
 .pg-mot{font-family:var(--f-mono);font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;color:var(--oliva)}
 .pg-s b{font-family:var(--f-tit);font-weight:400;font-size:1.08rem;line-height:1.2}.pg-s small{color:var(--suave);font-size:.8rem}
 .pg-s-pe{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:auto;padding-top:8px}
-.pg-res{display:flex;flex-direction:column;gap:12px;scroll-margin-top:68px}.pg-res .campo{margin:0}.pg-res .campo input{width:100%;box-sizing:border-box}
+.pg-res{display:flex;flex-direction:column;gap:12px;scroll-margin-top:calc(var(--topo-h,74px) - 6px)}.pg-res .campo{margin:0}.pg-res .campo input{width:100%;box-sizing:border-box}
 .pg-volta{width:100%;justify-content:center;margin-top:14px;white-space:normal;text-align:center;line-height:1.35}
 .pg-lin{display:flex;justify-content:space-between;gap:12px;font-size:.95rem}
 .pg-total{border-top:1px solid var(--tinta);padding-top:10px;font-size:1.15rem}.pg-total b{font-size:1.6rem;font-weight:500}
@@ -339,7 +340,7 @@ label.campo{display:flex;flex-direction:column;gap:6px;font-family:var(--f-mono)
 .pr-indice .wrap{display:flex;gap:4px 22px;overflow-x:auto;padding-block:12px;scrollbar-width:none}
 .pr-indice a{white-space:nowrap;font-family:var(--f-mono);font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--tinta);text-decoration:none;display:flex;gap:6px;align-items:baseline}
 .pr-indice a small{color:var(--suave)}.pr-indice a:hover{color:var(--cafe)}
-.pr-cap{scroll-margin-top:98px}
+.pr-cap{scroll-margin-top:calc(var(--topo-h,74px) + 24px)}
 .pr-cap .cap-ano b{font-family:var(--f-mono);font-weight:400}
 .pr-itens{margin:0 0 18px;display:grid;gap:0;border-top:1px solid var(--linha,#d9d0bf)}
 .pr-itens>div{display:grid;grid-template-columns:170px minmax(0,1fr);gap:18px;padding:14px 0;border-bottom:1px solid var(--linha,#d9d0bf)}
@@ -433,7 +434,7 @@ label.campo{display:flex;flex-direction:column;gap:6px;font-family:var(--f-mono)
 .ficha-cafe .fc-pe{display:flex;justify-content:space-between;gap:2cqw;border-top:.25cqw solid #1C1814;padding-top:1.5cqw;font-size:1.8cqw;letter-spacing:.14em;text-transform:uppercase}
 .cartao .vitrine.com-ficha .ficha-cafe{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;opacity:0;transition:opacity .35s;z-index:1}
 .cartao:hover .vitrine.com-ficha .ficha-cafe,.cartao:focus-visible .vitrine.com-ficha .ficha-cafe{opacity:1}
-.galeria-wrap{position:sticky;top:94px;align-self:start}
+.galeria-wrap{position:sticky;top:calc(var(--topo-h,74px) + 20px);align-self:start}
 .pg-cafe .galeria-wrap .galeria{position:static;padding:0;display:block;background:#FBF7EE}
 .pg-cafe .galeria-wrap .galeria img.foto-cafe{margin:0}
 .galeria-wrap[data-v=ficha] .galeria img.foto-cafe,.galeria-wrap[data-v=foto] .galeria .ficha-cafe{display:none}
@@ -522,7 +523,7 @@ label.campo{display:flex;flex-direction:column;gap:6px;font-family:var(--f-mono)
 .adm .chip{border:1px solid var(--tinta)}
 .adm .chip:last-child{border-right:1px solid var(--tinta)}
 .pg-cafe{display:grid;grid-template-columns:1fr 1fr;gap:56px;padding-block:44px 80px}
-.pg-cafe .galeria{background:var(--papel2);border:1px solid var(--tinta);display:flex;align-items:center;justify-content:center;padding:52px 0;position:sticky;top:94px;align-self:start;overflow:hidden}
+.pg-cafe .galeria{background:var(--papel2);border:1px solid var(--tinta);display:flex;align-items:center;justify-content:center;padding:52px 0;position:sticky;top:calc(var(--topo-h,74px) + 20px);align-self:start;overflow:hidden}
 .pg-cafe .galeria .saco{width:52%}
 .pg-cafe .galeria img.foto-cafe{width:100%;aspect-ratio:1;object-fit:cover;margin:-52px 0}
 .pg-cafe h1{font-size:clamp(2.8rem,6vw,4.6rem);margin:12px 0 10px;font-style:italic;font-weight:330}
@@ -596,7 +597,7 @@ label.campo{display:flex;flex-direction:column;gap:6px;font-family:var(--f-mono)
 .item .saco{width:64px}
 .item img.foto-cafe{width:64px;height:64px;object-fit:cover}
 .item h3{font-size:1.35rem;font-style:italic}
-.resumo{border:1px solid var(--tinta);background:#FBF7EE;padding:24px;display:flex;flex-direction:column;gap:12px;position:sticky;top:94px}
+.resumo{border:1px solid var(--tinta);background:#FBF7EE;padding:24px;display:flex;flex-direction:column;gap:12px;position:sticky;top:calc(var(--topo-h,74px) + 20px)}
 .resumo .lin{display:flex;justify-content:space-between;gap:10px}
 .resumo .total{font-family:var(--f-tit);font-size:1.6rem;color:var(--tinta);border-top:3px double var(--tinta);padding-top:12px}
 .meta-frete{border:1px dashed var(--tinta);padding:10px 12px;font-size:.88rem;font-weight:500;color:var(--tinta)}
@@ -960,7 +961,7 @@ label.campo{display:flex;flex-direction:column;gap:6px;font-family:var(--f-mono)
 .guia-indice a:hover{background:#FBF6EC}
 .guia-indice b{font-family:var(--f-mono);font-size:.72rem;letter-spacing:.08em;color:var(--suave);font-weight:600}
 .linhas{display:flex;flex-direction:column;border:1px solid var(--tinta)}
-.linha{display:grid;grid-template-columns:minmax(240px,1fr) 1.6fr;border-bottom:1px solid var(--tinta);scroll-margin-top:150px}
+.linha{display:grid;grid-template-columns:minmax(240px,1fr) 1.6fr;border-bottom:1px solid var(--tinta);scroll-margin-top:calc(var(--topo-h,74px) + 76px)}
 .linha:last-child{border-bottom:0}
 .linha-cab{padding:30px 28px 30px 40px;border-right:1px solid var(--tinta);box-shadow:inset 10px 0 0 var(--c),inset 11px 0 0 rgba(28,24,20,.28);background:var(--f,color-mix(in srgb,var(--c) 9%,var(--papel)))}
 .linha-cab h2{font-size:clamp(2.2rem,4vw,3.2rem);font-style:italic;font-weight:340;margin:6px 0 14px}
@@ -1398,14 +1399,14 @@ body:has(.m3-barra) .whats{bottom:92px}
 .pr-abrir{margin-top:14px;align-self:flex-start;font-weight:600;font-size:.9rem;border-bottom:1.5px solid currentColor;padding-bottom:1px}
 .pr-grupo[aria-pressed="true"] .pr-abrir{border-color:transparent;color:#4E5952}
 .pr-grupo[aria-pressed="true"]::after{content:"";position:absolute;left:50%;bottom:-38px;transform:translateX(-50%);border:17px solid transparent;border-bottom-color:var(--pc);border-top:0}
-.pr-painel{position:relative;margin-top:38px;background:var(--pc);padding:42px clamp(18px,4vw,48px) 46px;scroll-margin-top:68px;box-shadow:0 22px 40px -30px rgba(30,24,16,.45)}
+.pr-painel{position:relative;margin-top:38px;background:var(--pc);padding:42px clamp(18px,4vw,48px) 46px;scroll-margin-top:calc(var(--topo-h,74px) - 6px);box-shadow:0 22px 40px -30px rgba(30,24,16,.45)}
 .pr-cab{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:44px;align-items:end;margin-bottom:32px;padding-bottom:28px;border-bottom:1px solid var(--tinta)}
 .pr-cab h2{font-size:clamp(2.6rem,5vw,4rem);line-height:.95}
 .pr-cab .rot{display:block;margin-top:12px;color:var(--suave)}
 .pr-cab h3{font-size:1.45rem;margin-bottom:8px}
 .pr-cab p{margin:0;color:var(--suave);max-width:58ch}
 .pr-cafes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;align-items:stretch}
-.pr-cafe{display:flex;flex-direction:column;background:#FFFDF8;border:1px solid var(--tinta);scroll-margin-top:68px;transition:box-shadow .25s}
+.pr-cafe{display:flex;flex-direction:column;background:#FFFDF8;border:1px solid var(--tinta);scroll-margin-top:calc(var(--topo-h,74px) - 6px);transition:box-shadow .25s}
 .pr-cafe.foco{box-shadow:7px 7px 0 var(--tinta)}
 .pr-foto{position:relative;display:block;aspect-ratio:1/1;overflow:hidden;background:#EFE9DD;border-bottom:1px solid var(--tinta)}
 .pr-foto img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
@@ -1500,7 +1501,7 @@ body:has(.m3-barra) .whats{bottom:92px}
 @media (prefers-reduced-motion:reduce){.pr-pac,.pr-foto img{transition:none}.pr-painel.entra .pr-cab,.pr-painel.entra .pr-cafe{animation:none}}
 /* ===== 08/12 (Edu): página do café, versão nova (aprovada, é a #/cafe) ===== */
 .pc2-topo{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:56px;padding-block:40px 64px}
-.pc2-galeria{position:sticky;top:94px;align-self:start}
+.pc2-galeria{position:sticky;top:calc(var(--topo-h,74px) + 20px);align-self:start}
 .pc2-moldura{position:relative;background:var(--pc);border:1px solid var(--tinta);aspect-ratio:1;display:flex;align-items:center;justify-content:center;overflow:hidden;box-shadow:0 26px 44px -34px rgba(30,24,16,.55)}
 .pc2-moldura::before{content:"";position:absolute;left:0;right:0;top:0;height:8px;background:var(--e);border-bottom:1px solid var(--tinta);z-index:2}
 .pc2-vista{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
@@ -1988,8 +1989,9 @@ function qtdCarrinho(){return D.carrinho.reduce((s,i)=>s+i.qtd,0)}
 function layoutSite(atual,inner){
   const s=D.site, n=qtdCarrinho();
   const nav=[['cafes','Nossos cafés'],...(CLUBE_ON?[['clube','Clube Benni']]:[]),['preparo','Como preparar'],['quiz','Quiz do café'],['historia','Nossa história']];
-  return `${s.aviso.on&&s.aviso.texto?`<div class="aviso">${esc(s.aviso.texto)}</div>`:''}
-  <header class="topo" id="topo"><div class="wrap">
+  /* 16/12 (Edu): a faixa do aviso (frete grátis) fica DENTRO do cabeçalho fixo, para não sumir ao rolar.
+     A altura do cabeçalho vai para --topo-h (ajustaTopo), e o que gruda embaixo dele usa essa medida. */
+  return `<header class="topo" id="topo">${s.aviso.on&&s.aviso.texto?`<div class="aviso">${esc(s.aviso.texto)}</div>`:''}<div class="wrap">
     ${marca()}
     <nav class="menu" aria-label="Menu do site">${nav.map(([h,t])=>`<a href="#/${h}" ${atual===h?'aria-current="true"':''}>${t}</a>`).join('')}</nav>
     <div class="acoes">
@@ -2944,11 +2946,16 @@ function extrasFreteHtml(){
 function whatsCombinar(id){const l=linkWhats(D.site.whatsapp);if(!l)return '';const t=id?`Olá! Fiz o pedido #${id} no site com frete a combinar e queria ver as opções de entrega.`:'Olá! Quero comprar no site com frete a combinar e queria entender as opções de entrega.';return l+'?text='+encodeURIComponent(t)}
 function avisoCombinar(id,extra){const w=whatsCombinar(id);return `<div class="aviso-combinar"><b>Seu pedido só será enviado depois que o frete for combinado.</b><span>Fale com a gente pelo WhatsApp para entender as opções de entrega. Quando decidir, você escolhe a transportadora pelo site e paga só a diferença do frete.</span><div class="aviso-combinar-bt">${w?`<a class="btn btn-whats btn-pq" href="${w}" target="_blank" rel="noopener">${ICO.whats} Falar no WhatsApp</a>`:''}${extra||''}</div></div>`}
 const linkFrete=(id,chave)=>'#/frete/'+id+'?k='+encodeURIComponent(chave);
+/* 16/12 (Edu): a torra é sob demanda. PRODUCAO_DIAS = dias úteis de produção antes do envio;
+   null enquanto o Edu não define o número (aí o aviso fala do tempo de produção sem dizer quantos dias). */
+const PRODUCAO_DIAS=null;
+const torraDemanda=()=>`<div class="torra-dem"><b>Torra sob demanda.</b> Seu café é torrado depois do pedido, por isso tem ${PRODUCAO_DIAS?`${PRODUCAO_DIAS} ${PRODUCAO_DIAS>1?'dias úteis':'dia útil'} de produção`:'um tempo de produção'} antes de sair daqui. O prazo do frete conta a partir do envio.</div>`;
 function opcoesFreteHtml(sempre){
   if(!lojaReal())return '';
   let h='';
   if(CHK.cotando)h+='<div class="sub" style="font-size:.88rem">Calculando o frete…</div>';
   if(CHK.opcoes&&(CHK.opcoes.length>1||(sempre&&CHK.opcoes.length)))h+=`<div class="fretes">${CHK.opcoes.map(o=>`<label class="frete-op"><input type="radio" name="frete-op" ${CHK.frete&&CHK.frete.id===o.id?'checked':''} onchange="escolheFrete('${esc(o.id)}')"><span>${o.a_combinar?'<b>Frete a combinar</b> · você paga só os cafés agora e combina a entrega com a gente':o.em_maos?'<b>Frete grátis</b> · a Benni leva até você ou combina a retirada':esc([o.empresa,o.nome].filter(Boolean).join(' '))+(o.prazo?` · ${o.prazo} dias úteis`:'')}</span><b class="num">${o.a_combinar?'A combinar':o.valor===0?'Grátis':fmt(o.valor)}</b></label>`).join('')}</div>`;
+  if(CHK.opcoes&&CHK.opcoes.length)h+=torraDemanda();
   if(CHK.frete&&CHK.frete.a_combinar)h+=avisoCombinar();
   if(CHK.estimativa&&CHK.frete)h+='<div class="sub" style="font-size:.8rem">Frete pela tabela da loja, por região.</div>';
   h+=extrasFreteHtml();
@@ -4634,10 +4641,13 @@ function admCafes(){
   const fQ=(c,n)=>porUn(c)?`${n} un.`:fKg(n);
   const kg=D.cafes.filter(c=>!porUn(c)).reduce((s,c)=>s+Math.max(0,c.estoque),0);
   const estCel=c=>!temEst(c)?(m3Status(c)==='Em breve'?'<span class="st cinza">em desenvolvimento</span>':'<span class="st alerta">esgotado</span>'):estBaixo(c)?`<span class="st ouro">${fEst(c)}</span>`:fEst(c);
-  return layoutAdm('cafes',`<div class="tit"><div><h1>Produtos e estoque</h1><p>${fKg(kg)} de café na prateleira. Cada venda (site, clube ou fora dele) baixa sozinha o peso do pacote: 2 pacotes de 250 g tiram 0,5 kg. Drip e kit contam por unidade. Pausar tira o café do site sem apagar o histórico.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn btn-linha btn-pq" style="color:var(--cafe)" href="#/sala-de-torra/estoque/entrada">+ Entrada de torra</a><button class="btn btn-cafe btn-pq" onclick="novoCafe()">+ Novo café</button></div></div>
-    <section class="painel"><div class="rola"><table class="tab"><thead><tr><th>Café</th><th>Preço</th><th>Estoque</th><th>No mês</th><th>No site</th><th></th></tr></thead><tbody>
-    ${D.cafes.map(c=>{const m=mes(c);return `<tr><td><div class="cafe-mini">${saco(c)}<div><b>${esc(c.nome)}</b><div class="mini">${ehKit(c)?'Kit':esc(PERFIS[c.perfil]||'')}${c.regiao?' · '+esc(c.regiao):''}</div></div></div></td><td class="num">${fmt(c.preco)}${temPesos(c)?'<div class="mini">250 g</div>':''}</td><td class="num" style="font-size:1.1rem;font-weight:700;white-space:nowrap">${estCel(c)}${!temEst(c)&&D.aviseMe.some(x=>x.cafeId===c.id)?`<div class="mini" style="font-weight:400">${D.aviseMe.filter(x=>x.cafeId===c.id).length} pedem aviso</div>`:''}</td><td class="num mini" style="white-space:nowrap">${m.e?`<span style="color:var(--ok)">+${fQ(c,m.e)}</span>`:''}${m.e&&m.s?'<br>':''}${m.s?`<span style="color:var(--alerta)">−${fQ(c,m.s)}</span>`:''}${m.e||m.s?'':'—'}</td><td>${c.ativo?'<span class="st ok">publicado</span>':'<span class="st cinza">pausado</span>'}${c.destaque&&c.ativo?'<div class="mini">destaque no início</div>':''}${D.instagram&&D.instagram.catalogo[c.id]?'<div class="mini">no Instagram</div>':''}</td><td style="white-space:nowrap"><a class="btn btn-linha btn-pq" style="color:var(--cafe)" href="#/sala-de-torra/cafe/${c.id}">Editar</a><div class="mini" style="margin-top:6px"><a class="btn-txt" href="#/sala-de-torra/estoque/entrada?cafe=${c.id}">Entrada</a> · <a class="btn-txt" href="#/sala-de-torra/estoque/entrada?cafe=${c.id}&ajuste=1">Ajuste</a></div></td></tr>`}).join('')}
+  return layoutAdm('cafes',`<div class="tit"><div><h1>Produtos e estoque</h1><p>${fKg(kg)} de café na prateleira. Cada venda (site, clube ou fora dele) baixa sozinha o peso do pacote: 2 pacotes de 250 g tiram 0,5 kg. Drip e kit contam por unidade. Pausar tira o café do site sem apagar o histórico.</p><p class="sub" style="margin-top:6px">O <b>verde</b> é só controle: o site vende só o torrado. Quando torrar, clique em <b>Torrei</b>: sai do verde o que foi para o torrador e entra no torrado o que saiu.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn btn-cafe btn-pq" href="#/sala-de-torra/estoque/torrei">Torrei</a><a class="btn btn-linha btn-pq" style="color:var(--cafe)" href="#/sala-de-torra/estoque/verde">+ Entrada de verde</a><a class="btn btn-linha btn-pq" style="color:var(--cafe)" href="#/sala-de-torra/estoque/entrada">+ Entrada de torrado</a><button class="btn btn-cafe btn-pq" onclick="novoCafe()">+ Novo café</button></div></div>
+    <section class="painel"><div class="rola"><table class="tab"><thead><tr><th>Café</th><th>Preço</th><th>Torrado</th><th>Verde</th><th>No mês</th><th>No site</th><th></th></tr></thead><tbody>
+    ${D.cafes.map(c=>{const m=mes(c);return `<tr><td><div class="cafe-mini">${saco(c)}<div><b>${esc(c.nome)}</b><div class="mini">${ehKit(c)?'Kit':esc(PERFIS[c.perfil]||'')}${c.regiao?' · '+esc(c.regiao):''}</div></div></div></td><td class="num">${fmt(c.preco)}${temPesos(c)?'<div class="mini">250 g</div>':''}</td><td class="num" style="font-size:1.1rem;font-weight:700;white-space:nowrap">${estCel(c)}${!temEst(c)&&D.aviseMe.some(x=>x.cafeId===c.id)?`<div class="mini" style="font-weight:400">${D.aviseMe.filter(x=>x.cafeId===c.id).length} pedem aviso</div>`:''}</td><td class="num" style="white-space:nowrap">${porUn(c)?'<span class="mini">não tem</span>':`<span style="font-weight:700;color:var(--oliva)">${fKg(c.estoqueVerde||0)}</span><div class="mini"><a class="btn-txt" href="#/sala-de-torra/estoque/torrei?cafe=${c.id}">Torrei</a></div>`}</td><td class="num mini" style="white-space:nowrap">${m.e?`<span style="color:var(--ok)">+${fQ(c,m.e)}</span>`:''}${m.e&&m.s?'<br>':''}${m.s?`<span style="color:var(--alerta)">−${fQ(c,m.s)}</span>`:''}${m.e||m.s?'':'—'}</td><td>${c.ativo?'<span class="st ok">publicado</span>':'<span class="st cinza">pausado</span>'}${c.destaque&&c.ativo?'<div class="mini">destaque no início</div>':''}${D.instagram&&D.instagram.catalogo[c.id]?'<div class="mini">no Instagram</div>':''}</td><td style="white-space:nowrap"><a class="btn btn-linha btn-pq" style="color:var(--cafe)" href="#/sala-de-torra/cafe/${c.id}">Editar</a><div class="mini" style="margin-top:6px"><a class="btn-txt" href="#/sala-de-torra/estoque/entrada?cafe=${c.id}">Entrada</a> · <a class="btn-txt" href="#/sala-de-torra/estoque/entrada?cafe=${c.id}&ajuste=1">Ajuste</a></div></td></tr>`}).join('')}
     </tbody></table></div></section>
+    ${(D.verdeMov||[]).length?`<section class="painel"><h2>Movimentos do verde</h2><p class="sub" style="margin:-4px 0 10px;font-size:.88rem">Só controle: não mexe no que o site vende.</p><div class="rola"><table class="tab"><thead><tr><th>Data</th><th>Café</th><th>Motivo</th><th>Quantidade</th></tr></thead><tbody>
+    ${D.verdeMov.slice(0,15).map(m=>{const c=cafeP(m.cafeId);return `<tr><td>${fData(m.data)}</td><td>${esc(c?.nome||'café removido')}</td><td>${esc(m.motivo)}${m.ref?` <span class="mini">${esc(m.ref)}</span>`:''}</td><td class="num" style="font-weight:700;color:${m.qtd>0?'var(--ok)':'var(--alerta)'}">${m.qtd>0?'+':'−'}${fKg(Math.abs(m.qtd))}</td></tr>`}).join('')}
+    </tbody></table></div></section>`:''}
     <section class="painel"><h2>Movimentos do estoque</h2><div class="rola"><table class="tab"><thead><tr><th>Data</th><th>Café</th><th>Motivo</th><th>Quantidade</th></tr></thead><tbody>
     ${movs.slice(0,25).map(m=>{const c=cafeP(m.cafeId);return `<tr><td>${fData(m.data)}</td><td>${esc(c?.nome||'café removido')}</td><td>${esc(m.motivo)}${m.ref?` <span class="mini">${esc(m.ref)}</span>`:''}</td><td class="num" style="font-weight:700;color:${m.qtd>0?'var(--ok)':'var(--alerta)'}">${m.qtd>0?'+':'−'}${fQ(c,Math.abs(m.qtd))}</td></tr>`}).join('')||'<tr><td colspan="4" class="sub">Nenhum movimento ainda.</td></tr>'}
     </tbody></table></div></section>`);
@@ -4669,6 +4679,7 @@ function admCafe(id){
       ${temPesos(c)?PESOS.map(p=>`<label class="campo">Preço ${p} g (R$)${PESOS_PADRAO.includes(p)?' · padrão':''}<input name="p${p}" type="number" step="0.01" min="0" required value="${c.precos[p]}"></label>`).join(''):`<label class="campo">${ehDrip(c)?'Preço do sachê (R$)':'Preço (R$)'}<input name="preco" type="number" step="0.01" min="0" required value="${c.preco}"></label>`}
       <label class="campo">Cor do rótulo<input name="cor" type="color" value="${c.cor}" style="height:46px;padding:4px"></label>
       <div class="campo"><span>Estoque</span><div class="ed-estoque"><b class="num">${fEst(c)}</b> <a class="btn-txt" href="#/sala-de-torra/estoque/entrada?cafe=${c.id}">Entrada</a> · <a class="btn-txt" href="#/sala-de-torra/estoque/entrada?cafe=${c.id}&ajuste=1">Ajuste</a></div></div>
+      ${porUn(c)?'':`<div class="campo"><span>Verde (só controle)</span><div class="ed-estoque"><b class="num" style="color:var(--oliva)">${fKg(c.estoqueVerde||0)}</b> <a class="btn-txt" href="#/sala-de-torra/estoque/torrei?cafe=${c.id}">Torrei</a> · <a class="btn-txt" href="#/sala-de-torra/estoque/verde?cafe=${c.id}">Entrada</a> · <a class="btn-txt" href="#/sala-de-torra/estoque/verde?cafe=${c.id}&ajuste=1">Ajuste</a></div></div>`}
     </div>
     <div style="display:flex;gap:22px;flex-wrap:wrap"><label class="chk"><input type="checkbox" name="ativo" ${c.ativo?'checked':''}> Publicado no site</label><label class="chk"><input type="checkbox" name="destaque" ${c.destaque?'checked':''}> Destaque no início</label></div>`)}
     ${sec('Sabor e origem','Aparece no card da página inicial e na página do café.',`<div class="grade-campos">
@@ -5132,6 +5143,66 @@ function salvaEntradaEstoque(f,aj){
   salvar();volta();
 }
 
+/* ---------- 16/12 (Edu): café verde, só controle. Entrada/ajuste do verde e "Torrei". ---------- */
+const cafesComVerde=()=>D.cafes.filter(x=>!porUn(x));
+const kgParaG=v=>Math.round((parseFloat(String(v).replace(',','.'))||0)*1000);
+function movVerde(cafeId,delta,motivo,ref){
+  const cf=cafeP(cafeId);if(!cf)return;cf.estoqueVerde=Math.max(0,(cf.estoqueVerde||0)+delta);
+  (D.verdeMov=D.verdeMov||[]).unshift({id:'v'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),data:new Date().toISOString(),cafeId,qtd:delta,motivo,ref:ref||''});
+}
+function admVerde(q){
+  const aj=q.get('ajuste')==='1',lista=cafesComVerde(),c=cafeP(q.get('cafe'))&&!porUn(cafeP(q.get('cafe')))?cafeP(q.get('cafe')):lista[0];
+  if(!c)return layoutAdm('cafes','<p>Nenhum café cadastrado.</p>');
+  return layoutAdm('cafes',`<div class="tit"><div><a class="voltar" href="#/sala-de-torra/cafes">← Produtos e estoque</a><h1 style="margin-top:8px">${aj?'Ajustar o verde':'Entrada de café verde'}</h1><p>${aj?'Para quando a balança não bate com o painel. Digite quanto verde tem de verdade.':'Lance o café verde que chegou (saca, amostra). O verde é só controle: o site vende só o torrado.'}</p></div></div>
+  <form class="painel" onsubmit="event.preventDefault();salvaVerde(this,${aj})" style="display:flex;flex-direction:column;gap:18px;max-width:640px">
+    <div class="grade-campos">
+      <label class="campo largo">Café<select name="cafe" onchange="ir('#/sala-de-torra/estoque/verde?cafe='+this.value+'${aj?'&ajuste=1':''}')">${lista.map(x=>`<option value="${x.id}" ${x.id===c.id?'selected':''}>${esc(x.nome)} (verde: ${fKg(x.estoqueVerde||0)})</option>`).join('')}</select></label>
+      ${aj?`<label class="campo">Quantos kg de verde tem de verdade<input name="qtd" type="number" min="0" step="0.001" inputmode="decimal" required value="${(c.estoqueVerde||0)/1000}"></label><label class="campo">Motivo<select name="ref"><option>Contagem da saca</option><option>Perda ou avaria</option><option>Outro</option></select></label>`
+        :`<label class="campo">Quantos kg de verde entraram<input name="qtd" type="number" min="0.001" step="0.001" inputmode="decimal" required placeholder="Ex.: 30 ou 2,5"></label><label class="campo">Lote ou fornecedor (opcional)<input name="ref" placeholder="Ex.: Saca de dezembro"></label>`}
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn btn-cafe">${aj?'Salvar ajuste':'Lançar entrada'}</button><a class="btn btn-linha" style="color:var(--cafe)" href="#/sala-de-torra/cafes">Cancelar</a></div>
+  </form>`);
+}
+function salvaVerde(f,aj){
+  const c=cafeP(f.cafe.value),n=Math.max(0,kgParaG(f.qtd.value)),ref=f.ref.value.trim(),volta=()=>ir('#/sala-de-torra/cafes');
+  if(aj&&n===(c.estoqueVerde||0)){toast('O verde já estava com esse número.');volta();return}
+  if(!aj&&!n)return;
+  if(Banco.ligado()){Banco.acao(aj?'ajustar_verde':'lancar_verde',aj?{p_cafe_id:c.id,p_novo:n,p_motivo:ref}:{p_cafe_id:c.id,p_qtd:n,p_ref:ref}).then(ok=>{if(!ok)return;toast(aj?`${c.nome}: verde ajustado para ${fKg(n)}.`:`+${fKg(n)} de verde do ${c.nome}.`);volta()});return}
+  if(aj)movVerde(c.id,n-(c.estoqueVerde||0),'Ajuste',ref);else movVerde(c.id,n,'Entrada',ref);
+  salvar();toast(aj?`${c.nome}: verde ajustado para ${fKg(n)}.`:`+${fKg(n)} de verde do ${c.nome}.`);volta();
+}
+function admTorrei(q){
+  const lista=cafesComVerde(),c=cafeP(q.get('cafe'))&&!porUn(cafeP(q.get('cafe')))?cafeP(q.get('cafe')):(lista.find(x=>(x.estoqueVerde||0)>0)||lista[0]);
+  if(!c)return layoutAdm('cafes','<p>Nenhum café cadastrado.</p>');
+  return layoutAdm('cafes',`<div class="tit"><div><a class="voltar" href="#/sala-de-torra/cafes">← Produtos e estoque</a><h1 style="margin-top:8px">Torrei</h1><p>Sai do verde o que foi para o torrador e entra no torrado o que saiu. Só o torrado aparece no site para vender.</p></div></div>
+  <form class="painel" onsubmit="event.preventDefault();salvaTorrei(this)" oninput="torreiQuebra(this)" style="display:flex;flex-direction:column;gap:18px;max-width:640px">
+    <div class="grade-campos">
+      <label class="campo largo">Café<select name="cafe" onchange="ir('#/sala-de-torra/estoque/torrei?cafe='+this.value)">${lista.map(x=>`<option value="${x.id}" ${x.id===c.id?'selected':''}>${esc(x.nome)} (verde: ${fKg(x.estoqueVerde||0)} · torrado: ${fKg(x.estoque)})</option>`).join('')}</select></label>
+      <label class="campo">Quanto de verde foi para o torrador (kg)<input name="verde" type="number" min="0.001" step="0.001" inputmode="decimal" required placeholder="Ex.: 12"></label>
+      <label class="campo">Quanto saiu torrado (kg)<input name="torrado" type="number" min="0.001" step="0.001" inputmode="decimal" required placeholder="Ex.: 10,2"></label>
+      <label class="campo largo">Lote (opcional)<input name="ref" placeholder="Ex.: Torra de 16/12"></label>
+    </div>
+    <p class="sub" id="torrei-conta" style="margin:0;font-size:.9rem">Tem ${fKg(c.estoqueVerde||0)} de verde deste café. A torra perde peso (água), por isso são dois números.</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn btn-cafe">Registrar torra</button><a class="btn btn-linha" style="color:var(--cafe)" href="#/sala-de-torra/cafes">Cancelar</a></div>
+  </form>`);
+}
+function torreiQuebra(f){
+  const c=cafeP(f.cafe.value),v=kgParaG(f.verde.value),tr=kgParaG(f.torrado.value),el=document.getElementById('torrei-conta');if(!el)return;
+  let s=`Tem ${fKg(c.estoqueVerde||0)} de verde deste café.`;
+  if(v)s+=v>(c.estoqueVerde||0)?` Isso é mais verde do que tem: lance a entrada do verde antes.`:` Depois da torra fica ${fKg((c.estoqueVerde||0)-v)} de verde.`;
+  if(v&&tr)s+=tr>v?' O torrado não pode pesar mais que o verde.':` Quebra de ${(100-tr/v*100).toLocaleString('pt-BR',{maximumFractionDigits:1})}%; o torrado vai para ${fKg(c.estoque+tr)}.`;
+  el.textContent=s;
+}
+function salvaTorrei(f){
+  const c=cafeP(f.cafe.value),v=kgParaG(f.verde.value),tr=kgParaG(f.torrado.value),ref=f.ref.value.trim(),volta=()=>ir('#/sala-de-torra/cafes');
+  if(!v||!tr)return;
+  if(tr>v){toast('O torrado não pode pesar mais que o verde que entrou.');return}
+  if(v>(c.estoqueVerde||0)){toast(`O ${c.nome} tem só ${fKg(c.estoqueVerde||0)} de verde. Lance a entrada do verde antes.`);return}
+  const msg=`Torra lançada: −${fKg(v)} de verde, +${fKg(tr)} de torrado do ${c.nome}.`;
+  if(Banco.ligado()){Banco.acao('registrar_torra',{p_cafe_id:c.id,p_verde:v,p_torrado:tr,p_ref:ref}).then(ok=>{if(!ok)return;toast(msg);volta()});return}
+  movVerde(c.id,-v,'Torra',ref);movEstoque(c.id,tr,'Torra',ref);salvar();toast(msg);volta();
+}
+
 /* ---------- clientes ---------- */
 function resumoCli(c){
   const ps=D.pedidos.filter(p=>p.clienteId===c.id&&!['cancelado','aguardando'].includes(p.status));
@@ -5255,7 +5326,7 @@ function render(){setTimeout(()=>{if(NP&&document.getElementById('np-total'))npT
   let h;
   if(a==='sala-de-torra'){ /* 08/12 (Edu): o painel saiu de #/admin; #/admin agora cai na loja */
     if(!ADM_LOGADO)h=pgEntrar();
-    else{const s=partes[1]||'';h=s==='qr'?admQr():s==='pedidos'?(partes[2]==='novo'?admNovoPedido():admPedidos()):s==='pedido'?admPedido(partes[2]):s==='envios'?admEnvios():s==='assinantes'?admAssinantes():s==='cafe-do-mes'?admCafeDoMes():s==='cafes'?admCafes():s==='cafe'?admCafe(partes[2]):s==='clientes'?admClientes():s==='cliente'?admCliente(partes[2]):s==='financeiro'?(partes[2]==='venda'?admVenda(q):partes[2]==='saida'?admSaida():admFinanceiro()):s==='estoque'?(partes[2]==='entrada'?admEntradaEstoque(q):admCafes()):s==='instagram'?admInstagram():s==='cupons'?admCupons():s==='site'?admSite():admInicio()}
+    else{const s=partes[1]||'';h=s==='qr'?admQr():s==='pedidos'?(partes[2]==='novo'?admNovoPedido():admPedidos()):s==='pedido'?admPedido(partes[2]):s==='envios'?admEnvios():s==='assinantes'?admAssinantes():s==='cafe-do-mes'?admCafeDoMes():s==='cafes'?admCafes():s==='cafe'?admCafe(partes[2]):s==='clientes'?admClientes():s==='cliente'?admCliente(partes[2]):s==='financeiro'?(partes[2]==='venda'?admVenda(q):partes[2]==='saida'?admSaida():admFinanceiro()):s==='estoque'?(partes[2]==='entrada'?admEntradaEstoque(q):partes[2]==='torrei'?admTorrei(q):partes[2]==='verde'?admVerde(q):admCafes()):s==='instagram'?admInstagram():s==='cupons'?admCupons():s==='site'?admSite():admInicio()}
   }
   else if(a==='conta')h=pgConta();
   else if(a==='cafes')h=pgCafes();
@@ -5282,8 +5353,11 @@ function render(){setTimeout(()=>{if(NP&&document.getElementById('np-total'))npT
   pc2Depois(); /* barra de compra da página nova do café */ /* carrossel da prateleira volta para a linha aberta */
   const titulos={linhas:'Nossas linhas',cafes:'Nossos cafés',cafe:cafeP(partes[1])?.nome,'cafe-novo':cafeP(partes[1])?.nome,quiz:'Qual café é a sua cara?',clube:CLUBE_ON?'Clube Benni':'Nossos cafés',historia:'Nossa história',sabores:'Guia de sabores',c:'Seu café',pagar:'Pagar seu café',preparo:'Como preparar',carrinho:'Carrinho',checkout:'Finalizar compra',conta:'Minha conta','sala-de-torra':'Painel do dono'};
   document.title=(titulos[a]?titulos[a]+' · ':'')+'Benni';
+  ajustaTopo();
   if(chave!==ULT){ULT=chave;scrollTo(0,0)}
 }
+function ajustaTopo(){const tp=document.getElementById('topo');if(tp)document.documentElement.style.setProperty('--topo-h',tp.offsetHeight+'px')}
+addEventListener('resize',ajustaTopo);
 /* QR impresso no pacote: /p/<número> (endereço curto, que a Vercel pode redirecionar para o domínio da Benni depois) */
 {const m=location.pathname.match(/^\/p\/([a-z0-9]+)\/?$/i);if(m)history.replaceState(null,'','/#/pagar/'+m[1].toLowerCase())}
 window.addEventListener('hashchange',()=>{CONF=null;ESC={qtd:1,moagem:ESC.moagem,peso:PESO_INI,sabor:''};render()});

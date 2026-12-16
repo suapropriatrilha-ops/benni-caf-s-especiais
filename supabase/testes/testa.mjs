@@ -94,7 +94,7 @@ const D = (sql) => como('authenticated', UID_DONO, () => q(sql));
 await espera('sou_admin() = true', () => D('select sou_admin() v'), r => r[0].v === true || JSON.stringify(r));
 await espera('vê o avise-me', () => D('select count(*)::int n from avise_me'), r => r[0].n === 1 || JSON.stringify(r));
 await espera('lança torra: +2,5 kg do Nº 4 (estoque em gramas)', async () => { await D(`insert into estoque_movimentos (cafe_id,qtd,motivo,ref) values ('n4',2500,'Torra','Lote 1')`); return D(`select estoque from cafes where id='n4'`); }, r => r[0].estoque === 2500 || JSON.stringify(r));
-await esperaErro('não muda o estoque direto', () => D(`update cafes set estoque=99 where id='n4'`), 'Entrada ou Ajuste');
+await esperaErro('não muda o estoque direto', () => D(`update cafes set estoque=99 where id='n4'`), 'O estoque muda só por');
 await espera('edita o preço normalmente', () => D(`update cafes set descricao=descricao||'' where id='n4' returning id`), r => r.length === 1 || JSON.stringify(r));
 let venda;
 await espera('venda na feira: 3 × Nº 4 250 g = R$ 159,99 e baixa 750 g', async () => { venda = (await D(`select registrar_venda('feira','[{"cafe_id":"n4","qtd":2},{"cafe_id":"n4","qtd":1}]','Dinheiro') id`))[0].id; return D(`select l.valor, c.estoque from lancamentos l, cafes c where l.id='${venda}' and c.id='n4'`); }, r => (r[0].valor === '159.99' && r[0].estoque === 1750) || JSON.stringify(r));
@@ -412,6 +412,22 @@ console.log('Tamanho personalizado (16/12):');
   await esperaErro('peso quebrado não passa', () => pr(259.5), '');
   await espera('estoque conta os gramas do tamanho personalizado', async () => { const e = (await q(`select estoque from cafes where id='n3'`))[0].estoque; const id = (await D(`select lancar_pedido_painel(null, ${IT({ nome: 'Cliente Gramas', telefone: '11999990001' })}, ${IT([{ cafe_id: 'n3', qtd: 2, peso: 337 }])}, 'whatsapp', 'Pix', 'pago') id`))[0].id; const d = (await q(`select estoque from cafes where id='n3'`))[0].estoque; const it = (await q(`select peso, preco_unit from pedido_itens where pedido_id=${id}`))[0]; await D(`select mudar_status_pedido(${id},'cancelado')`); return [e - d, it.peso, +it.preco_unit]; }, ([g, p, v]) => (g === 674 && p === 337 && v === esperado(337, 300, 400)) || JSON.stringify([g, p, v]));
   await espera('venda fora do site com 410 g cobra o proporcional', async () => { const id = (await D(`select registrar_venda('feira', ${IT([{ cafe_id: 'n3', qtd: 1, peso: 410 }])}, 'Pix') id`))[0].id; return +(await D(`select valor from lancamentos where id='${id}'`))[0].valor; }, v => v === esperado(410, 400, 500) || v);
+}
+console.log('Estoque verde e Torrei (16/12):');
+{
+  const est = async (id) => (await q(`select estoque, estoque_verde from cafes where id='${id}'`))[0];
+  const a = await est('n3');
+  await espera('entrada de 5 kg de verde: só o verde sobe', async () => { await D(`select lancar_verde('n3', 5000, 'Saca 12/12')`); return est('n3'); }, e => (e.estoque_verde === a.estoque_verde + 5000 && e.estoque === a.estoque) || JSON.stringify([a, e]));
+  await espera('torrei 1 kg de verde, saiu 840 g: verde −1000, torrado +840', async () => { await D(`select registrar_torra('n3', 1000, 840, 'Lote 16/12')`); return est('n3'); }, e => (e.estoque_verde === a.estoque_verde + 4000 && e.estoque === a.estoque + 840) || JSON.stringify([a, e]));
+  await espera('a torra fica nos dois históricos', () => q(`select (select qtd from estoque_verde_movimentos where cafe_id='n3' and motivo='Torra' order by id desc limit 1) v, (select qtd from estoque_movimentos where cafe_id='n3' and motivo='Torra' and ref='Lote 16/12' order by id desc limit 1) t`), r => (r[0].v === -1000 && r[0].t === 840) || JSON.stringify(r));
+  await esperaErro('torrado mais pesado que o verde é recusado', () => D(`select registrar_torra('n3', 500, 600)`), 'não pode pesar mais');
+  await esperaErro('torrar mais verde do que tem é recusado', () => D(`select registrar_torra('n3', 999000, 800000)`), 'de verde');
+  await esperaErro('drip não tem verde', () => D(`select lancar_verde('drip', 100)`), 'não tem café verde');
+  await espera('ajuste do verde para 2 kg', async () => { await D(`select ajustar_verde('n3', 2000, 'Contagem')`); return est('n3'); }, e => e.estoque_verde === 2000 || JSON.stringify(e));
+  await esperaErro('verde não se edita direto', () => D(`update cafes set estoque_verde = 1 where id='n3'`), 'O estoque muda só por');
+  await esperaErro('cliente não lança verde', () => como('authenticated', UID_CLIENTE, () => q(`select lancar_verde('n3', 100)`)), 'Só a equipe Benni');
+  await esperaErro('cliente não registra torra', () => como('authenticated', UID_CLIENTE, () => q(`select registrar_torra('n3', 100, 80)`)), 'Só a equipe Benni');
+  await esperaErro('verde não vende: café sem torrado continua esgotado', async () => { await D(`select lancar_verde('n8', 3000)`); return S(`select orcar_carrinho(${IT([{ cafe_id: 'n8', qtd: 1, peso: 250 }])})`); }, 'tem só 0 kg');
 }
 console.log('Permissões de função:');
 await espera('nenhuma função do public executável por anon', () => q(`select p.proname from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname in ('public','privado') and has_function_privilege('anon', p.oid, 'EXECUTE') and p.proname not in ('e_admin', 'status_pedido_site', 'conta_entrar', 'conta_dados', 'conta_sair')`), r => r.length === 0 || r.map(x => x.proname).join(','));
